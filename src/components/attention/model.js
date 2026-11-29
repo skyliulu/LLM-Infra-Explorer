@@ -115,7 +115,7 @@ export const FORMULAS = {
   value: String.raw`o_{m,h}=\sum_n a_{m,n,h}v_{n,h}`,
   output: String.raw`Y=\operatorname{Concat}(O_0,O_1)W_O`,
   rope: String.raw`\widetilde q_{m,h}=R((m+s)\theta)q_{m,h},\quad\widetilde k_{n,h}=R((n+s)\theta)k_{n,h}`,
-  rotationMatrix: String.raw`R(\alpha)=\begin{bmatrix}\cos\alpha&-\sin\alpha\\\sin\alpha&\cos\alpha\end{bmatrix}`, 
+  rotationMatrix: String.raw`R(\alpha)=\begin{bmatrix}\cos\alpha&-\sin\alpha\\\sin\alpha&\cos\alpha\end{bmatrix}`,
   observedMean: String.raw`\mu=\frac1T\sum_{j=1}^{T}z^{(j)}`,
   observedStd: String.raw`\sigma_z=\sqrt{\frac1T\sum_{j=1}^{T}(z^{(j)}-\mu)^2}`,
   fluctuationScale: String.raw`\operatorname{Var}(z)=d_h,\qquad\sigma_z=\sqrt{d_h}`,

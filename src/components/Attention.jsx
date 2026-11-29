@@ -262,7 +262,7 @@ export default function Attention() {
           </div>)}
           <div className="attn-head-legend"><span data-head="0">{t('headZeroColumns')}</span><span data-head="1">{t('headOneColumns')}</span><span>{t('roundingNote')}</span></div>
         </div>
-        
+
         <div className="attn-head-split" data-testid="attention-head-split">
           <h3>{t('splitTitle')}</h3><p>{t('splitWhat')}</p>
           <p><strong>{t('splitWhyLabel')}</strong>{t('splitWhy')}</p>
