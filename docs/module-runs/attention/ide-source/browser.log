@@ -1,0 +1,13 @@
+PASS 1440-zh-light both chapters
+PASS 1440-zh-dark both chapters
+PASS 1440-en-light both chapters
+PASS 1440-en-dark both chapters
+PASS 768-zh-light both chapters
+PASS 768-zh-dark both chapters
+PASS 768-en-light both chapters
+PASS 768-en-dark both chapters
+PASS 390-zh-light both chapters
+PASS 390-zh-dark both chapters
+PASS 390-en-light both chapters
+PASS 390-en-dark both chapters
+PASS 24 chapter/theme/language/width journeys +320px/System/independent shares/legacy split links.

@@ -1,0 +1,24 @@
+[
+  {
+    "width": 1440,
+    "metrics": {
+      "body": 523.546875,
+      "footer": 636.578125,
+      "aside": 800.109375,
+      "scroll": 478,
+      "client": 478,
+      "paragraph": "v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。"
+    }
+  },
+  {
+    "width": 320,
+    "metrics": {
+      "body": 586.53125,
+      "footer": 623.96875,
+      "aside": 656.96875,
+      "scroll": 478,
+      "client": 478,
+      "paragraph": "v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。"
+    }
+  }
+]

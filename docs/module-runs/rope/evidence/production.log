@@ -1,0 +1,8 @@
+{
+  "startedAt": "2026-11-27T23:35:07.443Z",
+  "finishedAt": "2026-11-27T23:35:08.344Z",
+  "route": "http://127.0.0.1:4174/#rope",
+  "status": "passed",
+  "failures": [],
+  "frequencyInteraction": "63"
+}

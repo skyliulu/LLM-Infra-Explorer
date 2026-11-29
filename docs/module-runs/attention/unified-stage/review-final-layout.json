@@ -1,0 +1,702 @@
+[
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "type": "layout",
+    "groups": [
+      {
+        "id": "knowledge-group-projection",
+        "width": 1158,
+        "source": {
+          "x": 245,
+          "y": 865.109375,
+          "width": 1158
+        },
+        "children": [
+          {
+            "id": "attention-workbench",
+            "x": 245,
+            "y": 1110.171875,
+            "width": 1158
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-attention",
+        "width": 1158,
+        "source": {
+          "x": 245,
+          "y": 2974.234375,
+          "width": 372.6875
+        },
+        "children": [
+          {
+            "id": "attention-dot-product",
+            "x": 635.6875,
+            "y": 2974.234375,
+            "width": 767.3125
+          },
+          {
+            "id": "attention-scaling",
+            "x": 245,
+            "y": 3544.921875,
+            "width": 1158
+          },
+          {
+            "id": "attention-mask",
+            "x": 245,
+            "y": 5037.671875,
+            "width": 1158
+          },
+          {
+            "id": "attention-softmax",
+            "x": 245,
+            "y": 5495.375,
+            "width": 1158
+          },
+          {
+            "id": "attention-aggregate",
+            "x": 245,
+            "y": 6585.203125,
+            "width": 1158
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-output",
+        "width": 1158,
+        "source": {
+          "x": 245,
+          "y": 7642.328125,
+          "width": 1158
+        },
+        "children": [
+          {
+            "id": "attention-heads",
+            "x": 245,
+            "y": 7868.703125,
+            "width": 1158
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "type": "branch",
+    "VkeepsP": true,
+    "maskedTex": "-\\infty"
+  },
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "type": "end",
+    "errors": [],
+    "overflow": false,
+    "mathErrors": 0
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "type": "layout",
+    "groups": [
+      {
+        "id": "knowledge-group-rotation",
+        "width": 1158,
+        "source": {
+          "x": 245,
+          "y": 323.078125,
+          "width": 372.6875
+        },
+        "children": [
+          {
+            "id": "rope-rotation",
+            "x": 635.6875,
+            "y": 323.078125,
+            "width": 767.3125
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-apply",
+        "width": 1158,
+        "source": {
+          "x": 245,
+          "y": 1523.796875,
+          "width": 372.6875
+        },
+        "children": [
+          {
+            "id": "rope-calculation",
+            "x": 635.6875,
+            "y": 1523.796875,
+            "width": 767.3125
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-frequency",
+        "width": 1158,
+        "source": {
+          "x": 245,
+          "y": 2573.765625,
+          "width": 372.6875
+        },
+        "children": [
+          {
+            "id": "rope-position",
+            "x": 635.6875,
+            "y": 2573.765625,
+            "width": 767.3125
+          },
+          {
+            "id": "rope-attention",
+            "x": 245,
+            "y": 4083.9375,
+            "width": 1158
+          },
+          {
+            "id": "rope-frequencies",
+            "x": 245,
+            "y": 5105.78125,
+            "width": 1158
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "type": "end",
+    "errors": [],
+    "overflow": false,
+    "mathErrors": 0
+  },
+  {
+    "width": 1280,
+    "chapter": "attention",
+    "type": "layout",
+    "groups": [
+      {
+        "id": "knowledge-group-projection",
+        "width": 998,
+        "source": {
+          "x": 245,
+          "y": 905.90625,
+          "width": 998
+        },
+        "children": [
+          {
+            "id": "attention-workbench",
+            "x": 245,
+            "y": 1150.96875,
+            "width": 998
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-attention",
+        "width": 998,
+        "source": {
+          "x": 245,
+          "y": 3206.21875,
+          "width": 320.375
+        },
+        "children": [
+          {
+            "id": "attention-dot-product",
+            "x": 583.375,
+            "y": 3206.21875,
+            "width": 659.625
+          },
+          {
+            "id": "attention-scaling",
+            "x": 245,
+            "y": 3796.703125,
+            "width": 998
+          },
+          {
+            "id": "attention-mask",
+            "x": 245,
+            "y": 5470.03125,
+            "width": 998
+          },
+          {
+            "id": "attention-softmax",
+            "x": 245,
+            "y": 5967.328125,
+            "width": 998
+          },
+          {
+            "id": "attention-aggregate",
+            "x": 245,
+            "y": 7096.75,
+            "width": 998
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-output",
+        "width": 998,
+        "source": {
+          "x": 245,
+          "y": 8173.671875,
+          "width": 998
+        },
+        "children": [
+          {
+            "id": "attention-heads",
+            "x": 245,
+            "y": 8409.734375,
+            "width": 998
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "chapter": "attention",
+    "type": "branch",
+    "VkeepsP": true,
+    "maskedTex": "-\\infty"
+  },
+  {
+    "width": 1280,
+    "chapter": "attention",
+    "type": "end",
+    "errors": [],
+    "overflow": false,
+    "mathErrors": 0
+  },
+  {
+    "width": 1280,
+    "chapter": "rope",
+    "type": "layout",
+    "groups": [
+      {
+        "id": "knowledge-group-rotation",
+        "width": 998,
+        "source": {
+          "x": 245,
+          "y": 343.875,
+          "width": 320.375
+        },
+        "children": [
+          {
+            "id": "rope-rotation",
+            "x": 583.375,
+            "y": 343.875,
+            "width": 659.625
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-apply",
+        "width": 998,
+        "source": {
+          "x": 245,
+          "y": 1685.171875,
+          "width": 320.375
+        },
+        "children": [
+          {
+            "id": "rope-calculation",
+            "x": 583.375,
+            "y": 1685.171875,
+            "width": 659.625
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-frequency",
+        "width": 998,
+        "source": {
+          "x": 245,
+          "y": 2758.140625,
+          "width": 320.375
+        },
+        "children": [
+          {
+            "id": "rope-position",
+            "x": 583.375,
+            "y": 2758.140625,
+            "width": 659.625
+          },
+          {
+            "id": "rope-attention",
+            "x": 245,
+            "y": 4416.171875,
+            "width": 998
+          },
+          {
+            "id": "rope-frequencies",
+            "x": 245,
+            "y": 5457.8125,
+            "width": 998
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "chapter": "rope",
+    "type": "end",
+    "errors": [],
+    "overflow": false,
+    "mathErrors": 0
+  },
+  {
+    "width": 768,
+    "chapter": "attention",
+    "type": "layout",
+    "groups": [
+      {
+        "id": "knowledge-group-projection",
+        "width": 486,
+        "source": {
+          "x": 245,
+          "y": 1064.28125,
+          "width": 486
+        },
+        "children": [
+          {
+            "id": "attention-workbench",
+            "x": 245,
+            "y": 1419.78125,
+            "width": 486
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-attention",
+        "width": 486,
+        "source": {
+          "x": 245,
+          "y": 3871.296875,
+          "width": 486
+        },
+        "children": [
+          {
+            "id": "attention-dot-product",
+            "x": 245,
+            "y": 4303.171875,
+            "width": 486
+          },
+          {
+            "id": "attention-scaling",
+            "x": 245,
+            "y": 4958.4375,
+            "width": 486
+          },
+          {
+            "id": "attention-mask",
+            "x": 245,
+            "y": 6955.125,
+            "width": 486
+          },
+          {
+            "id": "attention-softmax",
+            "x": 245,
+            "y": 7474.015625,
+            "width": 486
+          },
+          {
+            "id": "attention-aggregate",
+            "x": 245,
+            "y": 8484.328125,
+            "width": 486
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-output",
+        "width": 486,
+        "source": {
+          "x": 245,
+          "y": 9749.234375,
+          "width": 486
+        },
+        "children": [
+          {
+            "id": "attention-heads",
+            "x": 245,
+            "y": 10039.671875,
+            "width": 486
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "chapter": "attention",
+    "type": "branch",
+    "VkeepsP": true,
+    "maskedTex": "-\\infty"
+  },
+  {
+    "width": 768,
+    "chapter": "attention",
+    "type": "end",
+    "errors": [],
+    "overflow": false,
+    "mathErrors": 0
+  },
+  {
+    "width": 768,
+    "chapter": "rope",
+    "type": "layout",
+    "groups": [
+      {
+        "id": "knowledge-group-rotation",
+        "width": 486,
+        "source": {
+          "x": 245,
+          "y": 457.25,
+          "width": 486
+        },
+        "children": [
+          {
+            "id": "rope-rotation",
+            "x": 245,
+            "y": 990.5625,
+            "width": 486
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-apply",
+        "width": 486,
+        "source": {
+          "x": 245,
+          "y": 2590.90625,
+          "width": 486
+        },
+        "children": [
+          {
+            "id": "rope-calculation",
+            "x": 245,
+            "y": 3105.53125,
+            "width": 486
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-frequency",
+        "width": 486,
+        "source": {
+          "x": 245,
+          "y": 4747.34375,
+          "width": 486
+        },
+        "children": [
+          {
+            "id": "rope-position",
+            "x": 245,
+            "y": 5243.28125,
+            "width": 486
+          },
+          {
+            "id": "rope-attention",
+            "x": 245,
+            "y": 7148,
+            "width": 486
+          },
+          {
+            "id": "rope-frequencies",
+            "x": 245,
+            "y": 8726.796875,
+            "width": 486
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "chapter": "rope",
+    "type": "end",
+    "errors": [],
+    "overflow": false,
+    "mathErrors": 0
+  },
+  {
+    "width": 320,
+    "chapter": "attention",
+    "type": "layout",
+    "groups": [
+      {
+        "id": "knowledge-group-projection",
+        "width": 270,
+        "source": {
+          "x": 25,
+          "y": 1087.96875,
+          "width": 270
+        },
+        "children": [
+          {
+            "id": "attention-workbench",
+            "x": 25,
+            "y": 1464.34375,
+            "width": 270
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-attention",
+        "width": 270,
+        "source": {
+          "x": 25,
+          "y": 5671.21875,
+          "width": 270
+        },
+        "children": [
+          {
+            "id": "attention-dot-product",
+            "x": 25,
+            "y": 6134.28125,
+            "width": 270
+          },
+          {
+            "id": "attention-scaling",
+            "x": 25,
+            "y": 7103.390625,
+            "width": 270
+          },
+          {
+            "id": "attention-mask",
+            "x": 25,
+            "y": 9382.859375,
+            "width": 270
+          },
+          {
+            "id": "attention-softmax",
+            "x": 25,
+            "y": 10313.25,
+            "width": 270
+          },
+          {
+            "id": "attention-aggregate",
+            "x": 25,
+            "y": 11755.875,
+            "width": 270
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-output",
+        "width": 270,
+        "source": {
+          "x": 25,
+          "y": 13535.953125,
+          "width": 270
+        },
+        "children": [
+          {
+            "id": "attention-heads",
+            "x": 25,
+            "y": 13861.328125,
+            "width": 270
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "chapter": "attention",
+    "type": "branch",
+    "VkeepsP": true,
+    "maskedTex": "-\\infty"
+  },
+  {
+    "width": 320,
+    "chapter": "attention",
+    "type": "end",
+    "errors": [],
+    "overflow": false,
+    "mathErrors": 0
+  },
+  {
+    "width": 320,
+    "chapter": "rope",
+    "type": "layout",
+    "groups": [
+      {
+        "id": "knowledge-group-rotation",
+        "width": 270,
+        "source": {
+          "x": 25,
+          "y": 427.375,
+          "width": 270
+        },
+        "children": [
+          {
+            "id": "rope-rotation",
+            "x": 25,
+            "y": 1005.8125,
+            "width": 270
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-apply",
+        "width": 270,
+        "source": {
+          "x": 25,
+          "y": 3010.765625,
+          "width": 270
+        },
+        "children": [
+          {
+            "id": "rope-calculation",
+            "x": 25,
+            "y": 3621.515625,
+            "width": 270
+          }
+        ]
+      },
+      {
+        "id": "knowledge-group-frequency",
+        "width": 270,
+        "source": {
+          "x": 25,
+          "y": 5350.6875,
+          "width": 270
+        },
+        "children": [
+          {
+            "id": "rope-position",
+            "x": 25,
+            "y": 5859.4375,
+            "width": 270
+          },
+          {
+            "id": "rope-attention",
+            "x": 25,
+            "y": 8192.0625,
+            "width": 270
+          },
+          {
+            "id": "rope-frequencies",
+            "x": 25,
+            "y": 9841.28125,
+            "width": 270
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "chapter": "rope",
+    "type": "end",
+    "errors": [],
+    "overflow": false,
+    "mathErrors": 0
+  }
+]

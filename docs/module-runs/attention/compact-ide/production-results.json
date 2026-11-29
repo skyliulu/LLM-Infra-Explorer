@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-11-29T06:48:00.184Z",
+  "finishedAt": "2026-11-29T06:48:04.251Z",
+  "errors": [],
+  "cases": 8,
+  "checks": [
+    "production routes and3 groups each",
+    "code snippets and scope open/close",
+    "concept links",
+    "actual theme screenshots"
+  ]
+}

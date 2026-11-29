@@ -1,0 +1,17 @@
+{
+  "revision": "7ae368efde14f0b2abe769a5fbb99b8154b2a9b7",
+  "excerptIds": [
+    "qkvCall",
+    "linear",
+    "ropeCache",
+    "ropeMath",
+    "cache",
+    "sdpa",
+    "output",
+    "scale"
+  ],
+  "configurations": 12,
+  "checkedValues": 384,
+  "tolerance": 1e-10,
+  "scope": "Independent mathematical and layout oracle; no SGLang, PyTorch, cache allocator, CPU/GPU kernel execution."
+}

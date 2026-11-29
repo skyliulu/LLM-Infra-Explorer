@@ -1,0 +1,41 @@
+{
+  "startedAt": "2026-11-29T05:07:13.016Z",
+  "finishedAt": "2026-11-29T05:07:17.036Z",
+  "route": "http://127.0.0.1:5174/#attention",
+  "language": "zh",
+  "theme": "light",
+  "width": 1440,
+  "viewportHeight": 1100,
+  "height": 11828,
+  "scrollSteps": [
+    0,
+    950,
+    1900,
+    2850,
+    3800,
+    4750,
+    5700,
+    6650,
+    7600,
+    8550,
+    9500,
+    10450,
+    10728
+  ],
+  "attnStyle": {
+    "padding": "16px",
+    "gap": "12px",
+    "radius": "12px",
+    "border": "rgb(219, 226, 235)",
+    "headingFont": "18px",
+    "headingWeight": "750"
+  },
+  "gpuStyle": {
+    "padding": "16px",
+    "gap": "12px",
+    "radius": "12px",
+    "border": "rgb(219, 226, 235)",
+    "headingFont": "18px",
+    "headingWeight": "750"
+  }
+}

@@ -1,0 +1,10 @@
+SGLang source excerpts used in Attention Fundamentals
+
+Repository: https://github.com/sgl-project/sglang
+Version: v0.5.6
+Commit: 7ae368efde14f0b2abe769a5fbb99b8154b2a9b7
+Copyright 2023-2024 SGLang Team and contributors.
+
+The rotary embedding source is adapted by SGLang from vLLM v0.6.6.post1.
+Excerpts are dedented; executable statements are unchanged.
+Licensed under Apache License 2.0. See sglang-APACHE-2.0.txt in this directory.

@@ -1,0 +1,2 @@
+PASS SGLang source: 8 exact pinned excerpts and 14 complete functions; packed F.linear/weight transpose/split across4 fixtures; QKV→RoPE→attention→output caller order.
+PASS IDE: bilingual explanations, complete function choices and valid pinned line ranges.

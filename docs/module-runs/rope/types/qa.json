@@ -1,0 +1,66 @@
+{
+  "kind": "focused RoPE scaling-type extension",
+  "status": "complete",
+  "recordedAt": "2026-11-29T07:42:34.357922+00:00",
+  "inputs": {
+    "src/components/RoPE.jsx": "7ce70570d804c2cc5a8cf8b8a84bd6f03d94a2eb7b1fe6a376c449c69d46229b",
+    "src/components/rope/RoPETypes.jsx": "c7d4bd80fdc707674a3aa4c5ee57cb3424e31c6da7fcf234cd9b78fb3c7b75c8",
+    "src/components/rope/types-model.js": "1af3b07afa5dd08a83bfb58837d9ca6ff812938788d421e8a5e5c3b7e874306e",
+    "src/components/rope/types.css": "28e80ce2bdb8c4871bb76682b02025063cd8dd9e567242a0825d84d8e0a97867",
+    "src/components/attention/SGLangKnowledgeGroup.jsx": "e2693227c52fe72d2d7a621669157ffecca5365309c74f11cdb3d95b4a363bc8",
+    "src/components/attention/SGLangIDE.jsx": "c4bd38df8ad971ffafd8c163086f57894caefe381783d6baf61b055ac9e65d63",
+    "src/components/attention/sglang-functions.js": "0130177bddd0d0c5b81da98b48fad089b479a3437b1224a750f80f2289e55da5",
+    "src/components/attention/sglang-excerpts.js": "af082e7d0ab13a4ae09dd98f3c55dfb8a1816c3f27d364dba554b64f5468cca8",
+    "src/lib/chapter-registry.js": "f719ef08e78f7a4bc8a04dc2c3c072ce5e0c87b88b39ea42e66aa87cf28981f0",
+    "src/lib/experiment-sharing.js": "a6db862c957b356891a3fc028a2c7a60f0f6365591951a3da801eb6375a95380",
+    "scripts/check-rope-types.mjs": "41035294322080c4dd70c564dd687290d7b889d69a3a2c375ee37042bbe67dac",
+    "scripts/check-workbench-sharing.mjs": "698f6fbfae87135e5274fbee3001e3a0ed7570be171424221aec35d42471286b",
+    "package.json": "4032045ad0aa1f40c36ce614b3834faaa8d696bf38318b81074c5061df7cb444"
+  },
+  "reader": {
+    "reviewer": "owner",
+    "route": "http://127.0.0.1:5174/#rope",
+    "record": "reader-review.md",
+    "capture": "owner-reading.json",
+    "screenshots": "owner-rope-1.png through11.png and production-*-read.png"
+  },
+  "independent": "independent-review.md",
+  "browser": "browser-results.json",
+  "production": "production-results.json",
+  "matrix": "qa-matrix.json",
+  "checks": {
+    "types": "1920 configs;90 bilingual keys and strict math",
+    "sourceReference": "48 extracted original method cases; check-source-reference.py / reference-fixtures.json",
+    "source": "8 excerpts/22 complete functions; original line fidelity and source tabs",
+    "retainedRoPE": "2437 cases;101 bilingual keys and strict math",
+    "sharing": "25 chapter roundtrips incl new types; strict malformed-state rejection",
+    "learning": "25 chapters forward-only prerequisites/section links",
+    "navigation": "25 fixed English labels; section anchors",
+    "theme": "alpha/asset/idempotence/roles/contrast/media checks",
+    "conventions": "RoPETypes.jsx and RoPE.jsx math,dense-layout,multiple-modes;zero warnings",
+    "build": "build.log",
+    "rendered": "browser.log;16 cases×6 types, all tabs;reset/navigation/share",
+    "production": "production.log;4 cases×6 types;retained Attention;Systemlight/dark"
+  },
+  "findings": [
+    {
+      "issue": "Duplicate inherited margins",
+      "status": "fixed"
+    },
+    {
+      "issue": "Tablet four-column catalog splits field names",
+      "status": "fixed;stacked at<=1000px and reread final production screenshot"
+    },
+    {
+      "issue": "Ambiguous extra magnitude wording",
+      "status": "fixed;unit-vector norm and multiplied dot scale explicit"
+    }
+  ],
+  "limits": [
+    "Illustrative16D parameters, not real checkpoint or context quality.",
+    "Long factors not searched; no initial-token/routing simulation.",
+    "SGLang fixed-target Dynamic; no HF active-length simulation.",
+    "NumPy reference adapter, no PyTorch/GPU/dtype-equivalence claim.",
+    "No training,parameter search,commit,push or deployment."
+  ]
+}

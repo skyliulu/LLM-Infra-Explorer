@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-11-29T06:29:25.482Z",
+  "finishedAt": "2026-11-29T06:29:27.477Z",
+  "origin": "http://127.0.0.1:4184/",
+  "errors": [],
+  "failures": [],
+  "checks": [
+    "two independent routes and Algorithm Basics group",
+    "full-function IDE tabs",
+    "formula-first and std width",
+    "head selection and reset",
+    "RoPE settings and reset",
+    "old embedded anchor redirect",
+    "source notice and compiled assets"
+  ]
+}

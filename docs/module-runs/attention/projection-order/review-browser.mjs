@@ -1,0 +1,21 @@
+import {chromium} from '/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
+import fs from 'node:fs';
+const dir='docs/module-runs/attention/projection-order';
+const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});const reports=[];
+for(const [width,lang,theme] of [[1440,'zh','light'],[390,'en','dark']]){
+ const page=await browser.newPage({viewport:{width,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(({lang,theme})=>{localStorage.setItem('llm-infra.language',lang);localStorage.setItem('infra-explorer-theme',theme)}, {lang,theme});await page.goto('http://127.0.0.1:5174/#attention');await page.waitForSelector('.attn-page');await page.waitForTimeout(350);
+ const report={width,lang,theme,errors,headers:await page.locator('[data-section-anchor]').allTextContents(),defaultText:await page.locator('.attn-page').innerText()};
+ await page.screenshot({path:`${dir}/review-${width}-${lang}-first.png`});
+ for(const id of ['attention-product-q','attention-product-k','attention-product-v','attention-dot-product','attention-scaling','attention-mask','attention-softmax','attention-aggregate','attention-heads']){
+  const el=page.getByTestId(id);await el.scrollIntoViewIfNeeded();await el.screenshot({path:`${dir}/review-${width}-${lang}-${id}.png`});report[id]={text:await el.innerText(),matrices:await el.locator('[data-matrix]').evaluateAll(els=>els.map(el=>({name:el.dataset.matrix,cells:el.querySelectorAll('.attn-matrix-values>span,.attn-matrix-values>button').length}))),hiddenByDetails:await el.evaluate(el=>Boolean(el.closest('details:not([open])')))};
+ }
+ await page.getByTestId('attention-product-q').locator('[data-matrix="W_Q"] button').nth(3).click();report.traceQ=await page.getByTestId('attention-product-q').locator('.attn-projection-trace').innerText();
+ await page.getByTestId('attention-query-3').click();await page.getByTestId('attention-key-0').click();await page.getByTestId('attention-product-k').locator('[data-matrix="W_K"] button').nth(2).click();report.traceK=await page.getByTestId('attention-product-k').locator('.attn-projection-trace').innerText();
+ await page.getByTestId('attention-cell-1-3').click();report.future=await page.locator('.attn-selected-weight').innerText();
+ await page.getByTestId('attention-causal').uncheck();report.unmasked=await page.locator('.attn-selected-weight').innerText();
+ const baselineWeights=await page.locator('.attn-scores tbody').innerText(),baselineOutput=await page.locator('.attn-final').innerText();await page.getByTestId('attention-values').selectOption('alternate');report.valueOnlyWeightsUnchanged=baselineWeights===await page.locator('.attn-scores tbody').innerText();report.valueOnlyOutputChanged=baselineOutput!==await page.locator('.attn-final').innerText();
+ await page.getByTestId('attention-head-1').click();report.head1=await page.getByTestId('attention-dot-product').innerText();await page.getByTestId('attention-scaled').uncheck();report.unscaled=await page.getByTestId('attention-scaling').innerText();await page.getByTestId('attention-input').selectOption('contrast');await page.getByTestId('attention-rope').check();report.ropeQ=await page.getByTestId('attention-dot-product').locator('[data-matrix]').first().getAttribute('data-matrix');
+ await page.getByTestId('attention-aggregate').locator('details.attn-advanced>summary').click();report.advancedOpen=await page.getByTestId('attention-inspector').isVisible();
+ await page.getByTestId('rope-angle').fill('90');report.ropeRotation=await page.getByTestId('rope-rotation-result').innerText();report.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);report.katexErrors=await page.locator('.katex-error,.katex [style*="color:#cc0000"]').count();reports.push(report);await page.close();
+}
+fs.writeFileSync(`${dir}/review-observations.json`,JSON.stringify(reports,null,2));console.log(reports.map(({width,lang,theme,headers,errors,overflow,katexErrors,valueOnlyWeightsUnchanged,valueOnlyOutputChanged,ropeQ,advancedOpen})=>({width,lang,theme,headers,errors,overflow,katexErrors,valueOnlyWeightsUnchanged,valueOnlyOutputChanged,ropeQ,advancedOpen})));await browser.close();

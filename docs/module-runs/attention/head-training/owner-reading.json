@@ -1,0 +1,72 @@
+{
+  "startedAt": "2026-11-29T05:23:46.495Z",
+  "finishedAt": "2026-11-29T05:23:52.040Z",
+  "route": "http://127.0.0.1:5174/#attention",
+  "height": 11911,
+  "steps": [
+    0,
+    950,
+    1900,
+    2850,
+    3800,
+    4750,
+    5700,
+    6650,
+    7600,
+    8550,
+    9500,
+    10450,
+    10811
+  ],
+  "cards": [
+    389.9375,
+    389.9375
+  ],
+  "narrow": [
+    {
+      "client": 236,
+      "scroll": 236
+    },
+    {
+      "client": 270,
+      "scroll": 270
+    },
+    {
+      "client": 250,
+      "scroll": 250
+    },
+    {
+      "client": 250,
+      "scroll": 250
+    },
+    {
+      "client": 244,
+      "scroll": 244
+    },
+    {
+      "client": 244,
+      "scroll": 244
+    },
+    {
+      "client": 244,
+      "scroll": 244
+    },
+    {
+      "client": 244,
+      "scroll": 244
+    },
+    {
+      "client": 244,
+      "scroll": 244
+    },
+    {
+      "client": 244,
+      "scroll": 244
+    },
+    {
+      "client": 267,
+      "scroll": 267
+    }
+  ],
+  "production": "http://127.0.0.1:4184/#attention"
+}

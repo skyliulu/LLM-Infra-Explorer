@@ -1,0 +1,68 @@
+[
+  {
+    "id": "model",
+    "startedAt": "2026-11-29T06:28:56.750668Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-attention.mjs",
+    "exitCode": 0
+  },
+  {
+    "id": "rope",
+    "startedAt": "2026-11-29T06:28:56.846581Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-rope.mjs",
+    "exitCode": 0
+  },
+  {
+    "id": "source-model",
+    "startedAt": "2026-11-29T06:28:56.953250Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-attention-source.mjs",
+    "exitCode": 0
+  },
+  {
+    "id": "native-model",
+    "startedAt": "2026-11-29T06:28:57.003010Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 docs/module-runs/attention/sglang-source/check-native-reference.py",
+    "exitCode": 0
+  },
+  {
+    "id": "sharing",
+    "startedAt": "2026-11-29T06:28:57.125769Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-workbench-sharing.mjs",
+    "exitCode": 0
+  },
+  {
+    "id": "learning",
+    "startedAt": "2026-11-29T06:28:57.164643Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-learning-paths.mjs",
+    "exitCode": 0
+  },
+  {
+    "id": "navigation",
+    "startedAt": "2026-11-29T06:28:57.201243Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-navigation.mjs",
+    "exitCode": 0
+  },
+  {
+    "id": "theme",
+    "startedAt": "2026-11-29T06:28:57.240737Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-theme.mjs",
+    "exitCode": 0
+  },
+  {
+    "id": "conventions",
+    "startedAt": "2026-11-29T06:28:57.288292Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node .agents/skills/develop-interactive-module/scripts/check-module-conventions.mjs src/components/Attention.jsx --capabilities math,dense-layout,structural-comparison,multiple-modes",
+    "exitCode": 0
+  },
+  {
+    "id": "rope-conventions",
+    "startedAt": "2026-11-29T06:28:57.323790Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node .agents/skills/develop-interactive-module/scripts/check-module-conventions.mjs src/components/RoPE.jsx --capabilities math,dense-layout,multiple-modes",
+    "exitCode": 0
+  },
+  {
+    "id": "build",
+    "startedAt": "2026-11-29T06:28:57.357651Z",
+    "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node node_modules/vite/bin/vite.js build",
+    "exitCode": 0
+  }
+]

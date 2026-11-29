@@ -1,0 +1,21 @@
+PASS 1440-zh-light
+PASS 1440-zh-dark
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.scrollIntoViewIfNeeded: Element is not attached to the DOM
+Call log:
+[2m  - attempting scroll into view action[22m
+[2m    - waiting for element to be stable[22m
+
+    at capture (/Users/carintimber/LLM-Infra-Explorer/docs/module-runs/attention/browser-qa.mjs:18:95)
+    at /Users/carintimber/LLM-Infra-Explorer/docs/module-runs/attention/browser-qa.mjs:56:136 {
+  log: [
+    '  - attempting scroll into view action',
+    '    - waiting for element to be stable'
+  ],
+  name: 'Error'
+}
+
+Node.js v24.22.3

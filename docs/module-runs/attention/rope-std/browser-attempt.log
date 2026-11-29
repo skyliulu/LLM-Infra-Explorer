@@ -1,0 +1,13 @@
+PASS 1440-zh-light
+PASS 1440-zh-dark
+PASS 1440-en-light
+PASS 1440-en-dark
+PASS 768-zh-light
+PASS 768-zh-dark
+PASS 768-en-light
+PASS 768-en-dark
+PASS 390-zh-light
+PASS 390-zh-dark
+PASS 390-en-light
+PASS 390-en-dark
+PASS12 full interaction configurations +320px/System/share/legacy boundaries.

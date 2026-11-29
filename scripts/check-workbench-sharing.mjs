@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import {SHARE_SCHEMA, sanitizeSettings, createShareHash, readSharedSettings} from '../src/lib/experiment-sharing.js';
+import {ATTENTION_DEFAULTS} from '../src/components/attention/model.js';
+import {ROPE_DEFAULTS} from '../src/components/rope/model.js';
+import {TYPES_DEFAULTS} from '../src/components/rope/types-model.js';
 import {LESSON_DEFAULTS} from '../src/components/deepinfer/lesson-model.js';
 const lessonSettings={'DeepInfer.routeRequest':'short','DeepInfer.lesson':{...LESSON_DEFAULTS,history:0,batch:1,ep:2,split:false}};
 assert.deepEqual(readSharedSettings('deepinfer',createShareHash('deepinfer',lessonSettings)),lessonSettings);
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.lesson':{...LESSON_DEFAULTS,history:9}}),{});
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.lesson':{...LESSON_DEFAULTS,step:3}}),{});
 const examples={
+ rope:{'RoPE.config':{...ROPE_DEFAULTS,angle:90,distance:6283},'RoPE.projectionConfig':{input:'contrast',query:2,shift:7},'RoPE.typesConfig':{...TYPES_DEFAULTS,type:'longrope',factor:8,pair:7}},
+ attention:{'Attention.config':{...ATTENTION_DEFAULTS,query:1,causal:false,shift:12},'RoPE.config':{...ROPE_DEFAULTS,angle:90,gap:6,distance:6283}},
  llm:{'LLMInference.modelType':'dense','LLMInference.topK':2},
  parallel:{'ParallelStrategies.degrees':{dp:2,tp:2,pp:1,cp:1,ep:1,etp:1},'ParallelStrategies.mappingModel':'dcpReuse','ParallelStrategies.attentionMode':'dpAttention'},
  flash:{'FlashAttention.config':{modelType:'flash',version:'v4',direction:'forward',causal:true,sequenceLength:8192,headDim:128,dtype:'bf16'}},
@@ -46,10 +51,14 @@ assert.deepEqual(sanitizeSettings('parallel',{'ParallelStrategies.degrees':{dp:4
 assert.deepEqual(readSharedSettings('llm','#llm?setup='+encodeURIComponent('{"v":1,"values":{"__proto__":{"polluted":true}}}')),{});
 assert.equal({}.polluted,undefined);
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.scenario':'unknown','DeepInfer.prefillBudget':6,'DeepInfer.overlap':'true','DeepInfer.step':3,'DeepInfer.playing':true}),{});
-console.log('Sharing schema: all 23 chapters round-trip; malformed, oversized, unknown and out-of-range settings rejected.');
+console.log('Sharing schema: all 25 chapters round-trip; malformed, oversized, unknown and out-of-range settings rejected.');
 
 assert.deepEqual(sanitizeSettings('radixcache',{'HiCache.scenario':'unknown','HiCache.prefetch':'forever','HiCache.write':true}),{});
 
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.scenario':'mixed','DeepInfer.verificationBudget':9,'DeepInfer.kernelGpu':true,'DeepInfer.cacheFormat':'index'}),{},'Retired dependency experiments are ignored in older share links');
 
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.performance':{hit:80},'DeepInfer.scenario':'mixed'}),{},'Old chapter settings are retired rather than mapped into unrelated lessons');
+
+for (const bad of [{...ROPE_DEFAULTS,position:1.5},{...ROPE_DEFAULTS,distance:8193},{...ROPE_DEFAULTS,playing:true}]) assert.deepEqual(sanitizeSettings('rope',{'RoPE.config':bad}),{});
+
+for(const bad of [{...TYPES_DEFAULTS,type:'unknown'},{...TYPES_DEFAULTS,gap:NaN},{...TYPES_DEFAULTS,factor:3},{...TYPES_DEFAULTS,playing:true}])assert.deepEqual(sanitizeSettings('rope',{'RoPE.typesConfig':bad}),{});

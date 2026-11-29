@@ -1,0 +1,242 @@
+[
+  {
+    "width": 1440,
+    "language": "zh",
+    "theme": "light",
+    "id": "attention-heads",
+    "text": "08\nMHA 的多头合并\n\n多头注意力让不同投影子空间分别计算匹配。先拼接各头输出，再乘输出投影矩阵，回到模型的隐藏维度。\n\n各头独立读取，共同训练\n\n训练前就确定头数和每头维度。所有头的输出一起经过输出投影和后续网络，最终损失的梯度同时更新各头的 Q/K/V 参数及输出投影。大矩阵只是合并存储和计算的方式：从训练开始就按头分别算注意力，不是训练完一个大头再切开。\n\n𝑄\nℎ\n,\n𝐾\nℎ\n,\n𝑉\nℎ\n∈\n𝑅\n𝑁\n×\n𝑑\nℎ\n,\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n/\n𝑛\nh\ne\na\nd\ns\n,\n𝑛\nh\ne\na\nd\ns\n=\n2\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n,V\nh\n\t​\n\n∈R\nN×d\nh\n\t​\n\n,d\nh\n\t​\n\n=d\nmodel\n\t​\n\n/n\nheads\n\t​\n\n,n\nheads\n\t​\n\n=2\n\n两个头使用不同投影分量，独立计算各自的权重和输出；两个结果都参与最终合并，选择哪个头只改变检查视角。\n\n各头分别读取\n注意力头 0\n𝑃\n0\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n0\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n0\n:\n4\n×\n2\nO\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\n注意力头 1\n𝑃\n1\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n1\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n1\n:\n4\n×\n2\nO\n1\n\t​\n\n:4×2\n1.00\n1.00\n0.50\n0.50\n0.58\n0.58\n0.92\n0.92\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\n拼接后做输出投影\n𝐶\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n,\n𝑌\n=\n𝐶\n𝑊\n𝑂\nC=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n),Y=CW\nO\n\t​\n\n𝐶\n:\n4\n×\n4\nC:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.25\n0.25\n1.25\n1.25\n0.58\n0.58\n0.92\n0.92\n0.83\n0.83\n0.83\n0.83\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n×\n×\n𝑊\n𝑂\n:\n4\n×\n4\nW\nO\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑌\n:\n4\n×\n4\nY:4×4\n1.75\n1.75\n0.13\n0.13\n1.38\n1.38\n0.50\n0.50\n0.40\n0.40\n1.47\n1.47\n0.65\n0.65\n1.23\n1.23\n1.00\n1.00\n1.00\n1.00\n0.88\n0.88\n0.88\n0.88\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\nSGLang 源码：多头结果怎样送入输出投影\n\n这里得到的是新的隐藏表示，不是词表概率或下一个 token；残差、FFN 和采样由 LLM Inference 章节继续解释。\n\n上面的完整计算每头只有二维，方便逐项检查。下面把 RoPE 单独放大：先推导二维旋转，再用一个八维头观察四种频率。它们始终是 Q/K 打分前的位置机制。",
+    "bounds": {
+      "width": 1190,
+      "scroll": 1190
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 1440,
+    "language": "zh",
+    "theme": "light",
+    "id": "attention-source-qkv",
+    "text": "SGLang 源码：合并 QKV 投影\n\nSGLang v0.5.6 · LlamaAttention。这里按单卡、Q 头数等于 KV 头数、无偏置/未量化、普通全维 RoPE 来对应本页 MHA；代码展示推理过程，不执行训练或 GPU 内核。源码对应启用 RoPE、因果掩码和标准缩放的状态；关闭这些开关属于数值对照，不代表这段 Llama 源码也关闭了相应操作。\n\nhidden_states 对应 H。qkv_proj 把三次投影合成一次线性计算，再沿最后一维拆出 Q、K、V；QKVParallelLinear 还负责按头做张量并行分片。这里固定单卡。\n\nmodels/llama.py · 194–195\nqkv, _ = self.qkv_proj(hidden_states)\nq, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)\n\n未量化且不走 AMX 的分支最终调用 F.linear。PyTorch 的权重按“输出维 × 输入维”存放，因此与上方按“输入维 × 输出维”写的参数矩阵互为转置。\n\nquantization/unquant.py · 143–143\nreturn F.linear(x, layer.weight, bias)\n𝑊\ns\nt\no\nr\ne\nd\n=\n[\n𝑊\n𝑄\n  \n𝑊\n𝐾\n  \n𝑊\n𝑉\n]\n⊤\nW\nstored\n\t​\n\n=[W\nQ\n\t​\n\nW\nK\n\t​\n\nW\nV\n\t​\n\n]\n⊤\n查看调用实现\n固定提交 · 7ae368efde14\n源码署名与许可",
+    "bounds": {
+      "width": 1156,
+      "scroll": 1156
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 1440,
+    "language": "zh",
+    "theme": "light",
+    "id": "attention-source-rope",
+    "text": "SGLang 源码：位置怎样进入 Q/K\n\nSGLang v0.5.6 · LlamaAttention。这里按单卡、Q 头数等于 KV 头数、无偏置/未量化、普通全维 RoPE 来对应本页 MHA；代码展示推理过程，不执行训练或 GPU 内核。源码对应启用 RoPE、因果掩码和标准缩放的状态；关闭这些开关属于数值对照，不代表这段 Llama 源码也关闭了相应操作。\n\nt 是位置序号，inv_freq 是每组分量的频率。外积先得到“位置 × 频率”的角度表，再预计算 cos/sin；forward 按 positions 取出对应行，对每个头使用。\n\nlayers/rotary_embedding.py · 164–171\ninv_freq = self._compute_inv_freq(self.base)\nt = torch.arange(self.max_position_embeddings, dtype=torch.float)\n\nfreqs = torch.einsum(\"i,j -> ij\", t, inv_freq)\ncos = freqs.cos()\nsin = freqs.sin()\ncache = torch.cat((cos, sin), dim=-1)\nreturn cache\n\n下面展开的是 PyTorch 可读实现：无需为每一对分量构造旋转矩阵，两个逐元素乘加就得到旋转结果。Llama 的调用只传 Q、K，V 保持原样。\n\nlayers/rotary_embedding.py · 76–88\ncos = cos.unsqueeze(-2).to(x.dtype)\nsin = sin.unsqueeze(-2).to(x.dtype)\nif is_neox_style:\n    x1, x2 = torch.chunk(x, 2, dim=-1)\nelse:\n    x1 = x[..., ::2]\n    x2 = x[..., 1::2]\no1 = x1 * cos - x2 * sin\no2 = x2 * cos + x1 * sin\nif is_neox_style:\n    return torch.cat((o1, o2), dim=-1)\nelse:\n    return torch.stack((o1, o2), dim=-1).flatten(-2)\n\nLlama 默认 NeoX 风格：前半与后半的对应分量配对；另一分支按相邻分量配对，与本页多频率示意相同。二维时两者一致，高维时必须遵循模型权重的布局。\n\n注意力选 torch_native 后端，并不意味着 RoPE 也走 native。普通 CUDA 路径会调用融合旋转内核；这里用 native 函数对照公式。\n\nCUDA 旋转入口\n固定提交 · 7ae368efde14\n源码署名与许可",
+    "bounds": {
+      "width": 1156,
+      "scroll": 1156
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 1440,
+    "language": "zh",
+    "theme": "light",
+    "id": "attention-source-attention",
+    "text": "SGLang 源码：KV 缓存与注意力调用\n\nSGLang v0.5.6 · LlamaAttention。这里按单卡、Q 头数等于 KV 头数、无偏置/未量化、普通全维 RoPE 来对应本页 MHA；代码展示推理过程，不执行训练或 GPU 内核。源码对应启用 RoPE、因果掩码和标准缩放的状态；关闭这些开关属于数值对照，不代表这段 Llama 源码也关闭了相应操作。\n\n以 torch_native 后端的 extend 路径为例：先把旋转后的 K 和原始 V 写入 token_to_kv_pool，再按请求的位置索引读出历史 K/V。q_ 和 o_ 的 view 把扁平特征解释成各个头。\n\nattention/torch_native_backend.py · 201–207\nif save_kv_cache:\n    forward_batch.token_to_kv_pool.set_kv_buffer(layer, cache_loc, k, v)\n\nuse_gqa = layer.tp_q_head_num != layer.tp_k_head_num\n\nq_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)\no_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)\n\nLlamaAttention 在初始化时设置缩放系数，并传入 RadixAttention；head_dim 就是本页的每头维度。\n\nmodels/llama.py · 149–149\nself.scaling = self.head_dim**-0.5\n\n后端将每个请求的 Q 和缓存中的 K/V 交给 PyTorch SDPA：scale 对应头维度的负二分之一次方，is_causal 对应上方的 M；算子完成点积、缩放、掩码、softmax 与加权 V，不保证显式生成每张中间矩阵。\n\nattention/torch_native_backend.py · 97–104\nscaled_dot_product_attention(\n    per_req_query_redudant.unsqueeze(0),\n    per_req_key.unsqueeze(0),\n    per_req_value.unsqueeze(0),\n    enable_gqa=enable_gqa,\n    scale=scaling,\n    is_causal=causal,\n)\n\n本页数值例子对应单请求、无已缓存前缀的因果 extend。decode 的 Q 长度为 1，历史 K/V 已由请求索引限定，源码调用采用 causal=False。FlashInfer 等后端使用其他实现，计算接口相同。\n\n查看调用实现\n固定提交 · 7ae368efde14\n源码署名与许可",
+    "bounds": {
+      "width": 1156,
+      "scroll": 1156
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 1440,
+    "language": "zh",
+    "theme": "light",
+    "id": "attention-source-output",
+    "text": "SGLang 源码：多头结果怎样送入输出投影\n\nSGLang v0.5.6 · LlamaAttention。这里按单卡、Q 头数等于 KV 头数、无偏置/未量化、普通全维 RoPE 来对应本页 MHA；代码展示推理过程，不执行训练或 GPU 内核。源码对应启用 RoPE、因果掩码和标准缩放的状态；关闭这些开关属于数值对照，不代表这段 Llama 源码也关闭了相应操作。\n\nattn 已返回按头排列的扁平输出，相当于上方 C；这里不必再写一次 torch.cat。o_proj 对应 W_O，把各头内容混合成 output。\n\nmodels/llama.py · 196–199\nq, k = self.rotary_emb(positions, q, k)\nattn_output = self.attn(q, k, v, forward_batch)\noutput, _ = self.o_proj(attn_output)\nreturn output\n固定提交 · 7ae368efde14\n源码署名与许可",
+    "bounds": {
+      "width": 1156,
+      "scroll": 1156
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 1440,
+    "branch": "merge-select1",
+    "selection": "true",
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "branch": "rope-shift7-head1-query2-key3",
+    "heads": "08\nMHA 的多头合并\n\n多头注意力让不同投影子空间分别计算匹配。先拼接各头输出，再乘输出投影矩阵，回到模型的隐藏维度。\n\n各头独立读取，共同训练\n\n训练前就确定头数和每头维度。所有头的输出一起经过输出投影和后续网络，最终损失的梯度同时更新各头的 Q/K/V 参数及输出投影。大矩阵只是合并存储和计算的方式：从训练开始就按头分别算注意力，不是训练完一个大头再切开。\n\n𝑄\nℎ\n,\n𝐾\nℎ\n,\n𝑉\nℎ\n∈\n𝑅\n𝑁\n×\n𝑑\nℎ\n,\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n/\n𝑛\nh\ne\na\nd\ns\n,\n𝑛\nh\ne\na\nd\ns\n=\n2\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n,V\nh\n\t​\n\n∈R\nN×d\nh\n\t​\n\n,d\nh\n\t​\n\n=d\nmodel\n\t​\n\n/n\nheads\n\t​\n\n,n\nheads\n\t​\n\n=2\n\n两个头使用不同投影分量，独立计算各自的权重和输出；两个结果都参与最终合并，选择哪个头只改变检查视角。\n\n各头分别读取\n注意力头 0\n𝑃\n0\n[\n2\n,\n:\n]\n:\n1\n×\n4\nP\n0\n\t​\n\n[2,:]:1×4\n0.03\n0.03\n0.58\n0.58\n0.39\n0.39\n0.00\n0.00\n𝑂\n0\n:\n4\n×\n2\nO\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.08\n0.08\n1.42\n1.42\n0.44\n0.44\n1.26\n1.26\n0.63\n0.63\n0.85\n0.85\n注意力头 1\n𝑃\n1\n[\n2\n,\n:\n]\n:\n1\n×\n4\nP\n1\n\t​\n\n[2,:]:1×4\n0.12\n0.12\n0.49\n0.49\n0.40\n0.40\n0.00\n0.00\n𝑂\n1\n:\n4\n×\n2\nO\n1\n\t​\n\n:4×2\n1.00\n1.00\n0.50\n0.50\n0.53\n0.53\n0.97\n0.97\n0.56\n0.56\n0.74\n0.74\n0.76\n0.76\n0.87\n0.87\n拼接后做输出投影\n𝐶\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n,\n𝑌\n=\n𝐶\n𝑊\n𝑂\nC=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n),Y=CW\nO\n\t​\n\n𝐶\n:\n4\n×\n4\nC:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.08\n0.08\n1.42\n1.42\n0.53\n0.53\n0.97\n0.97\n0.44\n0.44\n1.26\n1.26\n0.56\n0.56\n0.74\n0.74\n0.63\n0.63\n0.85\n0.85\n0.76\n0.76\n0.87\n0.87\n×\n×\n𝑊\n𝑂\n:\n4\n×\n4\nW\nO\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑌\n:\n4\n×\n4\nY:4×4\n1.75\n1.75\n0.13\n0.13\n1.38\n1.38\n0.50\n0.50\n0.21\n0.21\n1.67\n1.67\n0.54\n0.54\n1.33\n1.33\n0.58\n0.58\n1.44\n1.44\n0.67\n0.67\n1.06\n1.06\n0.82\n0.82\n1.07\n1.07\n0.92\n0.92\n1.08\n1.08\nSGLang 源码：多头结果怎样送入输出投影\n\nSGLang v0.5.6 · LlamaAttention。这里按单卡、Q 头数等于 KV 头数、无偏置/未量化、普通全维 RoPE 来对应本页 MHA；代码展示推理过程，不执行训练或 GPU 内核。源码对应启用 RoPE、因果掩码和标准缩放的状态；关闭这些开关属于数值对照，不代表这段 Llama 源码也关闭了相应操作。\n\nattn 已返回按头排列的扁平输出，相当于上方 C；这里不必再写一次 torch.cat。o_proj 对应 W_O，把各头内容混合成 output。\n\nmodels/llama.py · 196–199\nq, k = self.rotary_emb(positions, q, k)\nattn_output = self.attn(q, k, v, forward_batch)\noutput, _ = self.o_proj(attn_output)\nreturn output\n固定提交 · 7ae368efde14\n源码署名与许可\n\n这里得到的是新的隐藏表示，不是词表概率或下一个 token；残差、FFN 和采样由 LLM Inference 章节继续解释。\n\n上面的完整计算每头只有二维，方便逐项检查。下面把 RoPE 单独放大：先推导二维旋转，再用一个八维头观察四种频率。它们始终是 Q/K 打分前的位置机制。",
+    "overflow": false
+  },
+  {
+    "width": 1440,
+    "branch": "V-only-then-disable-scale-mask",
+    "pUnchanged": true,
+    "oChanged": true,
+    "sourceContext": "SGLang v0.5.6 · LlamaAttention。这里按单卡、Q 头数等于 KV 头数、无偏置/未量化、普通全维 RoPE 来对应本页 MHA；代码展示推理过程，不执行训练或 GPU 内核。源码对应启用 RoPE、因果掩码和标准缩放的状态；关闭这些开关属于数值对照，不代表这段 Llama 源码也关闭了相应操作。",
+    "errors": []
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "theme": "dark",
+    "id": "attention-heads",
+    "text": "08\nCombine multiple heads in MHA\n\nEach projected subspace computes its own match. Concatenate the head outputs and apply the output projection to return to the model’s hidden dimension.\n\nIndependent reading, joint training\n\nHead count and head dimension are set before training. All head outputs pass through the output projection and the rest of the network; gradients from the final loss update every head’s Q/K/V parameters and the output projection together. A large parameter matrix combines storage and computation; attention is per-head from the start, rather than a trained large head split afterwards.\n\n𝑄\nℎ\n,\n𝐾\nℎ\n,\n𝑉\nℎ\n∈\n𝑅\n𝑁\n×\n𝑑\nℎ\n,\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n/\n𝑛\nh\ne\na\nd\ns\n,\n𝑛\nh\ne\na\nd\ns\n=\n2\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n,V\nh\n\t​\n\n∈R\nN×d\nh\n\t​\n\n,d\nh\n\t​\n\n=d\nmodel\n\t​\n\n/n\nheads\n\t​\n\n,n\nheads\n\t​\n\n=2\n\nBoth heads use different projected components and independently compute weights and outputs. Both outputs contribute to the result; head selection only changes the inspection view.\n\nRead independently in each head\nAttention head 0\n𝑃\n0\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n0\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n0\n:\n4\n×\n2\nO\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\nAttention head 1\n𝑃\n1\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n1\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n1\n:\n4\n×\n2\nO\n1\n\t​\n\n:4×2\n1.00\n1.00\n0.50\n0.50\n0.58\n0.58\n0.92\n0.92\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\nProject the concatenated heads\n𝐶\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n,\n𝑌\n=\n𝐶\n𝑊\n𝑂\nC=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n),Y=CW\nO\n\t​\n\n𝐶\n:\n4\n×\n4\nC:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.25\n0.25\n1.25\n1.25\n0.58\n0.58\n0.92\n0.92\n0.83\n0.83\n0.83\n0.83\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n×\n×\n𝑊\n𝑂\n:\n4\n×\n4\nW\nO\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑌\n:\n4\n×\n4\nY:4×4\n1.75\n1.75\n0.13\n0.13\n1.38\n1.38\n0.50\n0.50\n0.40\n0.40\n1.47\n1.47\n0.65\n0.65\n1.23\n1.23\n1.00\n1.00\n1.00\n1.00\n0.88\n0.88\n0.88\n0.88\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\nSGLang source: project the combined heads\n\nThis is a new hidden representation, not vocabulary probabilities or the next token. LLM Inference continues with residuals, FFN and sampling.\n\nThe full computation above uses two dimensions per head for easy arithmetic. Below, zoom into RoPE: derive 2D rotation, then use one 8D head to inspect four frequencies. This remains a positional mechanism before Q/K scoring.",
+    "bounds": {
+      "width": 364,
+      "scroll": 364
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "theme": "dark",
+    "id": "attention-source-qkv",
+    "text": "SGLang source: packed QKV projection\n\nSGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.\n\nhidden_states is H. qkv_proj packs three projections into one linear operation, then splits Q, K and V along the last dimension. QKVParallelLinear also partitions heads for tensor parallelism; this explanation fixes TP to one.\n\nmodels/llama.py · 194–195\nqkv, _ = self.qkv_proj(hidden_states)\nq, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)\n\nThe unquantized, non-AMX branch ultimately calls F.linear. PyTorch stores weights as output-by-input, the transpose of the input-by-output parameter convention in the matrices above.\n\nquantization/unquant.py · 143–143\nreturn F.linear(x, layer.weight, bias)\n𝑊\ns\nt\no\nr\ne\nd\n=\n[\n𝑊\n𝑄\n  \n𝑊\n𝐾\n  \n𝑊\n𝑉\n]\n⊤\nW\nstored\n\t​\n\n=[W\nQ\n\t​\n\nW\nK\n\t​\n\nW\nV\n\t​\n\n]\n⊤\nInspect the caller\nPinned commit · 7ae368efde14\nSource attribution and license",
+    "bounds": {
+      "width": 338,
+      "scroll": 338
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "theme": "dark",
+    "id": "attention-source-rope",
+    "text": "SGLang source: position enters Q/K\n\nSGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.\n\nt contains positions and inv_freq contains pair frequencies. Their outer product builds the position-times-frequency angle table, then caches cos/sin. Forward selects rows by positions and applies them to every head.\n\nlayers/rotary_embedding.py · 164–171\ninv_freq = self._compute_inv_freq(self.base)\nt = torch.arange(self.max_position_embeddings, dtype=torch.float)\n\nfreqs = torch.einsum(\"i,j -> ij\", t, inv_freq)\ncos = freqs.cos()\nsin = freqs.sin()\ncache = torch.cat((cos, sin), dim=-1)\nreturn cache\n\nThis readable PyTorch implementation expands the formula: two elementwise multiply-add expressions rotate each pair without constructing a rotation matrix. Llama passes only Q and K to this operation; V stays unchanged.\n\nlayers/rotary_embedding.py · 76–88\ncos = cos.unsqueeze(-2).to(x.dtype)\nsin = sin.unsqueeze(-2).to(x.dtype)\nif is_neox_style:\n    x1, x2 = torch.chunk(x, 2, dim=-1)\nelse:\n    x1 = x[..., ::2]\n    x2 = x[..., 1::2]\no1 = x1 * cos - x2 * sin\no2 = x2 * cos + x1 * sin\nif is_neox_style:\n    return torch.cat((o1, o2), dim=-1)\nelse:\n    return torch.stack((o1, o2), dim=-1).flatten(-2)\n\nLlama defaults to NeoX layout, pairing matching components across the two halves. The other branch pairs adjacent components, as in this page’s multi-frequency diagram. They coincide in two dimensions; higher dimensions must follow the checkpoint layout.\n\nSelecting torch_native attention does not select native RoPE. Ordinary CUDA execution uses a fused rotation kernel; the native function here makes the formula readable.\n\nCUDA rotation entry\nPinned commit · 7ae368efde14\nSource attribution and license",
+    "bounds": {
+      "width": 338,
+      "scroll": 338
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "theme": "dark",
+    "id": "attention-source-attention",
+    "text": "SGLang source: KV cache and attention\n\nSGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.\n\nIn the torch_native extend path, rotated K and original V are first written to token_to_kv_pool. Request position indices then retrieve historical K/V. The q_ and o_ views interpret flat feature storage as individual heads.\n\nattention/torch_native_backend.py · 201–207\nif save_kv_cache:\n    forward_batch.token_to_kv_pool.set_kv_buffer(layer, cache_loc, k, v)\n\nuse_gqa = layer.tp_q_head_num != layer.tp_k_head_num\n\nq_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)\no_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)\n\nLlamaAttention sets this scale during initialization and passes it to RadixAttention. head_dim is the per-head dimension used above.\n\nmodels/llama.py · 149–149\nself.scaling = self.head_dim**-0.5\n\nThe backend passes each request’s Q and cached K/V to PyTorch SDPA. scale is the inverse square root of head dimension, and is_causal implements the mask M. The operator performs dot products, scaling, masking, softmax and weighted V, without guaranteeing materialized intermediate matrices.\n\nattention/torch_native_backend.py · 97–104\nscaled_dot_product_attention(\n    per_req_query_redudant.unsqueeze(0),\n    per_req_key.unsqueeze(0),\n    per_req_value.unsqueeze(0),\n    enable_gqa=enable_gqa,\n    scale=scaling,\n    is_causal=causal,\n)\n\nThe numerical example corresponds to one causal extend request with no cached prefix. Decode has one query; request indices already bound its historical K/V, and that source call uses causal=False. Backends such as FlashInfer provide different implementations of the attention interface.\n\nInspect the caller\nPinned commit · 7ae368efde14\nSource attribution and license",
+    "bounds": {
+      "width": 338,
+      "scroll": 338
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "theme": "dark",
+    "id": "attention-source-output",
+    "text": "SGLang source: project the combined heads\n\nSGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.\n\nattn already returns flat, head-ordered output, corresponding to C above; another torch.cat is unnecessary. o_proj is W_O, mixing the head outputs into output.\n\nmodels/llama.py · 196–199\nq, k = self.rotary_emb(positions, q, k)\nattn_output = self.attn(q, k, v, forward_batch)\noutput, _ = self.o_proj(attn_output)\nreturn output\nPinned commit · 7ae368efde14\nSource attribution and license",
+    "bounds": {
+      "width": 338,
+      "scroll": 338
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 390,
+    "branch": "merge-select1",
+    "selection": "true",
+    "errors": []
+  },
+  {
+    "width": 390,
+    "branch": "rope-shift7-head1-query2-key3",
+    "heads": "08\nCombine multiple heads in MHA\n\nEach projected subspace computes its own match. Concatenate the head outputs and apply the output projection to return to the model’s hidden dimension.\n\nIndependent reading, joint training\n\nHead count and head dimension are set before training. All head outputs pass through the output projection and the rest of the network; gradients from the final loss update every head’s Q/K/V parameters and the output projection together. A large parameter matrix combines storage and computation; attention is per-head from the start, rather than a trained large head split afterwards.\n\n𝑄\nℎ\n,\n𝐾\nℎ\n,\n𝑉\nℎ\n∈\n𝑅\n𝑁\n×\n𝑑\nℎ\n,\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n/\n𝑛\nh\ne\na\nd\ns\n,\n𝑛\nh\ne\na\nd\ns\n=\n2\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n,V\nh\n\t​\n\n∈R\nN×d\nh\n\t​\n\n,d\nh\n\t​\n\n=d\nmodel\n\t​\n\n/n\nheads\n\t​\n\n,n\nheads\n\t​\n\n=2\n\nBoth heads use different projected components and independently compute weights and outputs. Both outputs contribute to the result; head selection only changes the inspection view.\n\nRead independently in each head\nAttention head 0\n𝑃\n0\n[\n2\n,\n:\n]\n:\n1\n×\n4\nP\n0\n\t​\n\n[2,:]:1×4\n0.03\n0.03\n0.58\n0.58\n0.39\n0.39\n0.00\n0.00\n𝑂\n0\n:\n4\n×\n2\nO\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.08\n0.08\n1.42\n1.42\n0.44\n0.44\n1.26\n1.26\n0.63\n0.63\n0.85\n0.85\nAttention head 1\n𝑃\n1\n[\n2\n,\n:\n]\n:\n1\n×\n4\nP\n1\n\t​\n\n[2,:]:1×4\n0.12\n0.12\n0.49\n0.49\n0.40\n0.40\n0.00\n0.00\n𝑂\n1\n:\n4\n×\n2\nO\n1\n\t​\n\n:4×2\n1.00\n1.00\n0.50\n0.50\n0.53\n0.53\n0.97\n0.97\n0.56\n0.56\n0.74\n0.74\n0.76\n0.76\n0.87\n0.87\nProject the concatenated heads\n𝐶\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n,\n𝑌\n=\n𝐶\n𝑊\n𝑂\nC=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n),Y=CW\nO\n\t​\n\n𝐶\n:\n4\n×\n4\nC:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.08\n0.08\n1.42\n1.42\n0.53\n0.53\n0.97\n0.97\n0.44\n0.44\n1.26\n1.26\n0.56\n0.56\n0.74\n0.74\n0.63\n0.63\n0.85\n0.85\n0.76\n0.76\n0.87\n0.87\n×\n×\n𝑊\n𝑂\n:\n4\n×\n4\nW\nO\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑌\n:\n4\n×\n4\nY:4×4\n1.75\n1.75\n0.13\n0.13\n1.38\n1.38\n0.50\n0.50\n0.21\n0.21\n1.67\n1.67\n0.54\n0.54\n1.33\n1.33\n0.58\n0.58\n1.44\n1.44\n0.67\n0.67\n1.06\n1.06\n0.82\n0.82\n1.07\n1.07\n0.92\n0.92\n1.08\n1.08\nSGLang source: project the combined heads\n\nSGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.\n\nattn already returns flat, head-ordered output, corresponding to C above; another torch.cat is unnecessary. o_proj is W_O, mixing the head outputs into output.\n\nmodels/llama.py · 196–199\nq, k = self.rotary_emb(positions, q, k)\nattn_output = self.attn(q, k, v, forward_batch)\noutput, _ = self.o_proj(attn_output)\nreturn output\nPinned commit · 7ae368efde14\nSource attribution and license\n\nThis is a new hidden representation, not vocabulary probabilities or the next token. LLM Inference continues with residuals, FFN and sampling.\n\nThe full computation above uses two dimensions per head for easy arithmetic. Below, zoom into RoPE: derive 2D rotation, then use one 8D head to inspect four frequencies. This remains a positional mechanism before Q/K scoring.",
+    "overflow": false
+  },
+  {
+    "width": 390,
+    "branch": "V-only-then-disable-scale-mask",
+    "pUnchanged": true,
+    "oChanged": true,
+    "sourceContext": "SGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.",
+    "errors": []
+  },
+  {
+    "width": 320,
+    "language": "en",
+    "theme": "light",
+    "id": "attention-heads",
+    "text": "08\nCombine multiple heads in MHA\n\nEach projected subspace computes its own match. Concatenate the head outputs and apply the output projection to return to the model’s hidden dimension.\n\nIndependent reading, joint training\n\nHead count and head dimension are set before training. All head outputs pass through the output projection and the rest of the network; gradients from the final loss update every head’s Q/K/V parameters and the output projection together. A large parameter matrix combines storage and computation; attention is per-head from the start, rather than a trained large head split afterwards.\n\n𝑄\nℎ\n,\n𝐾\nℎ\n,\n𝑉\nℎ\n∈\n𝑅\n𝑁\n×\n𝑑\nℎ\n,\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n/\n𝑛\nh\ne\na\nd\ns\n,\n𝑛\nh\ne\na\nd\ns\n=\n2\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n,V\nh\n\t​\n\n∈R\nN×d\nh\n\t​\n\n,d\nh\n\t​\n\n=d\nmodel\n\t​\n\n/n\nheads\n\t​\n\n,n\nheads\n\t​\n\n=2\n\nBoth heads use different projected components and independently compute weights and outputs. Both outputs contribute to the result; head selection only changes the inspection view.\n\nRead independently in each head\nAttention head 0\n𝑃\n0\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n0\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n0\n:\n4\n×\n2\nO\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\nAttention head 1\n𝑃\n1\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n1\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n1\n:\n4\n×\n2\nO\n1\n\t​\n\n:4×2\n1.00\n1.00\n0.50\n0.50\n0.58\n0.58\n0.92\n0.92\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\nProject the concatenated heads\n𝐶\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n,\n𝑌\n=\n𝐶\n𝑊\n𝑂\nC=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n),Y=CW\nO\n\t​\n\n𝐶\n:\n4\n×\n4\nC:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.25\n0.25\n1.25\n1.25\n0.58\n0.58\n0.92\n0.92\n0.83\n0.83\n0.83\n0.83\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n×\n×\n𝑊\n𝑂\n:\n4\n×\n4\nW\nO\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑌\n:\n4\n×\n4\nY:4×4\n1.75\n1.75\n0.13\n0.13\n1.38\n1.38\n0.50\n0.50\n0.40\n0.40\n1.47\n1.47\n0.65\n0.65\n1.23\n1.23\n1.00\n1.00\n1.00\n1.00\n0.88\n0.88\n0.88\n0.88\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\nSGLang source: project the combined heads\n\nThis is a new hidden representation, not vocabulary probabilities or the next token. LLM Inference continues with residuals, FFN and sampling.\n\nThe full computation above uses two dimensions per head for easy arithmetic. Below, zoom into RoPE: derive 2D rotation, then use one 8D head to inspect four frequencies. This remains a positional mechanism before Q/K scoring.",
+    "bounds": {
+      "width": 294,
+      "scroll": 294
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 320,
+    "language": "en",
+    "theme": "light",
+    "id": "attention-source-qkv",
+    "text": "SGLang source: packed QKV projection\n\nSGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.\n\nhidden_states is H. qkv_proj packs three projections into one linear operation, then splits Q, K and V along the last dimension. QKVParallelLinear also partitions heads for tensor parallelism; this explanation fixes TP to one.\n\nmodels/llama.py · 194–195\nqkv, _ = self.qkv_proj(hidden_states)\nq, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)\n\nThe unquantized, non-AMX branch ultimately calls F.linear. PyTorch stores weights as output-by-input, the transpose of the input-by-output parameter convention in the matrices above.\n\nquantization/unquant.py · 143–143\nreturn F.linear(x, layer.weight, bias)\n𝑊\ns\nt\no\nr\ne\nd\n=\n[\n𝑊\n𝑄\n  \n𝑊\n𝐾\n  \n𝑊\n𝑉\n]\n⊤\nW\nstored\n\t​\n\n=[W\nQ\n\t​\n\nW\nK\n\t​\n\nW\nV\n\t​\n\n]\n⊤\nInspect the caller\nPinned commit · 7ae368efde14\nSource attribution and license",
+    "bounds": {
+      "width": 268,
+      "scroll": 268
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 320,
+    "language": "en",
+    "theme": "light",
+    "id": "attention-source-rope",
+    "text": "SGLang source: position enters Q/K\n\nSGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.\n\nt contains positions and inv_freq contains pair frequencies. Their outer product builds the position-times-frequency angle table, then caches cos/sin. Forward selects rows by positions and applies them to every head.\n\nlayers/rotary_embedding.py · 164–171\ninv_freq = self._compute_inv_freq(self.base)\nt = torch.arange(self.max_position_embeddings, dtype=torch.float)\n\nfreqs = torch.einsum(\"i,j -> ij\", t, inv_freq)\ncos = freqs.cos()\nsin = freqs.sin()\ncache = torch.cat((cos, sin), dim=-1)\nreturn cache\n\nThis readable PyTorch implementation expands the formula: two elementwise multiply-add expressions rotate each pair without constructing a rotation matrix. Llama passes only Q and K to this operation; V stays unchanged.\n\nlayers/rotary_embedding.py · 76–88\ncos = cos.unsqueeze(-2).to(x.dtype)\nsin = sin.unsqueeze(-2).to(x.dtype)\nif is_neox_style:\n    x1, x2 = torch.chunk(x, 2, dim=-1)\nelse:\n    x1 = x[..., ::2]\n    x2 = x[..., 1::2]\no1 = x1 * cos - x2 * sin\no2 = x2 * cos + x1 * sin\nif is_neox_style:\n    return torch.cat((o1, o2), dim=-1)\nelse:\n    return torch.stack((o1, o2), dim=-1).flatten(-2)\n\nLlama defaults to NeoX layout, pairing matching components across the two halves. The other branch pairs adjacent components, as in this page’s multi-frequency diagram. They coincide in two dimensions; higher dimensions must follow the checkpoint layout.\n\nSelecting torch_native attention does not select native RoPE. Ordinary CUDA execution uses a fused rotation kernel; the native function here makes the formula readable.\n\nCUDA rotation entry\nPinned commit · 7ae368efde14\nSource attribution and license",
+    "bounds": {
+      "width": 268,
+      "scroll": 268
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 320,
+    "language": "en",
+    "theme": "light",
+    "id": "attention-source-attention",
+    "text": "SGLang source: KV cache and attention\n\nSGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.\n\nIn the torch_native extend path, rotated K and original V are first written to token_to_kv_pool. Request position indices then retrieve historical K/V. The q_ and o_ views interpret flat feature storage as individual heads.\n\nattention/torch_native_backend.py · 201–207\nif save_kv_cache:\n    forward_batch.token_to_kv_pool.set_kv_buffer(layer, cache_loc, k, v)\n\nuse_gqa = layer.tp_q_head_num != layer.tp_k_head_num\n\nq_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)\no_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)\n\nLlamaAttention sets this scale during initialization and passes it to RadixAttention. head_dim is the per-head dimension used above.\n\nmodels/llama.py · 149–149\nself.scaling = self.head_dim**-0.5\n\nThe backend passes each request’s Q and cached K/V to PyTorch SDPA. scale is the inverse square root of head dimension, and is_causal implements the mask M. The operator performs dot products, scaling, masking, softmax and weighted V, without guaranteeing materialized intermediate matrices.\n\nattention/torch_native_backend.py · 97–104\nscaled_dot_product_attention(\n    per_req_query_redudant.unsqueeze(0),\n    per_req_key.unsqueeze(0),\n    per_req_value.unsqueeze(0),\n    enable_gqa=enable_gqa,\n    scale=scaling,\n    is_causal=causal,\n)\n\nThe numerical example corresponds to one causal extend request with no cached prefix. Decode has one query; request indices already bound its historical K/V, and that source call uses causal=False. Backends such as FlashInfer provide different implementations of the attention interface.\n\nInspect the caller\nPinned commit · 7ae368efde14\nSource attribution and license",
+    "bounds": {
+      "width": 268,
+      "scroll": 268
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 320,
+    "language": "en",
+    "theme": "light",
+    "id": "attention-source-output",
+    "text": "SGLang source: project the combined heads\n\nSGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.\n\nattn already returns flat, head-ordered output, corresponding to C above; another torch.cat is unnecessary. o_proj is W_O, mixing the head outputs into output.\n\nmodels/llama.py · 196–199\nq, k = self.rotary_emb(positions, q, k)\nattn_output = self.attn(q, k, v, forward_batch)\noutput, _ = self.o_proj(attn_output)\nreturn output\nPinned commit · 7ae368efde14\nSource attribution and license",
+    "bounds": {
+      "width": 268,
+      "scroll": 268
+    },
+    "mathErrors": 0
+  },
+  {
+    "width": 320,
+    "branch": "merge-select1",
+    "selection": "true",
+    "errors": []
+  },
+  {
+    "width": 320,
+    "branch": "rope-shift7-head1-query2-key3",
+    "heads": "08\nCombine multiple heads in MHA\n\nEach projected subspace computes its own match. Concatenate the head outputs and apply the output projection to return to the model’s hidden dimension.\n\nIndependent reading, joint training\n\nHead count and head dimension are set before training. All head outputs pass through the output projection and the rest of the network; gradients from the final loss update every head’s Q/K/V parameters and the output projection together. A large parameter matrix combines storage and computation; attention is per-head from the start, rather than a trained large head split afterwards.\n\n𝑄\nℎ\n,\n𝐾\nℎ\n,\n𝑉\nℎ\n∈\n𝑅\n𝑁\n×\n𝑑\nℎ\n,\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n/\n𝑛\nh\ne\na\nd\ns\n,\n𝑛\nh\ne\na\nd\ns\n=\n2\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n,V\nh\n\t​\n\n∈R\nN×d\nh\n\t​\n\n,d\nh\n\t​\n\n=d\nmodel\n\t​\n\n/n\nheads\n\t​\n\n,n\nheads\n\t​\n\n=2\n\nBoth heads use different projected components and independently compute weights and outputs. Both outputs contribute to the result; head selection only changes the inspection view.\n\nRead independently in each head\nAttention head 0\n𝑃\n0\n[\n2\n,\n:\n]\n:\n1\n×\n4\nP\n0\n\t​\n\n[2,:]:1×4\n0.03\n0.03\n0.58\n0.58\n0.39\n0.39\n0.00\n0.00\n𝑂\n0\n:\n4\n×\n2\nO\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.08\n0.08\n1.42\n1.42\n0.44\n0.44\n1.26\n1.26\n0.63\n0.63\n0.85\n0.85\nAttention head 1\n𝑃\n1\n[\n2\n,\n:\n]\n:\n1\n×\n4\nP\n1\n\t​\n\n[2,:]:1×4\n0.12\n0.12\n0.49\n0.49\n0.40\n0.40\n0.00\n0.00\n𝑂\n1\n:\n4\n×\n2\nO\n1\n\t​\n\n:4×2\n1.00\n1.00\n0.50\n0.50\n0.53\n0.53\n0.97\n0.97\n0.56\n0.56\n0.74\n0.74\n0.76\n0.76\n0.87\n0.87\nProject the concatenated heads\n𝐶\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n,\n𝑌\n=\n𝐶\n𝑊\n𝑂\nC=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n),Y=CW\nO\n\t​\n\n𝐶\n:\n4\n×\n4\nC:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.08\n0.08\n1.42\n1.42\n0.53\n0.53\n0.97\n0.97\n0.44\n0.44\n1.26\n1.26\n0.56\n0.56\n0.74\n0.74\n0.63\n0.63\n0.85\n0.85\n0.76\n0.76\n0.87\n0.87\n×\n×\n𝑊\n𝑂\n:\n4\n×\n4\nW\nO\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑌\n:\n4\n×\n4\nY:4×4\n1.75\n1.75\n0.13\n0.13\n1.38\n1.38\n0.50\n0.50\n0.21\n0.21\n1.67\n1.67\n0.54\n0.54\n1.33\n1.33\n0.58\n0.58\n1.44\n1.44\n0.67\n0.67\n1.06\n1.06\n0.82\n0.82\n1.07\n1.07\n0.92\n0.92\n1.08\n1.08\nSGLang source: project the combined heads\n\nSGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.\n\nattn already returns flat, head-ordered output, corresponding to C above; another torch.cat is unnecessary. o_proj is W_O, mixing the head outputs into output.\n\nmodels/llama.py · 196–199\nq, k = self.rotary_emb(positions, q, k)\nattn_output = self.attn(q, k, v, forward_batch)\noutput, _ = self.o_proj(attn_output)\nreturn output\nPinned commit · 7ae368efde14\nSource attribution and license\n\nThis is a new hidden representation, not vocabulary probabilities or the next token. LLM Inference continues with residuals, FFN and sampling.\n\nThe full computation above uses two dimensions per head for easy arithmetic. Below, zoom into RoPE: derive 2D rotation, then use one 8D head to inspect four frequencies. This remains a positional mechanism before Q/K scoring.",
+    "overflow": false
+  },
+  {
+    "width": 320,
+    "branch": "V-only-then-disable-scale-mask",
+    "pUnchanged": true,
+    "oChanged": true,
+    "sourceContext": "SGLang v0.5.6 · LlamaAttention. Match this MHA example with one TP rank, equal Q/KV head counts, no bias or quantization, and ordinary full-dimensional RoPE. This is inference source, not a training or GPU-kernel execution. These excerpts correspond to RoPE, causal masking and standard scaling enabled; disabling the page’s switches is a numerical comparison, not a change to this Llama path.",
+    "errors": []
+  }
+]

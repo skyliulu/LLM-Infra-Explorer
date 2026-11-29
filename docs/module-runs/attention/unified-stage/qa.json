@@ -1,0 +1,34 @@
+{
+  "kind": "focused unified-stage repair",
+  "status": "complete",
+  "recordedAt": "2026-11-29T07:02:53.936536+00:00",
+  "inputs": {
+    "src/components/Attention.jsx": "c1fbf076d557a0368e2a07a315fb40114495304a938174173d11baa349c51c8a",
+    "src/components/RoPE.jsx": "03cc91dffaadde77ca52d2b9d62f39848dd1dce95311b9671a42ab17717ddf6b",
+    "src/components/attention/SGLangKnowledgeGroup.jsx": "7d5f6d256be5048b21a47d85bfdc450c052927abd6d3f023a9cf9e7e481ca7ab",
+    "src/components/attention/SGLangIDE.jsx": "4a78caed0f57f793b4517266ea2acd9e46eabcd97c93cffe1ddcaefe1be1b8ba",
+    "src/components/attention/sglang-ide.css": "c11b32482848287d81852301ed0d1fd3f8d92dd6f86d7ffdd8e3ca8682fe9991",
+    "src/lib/chapter-icons.js": "7b57b2aed94b9523fd533e59189815ebb3d8c3efd387e0a9df506f5fe1ad8f54"
+  },
+  "reader": "reader-review.md",
+  "independent": "independent-review.md",
+  "browser": "results.json",
+  "production": "production-results.json",
+  "checks": [
+    "source.log",
+    "attention.log",
+    "rope.log",
+    "navigation.log",
+    "sharing.log",
+    "learning.log",
+    "conventions.log",
+    "rope-conventions.log",
+    "build.log",
+    "browser.log",
+    "production.log"
+  ],
+  "limits": [
+    "Source/reference fixtures only; no SGLang/PyTorch/GPU runtime execution.",
+    "Earlier full-function/index records remain historical; this focused revision is current."
+  ]
+}

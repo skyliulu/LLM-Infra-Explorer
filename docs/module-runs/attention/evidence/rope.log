@@ -1,0 +1,1 @@
+PASS RoPE: 2437 independent rotation/position cases; inverse, norms, linearity, frequencies, non-monotonic score, causal attention, softmax/V, bounded config, 100 bilingual keys and strict LaTeX.

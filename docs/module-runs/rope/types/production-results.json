@@ -1,0 +1,87 @@
+{
+  "startedAt": "2026-11-29T07:40:53.484Z",
+  "finishedAt": "2026-11-29T07:41:00.921Z",
+  "errors": [],
+  "cases": [
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "dark",
+      "types": 6,
+      "overview": [
+        "概览",
+        "旋转算术与向量图解",
+        "从向量分解到旋转矩阵",
+        "位置查表与 Q/K 旋转",
+        "RoPE：把位置变成 Q/K 的旋转",
+        "位置、相对旋转与多频率",
+        "把 token 位置写进旋转角度",
+        "位置怎样影响注意力分数",
+        "让不同分量转得快慢不同",
+        "RoPE 的缩放类型",
+        "来源与实验范围"
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "light",
+      "types": 6,
+      "overview": [
+        "Overview",
+        "Rotation arithmetic and vector geometry",
+        "From vector components to a rotation matrix",
+        "Position lookup and Q/K rotation",
+        "RoPE: turn position into Q/K rotation",
+        "Position, relative rotation and frequencies",
+        "Turn token position into a rotation angle",
+        "Trace position into attention scores",
+        "Rotate different pairs at different speeds",
+        "RoPE scaling types",
+        "Sources and experiment scope"
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "dark",
+      "types": 6,
+      "overview": [
+        "Overview",
+        "Rotation arithmetic and vector geometry",
+        "From vector components to a rotation matrix",
+        "Position lookup and Q/K rotation",
+        "RoPE: turn position into Q/K rotation",
+        "Position, relative rotation and frequencies",
+        "Turn token position into a rotation angle",
+        "Trace position into attention scores",
+        "Rotate different pairs at different speeds",
+        "RoPE scaling types",
+        "Sources and experiment scope"
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "light",
+      "types": 6,
+      "overview": [
+        "概览",
+        "旋转算术与向量图解",
+        "从向量分解到旋转矩阵",
+        "位置查表与 Q/K 旋转",
+        "RoPE：把位置变成 Q/K 的旋转",
+        "位置、相对旋转与多频率",
+        "把 token 位置写进旋转角度",
+        "位置怎样影响注意力分数",
+        "让不同分量转得快慢不同",
+        "RoPE 的缩放类型",
+        "来源与实验范围"
+      ]
+    }
+  ],
+  "system": [
+    "light",
+    "dark"
+  ]
+}

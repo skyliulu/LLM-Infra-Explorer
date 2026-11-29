@@ -1,0 +1,515 @@
+[
+  {
+    "width": 1440,
+    "theme": "light",
+    "distance": 0,
+    "labels": [
+      {
+        "class": "rope-vector rope-stroke-q  rope-inspected",
+        "label": "Q",
+        "color": "rgb(37, 99, 235)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "228.02430555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "none"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "228.02430555555554",
+            "y1": "134",
+            "x2": "245.02430555555554",
+            "y2": "116",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      },
+      {
+        "class": "rope-vector rope-stroke-k rope-dashed rope-inspected",
+        "label": "K",
+        "color": "rgb(147, 51, 234)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "228.02430555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "6px, 4px"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "228.02430555555554",
+            "y1": "134",
+            "x2": "245.02430555555554",
+            "y2": "152",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "distance": 6,
+    "labels": [
+      {
+        "class": "rope-vector rope-stroke-q  rope-inspected",
+        "label": "Q",
+        "color": "rgb(37, 99, 235)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "228.02430555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "none"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "228.02430555555554",
+            "y1": "134",
+            "x2": "245.02430555555554",
+            "y2": "116",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      },
+      {
+        "class": "rope-vector rope-stroke-k rope-dashed rope-inspected",
+        "label": "K",
+        "color": "rgb(147, 51, 234)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "225.01494943580542",
+            "y2": "155.11139319725217",
+            "width": "4px",
+            "dash": "6px, 4px"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "225.01494943580542",
+            "y1": "155.11139319725217",
+            "x2": "241.33784430886163",
+            "y2": "177.8614566666339",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "distance": 63,
+    "labels": [
+      {
+        "class": "rope-vector rope-stroke-q  rope-inspected",
+        "label": "Q",
+        "color": "rgb(37, 99, 235)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "228.02430555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "none"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "228.02430555555554",
+            "y1": "134",
+            "x2": "245.02430555555554",
+            "y2": "152",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      },
+      {
+        "class": "rope-vector rope-stroke-k rope-dashed rope-inspected",
+        "label": "K",
+        "color": "rgb(147, 51, 234)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "226.95871394179264",
+            "y2": "121.35534708823236",
+            "width": "4px",
+            "dash": "6px, 4px"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "226.95871394179264",
+            "y1": "121.35534708823236",
+            "x2": "243.71895582869598",
+            "y2": "100.51030018308464",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "distance": 0,
+    "labels": [
+      {
+        "class": "rope-vector rope-stroke-q  rope-inspected",
+        "label": "Q",
+        "color": "rgb(143, 175, 245)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "228.02430555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "none"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "228.02430555555554",
+            "y1": "134",
+            "x2": "245.02430555555554",
+            "y2": "116",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      },
+      {
+        "class": "rope-vector rope-stroke-k rope-dashed rope-inspected",
+        "label": "K",
+        "color": "rgb(196, 144, 244)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "228.02430555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "6px, 4px"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "228.02430555555554",
+            "y1": "134",
+            "x2": "245.02430555555554",
+            "y2": "152",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "distance": 6,
+    "labels": [
+      {
+        "class": "rope-vector rope-stroke-q  rope-inspected",
+        "label": "Q",
+        "color": "rgb(143, 175, 245)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "228.02430555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "none"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "228.02430555555554",
+            "y1": "134",
+            "x2": "245.02430555555554",
+            "y2": "116",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      },
+      {
+        "class": "rope-vector rope-stroke-k rope-dashed rope-inspected",
+        "label": "K",
+        "color": "rgb(196, 144, 244)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "225.01494943580542",
+            "y2": "155.11139319725217",
+            "width": "4px",
+            "dash": "6px, 4px"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "225.01494943580542",
+            "y1": "155.11139319725217",
+            "x2": "241.33784430886163",
+            "y2": "177.8614566666339",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "distance": 63,
+    "labels": [
+      {
+        "class": "rope-vector rope-stroke-q  rope-inspected",
+        "label": "Q",
+        "color": "rgb(143, 175, 245)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "228.02430555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "none"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "228.02430555555554",
+            "y1": "134",
+            "x2": "245.02430555555554",
+            "y2": "152",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      },
+      {
+        "class": "rope-vector rope-stroke-k rope-dashed rope-inspected",
+        "label": "K",
+        "color": "rgb(196, 144, 244)",
+        "point": [
+          {
+            "class": null,
+            "x1": "152.46875",
+            "y1": "134",
+            "x2": "226.95871394179264",
+            "y2": "121.35534708823236",
+            "width": "4px",
+            "dash": "6px, 4px"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "226.95871394179264",
+            "y1": "121.35534708823236",
+            "x2": "243.71895582869598",
+            "y2": "100.51030018308464",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "distance": 0,
+    "labels": [
+      {
+        "class": "rope-vector rope-stroke-q  rope-inspected",
+        "label": "Q",
+        "color": "rgb(143, 175, 245)",
+        "point": [
+          {
+            "class": null,
+            "x1": "157",
+            "y1": "134",
+            "x2": "232.55555555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "none"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "232.55555555555554",
+            "y1": "134",
+            "x2": "249.55555555555554",
+            "y2": "116",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      },
+      {
+        "class": "rope-vector rope-stroke-k rope-dashed rope-inspected",
+        "label": "K",
+        "color": "rgb(196, 144, 244)",
+        "point": [
+          {
+            "class": null,
+            "x1": "157",
+            "y1": "134",
+            "x2": "232.55555555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "6px, 4px"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "232.55555555555554",
+            "y1": "134",
+            "x2": "249.55555555555554",
+            "y2": "152",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "distance": 6,
+    "labels": [
+      {
+        "class": "rope-vector rope-stroke-q  rope-inspected",
+        "label": "Q",
+        "color": "rgb(143, 175, 245)",
+        "point": [
+          {
+            "class": null,
+            "x1": "157",
+            "y1": "134",
+            "x2": "232.55555555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "none"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "232.55555555555554",
+            "y1": "134",
+            "x2": "249.55555555555554",
+            "y2": "116",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      },
+      {
+        "class": "rope-vector rope-stroke-k rope-dashed rope-inspected",
+        "label": "K",
+        "color": "rgb(196, 144, 244)",
+        "point": [
+          {
+            "class": null,
+            "x1": "157",
+            "y1": "134",
+            "x2": "229.54619943580542",
+            "y2": "155.11139319725217",
+            "width": "4px",
+            "dash": "6px, 4px"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "229.54619943580542",
+            "y1": "155.11139319725217",
+            "x2": "245.86909430886163",
+            "y2": "177.8614566666339",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "distance": 63,
+    "labels": [
+      {
+        "class": "rope-vector rope-stroke-q  rope-inspected",
+        "label": "Q",
+        "color": "rgb(143, 175, 245)",
+        "point": [
+          {
+            "class": null,
+            "x1": "157",
+            "y1": "134",
+            "x2": "232.55555555555554",
+            "y2": "134",
+            "width": "4px",
+            "dash": "none"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "232.55555555555554",
+            "y1": "134",
+            "x2": "249.55555555555554",
+            "y2": "152",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      },
+      {
+        "class": "rope-vector rope-stroke-k rope-dashed rope-inspected",
+        "label": "K",
+        "color": "rgb(196, 144, 244)",
+        "point": [
+          {
+            "class": null,
+            "x1": "157",
+            "y1": "134",
+            "x2": "231.48996394179264",
+            "y2": "121.35534708823236",
+            "width": "4px",
+            "dash": "6px, 4px"
+          },
+          {
+            "class": "rope-label-leader",
+            "x1": "231.48996394179264",
+            "y1": "121.35534708823236",
+            "x2": "248.25020582869598",
+            "y2": "100.51030018308464",
+            "width": "1px",
+            "dash": "2px, 2px"
+          }
+        ]
+      }
+    ]
+  }
+]

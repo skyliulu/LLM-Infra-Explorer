@@ -1,0 +1,41 @@
+{
+  "startedAt": "2026-11-29T06:58:55.056Z",
+  "finishedAt": "2026-11-29T06:59:00.938Z",
+  "chapters": [
+    {
+      "chapter": "attention",
+      "height": 9057,
+      "steps": [
+        0,
+        950,
+        1900,
+        2850,
+        3800,
+        4750,
+        5700,
+        6650,
+        7600,
+        7957
+      ]
+    },
+    {
+      "chapter": "rope",
+      "height": 6758,
+      "steps": [
+        0,
+        950,
+        1900,
+        2850,
+        3800,
+        4750,
+        5658
+      ]
+    }
+  ],
+  "language": "zh",
+  "theme": "light",
+  "width": 1440,
+  "viewportHeight": 1100,
+  "narrow": "320 EN Dark",
+  "route": "http://127.0.0.1:5174/"
+}

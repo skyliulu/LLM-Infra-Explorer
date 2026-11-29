@@ -1,0 +1,1 @@
+PASS extracted native pair arithmetic: 32 cases, dimensions2/4/8/16, positions0/1/7/32, both layouts; independent polar oracle and consistent permutation. NumPy adapter only; no PyTorch/GPU execution.

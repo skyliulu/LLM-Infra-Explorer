@@ -1,0 +1,2025 @@
+[
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "language": "zh",
+    "theme": "light",
+    "groups": [
+      {
+        "name": "Foundations",
+        "links": [
+          {
+            "title": "GPU & CUDA",
+            "href": "#gpucudagraph"
+          },
+          {
+            "title": "LLM Inference",
+            "href": "#llm"
+          }
+        ]
+      },
+      {
+        "name": "Algorithm Basics",
+        "links": [
+          {
+            "title": "Attention",
+            "href": "#attention"
+          },
+          {
+            "title": "RoPE",
+            "href": "#rope"
+          }
+        ]
+      },
+      {
+        "name": "Attention",
+        "links": [
+          {
+            "title": "Flash Attention",
+            "href": "#flash"
+          },
+          {
+            "title": "Flash Decode",
+            "href": "#flashdecode"
+          },
+          {
+            "title": "Sparse Attention",
+            "href": "#sparseattn"
+          },
+          {
+            "title": "Linear Attention",
+            "href": "#linearattn"
+          }
+        ]
+      },
+      {
+        "name": "Memory & Precision",
+        "links": [
+          {
+            "title": "Quantization",
+            "href": "#quantization"
+          },
+          {
+            "title": "PagedAttention",
+            "href": "#pagedkv"
+          },
+          {
+            "title": "Radix HiCache",
+            "href": "#radixcache"
+          },
+          {
+            "title": "Mooncake",
+            "href": "#mooncake"
+          }
+        ]
+      },
+      {
+        "name": "Parallelism",
+        "links": [
+          {
+            "title": "Parallel Strategy",
+            "href": "#parallel"
+          },
+          {
+            "title": "DP Attention",
+            "href": "#dpattention"
+          },
+          {
+            "title": "Collective Comm",
+            "href": "#commcollective"
+          }
+        ]
+      },
+      {
+        "name": "Serving Systems",
+        "links": [
+          {
+            "title": "Serving Scheduler",
+            "href": "#scheduler"
+          },
+          {
+            "title": "PD Disaggregation",
+            "href": "#pdrouter"
+          },
+          {
+            "title": "Structured Output",
+            "href": "#structuredoutput"
+          }
+        ]
+      },
+      {
+        "name": "Multimodal Infra",
+        "links": [
+          {
+            "title": "VLM & Visual Tokens",
+            "href": "#vlmvision"
+          },
+          {
+            "title": "EPD Disaggregation",
+            "href": "#epdserving"
+          },
+          {
+            "title": "Diffusion & DiT Infra",
+            "href": "#diffusiondit"
+          }
+        ]
+      },
+      {
+        "name": "Advanced Inference",
+        "links": [
+          {
+            "title": "Spec Decode",
+            "href": "#speculative"
+          },
+          {
+            "title": "Engram",
+            "href": "#engram"
+          },
+          {
+            "title": "DeepSeek CED",
+            "href": "#cachearch"
+          },
+          {
+            "title": "DeepInfer",
+            "href": "#deepinfer"
+          }
+        ]
+      }
+    ],
+    "sectionData": [
+      {
+        "id": "attention-formula-overview",
+        "text": "从完整 Attention 公式开始\n\n先看标准计算式，再按数据依赖展开：生成 Q/K/V，算出读取权重，再用权重汇总 V。后文各节就是这条公式的逐步计算。\n\n𝑂\nℎ\n=\nsoftmax\n⁡\n ⁣\n(\n𝑄\nℎ\n𝐾\nℎ\n⊤\n𝑑\nℎ\n+\n𝑀\n)\n𝑉\nℎ\nO\nh\n\t​\n\n=softmax(\nd\nh\n\t​\n\n\t​\n\nQ\nh\n\t​\n\nK\nh\n⊤\n\t​\n\n\t​\n\n+M)V\nh\n\t​\n\n先由同一份输入 H 得到\n𝑄\n=\n𝐻\n𝑊\n𝑄\nQ=HW\nQ\n\t​\n\n𝐾\n=\n𝐻\n𝑊\n𝐾\nK=HW\nK\n\t​\n\n𝑉\n=\n𝐻\n𝑊\n𝑉\nV=HW\nV\n\t​\n\n最后合并所有头\n𝑌\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n𝑊\n𝑂\nY=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n)W\nO\n\t​\n\n𝐻\nH\ntoken 的输入表示\n𝑄\nℎ\n,\n𝐾\nℎ\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n决定匹配分数的查询和键\n𝑉\nℎ\nV\nh\n\t​\n\n实际读取与汇总的内容\n𝑑\nℎ\nd\nh\n\t​\n\n每个头的 Q/K 分量数\n𝑀\nM\n规定哪些 token 可被读取\n𝑂\nℎ\nO\nh\n\t​\n\n一个头汇总后的内容\n𝑌\nY\n多头合并后的最终表示\n\n这里先展开一个头；多头各自计算后，再拼接并乘输出投影。softmax 对每一行分别归一化。启用 RoPE 时，公式中的 Q/K 使用旋转后的向量；下方开关用于比较不同设置。\n\n1\n生成 Q/K/V 与分头\n2\n加入位置\n3\n点积打分\n4\n控制分数尺度\n5\n限制可读位置\n6\n归一化为权重\n7\n用权重汇总 V\n8\n合并多个头",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-workbench",
+        "text": "01\n输入 H 分别乘参数矩阵，生成 Q、K、V\n\n先展开总公式的输入：同一份 H 分别乘三套参数矩阵，得到 Q、K、V，再按特征列分成两个头。\n\n输入表示\n样例一\n样例二\nV 投影矩阵\n样例一\n换一组 V 参数\n因果掩码\n使用 RoPE\n除以头维度的平方根\n查询 token\n我\n0\n喜欢\n1\n北京\n2\n秋天\n3\n注意力头\n0\n1\n\nH 的每一行是一个 token 的输入表示，来自词嵌入或上一层。把同一份 H 分别乘上三套可训练的参数矩阵，依次得到完整的 Q、K、V；这些投影结果尚未经过 RoPE。\n\n生成 Q：查询的匹配特征\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝑄\n:\n4\n×\n4\nW\nQ\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n生成 K：供查询匹配的特征\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝐾\n:\n4\n×\n4\nW\nK\n\t​\n\n:4×4\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝐾\n:\n4\n×\n4\nK:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n生成 V：被读取和汇总的内容\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝑉\n:\n4\n×\n4\nW\nV\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑉\n:\n4\n×\n4\nV:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n头 0 · 第 0、1 列\n头 1 · 第 2、3 列\n格子显示两位小数，后续运算使用未舍入的数值。\n什么叫分头：同一批 token，多套独立的注意力\n\n一个头是一套独立的匹配、权重和内容汇总计算。每个头都处理全部 token，分开的是投影后的特征列。\n\n为什么要多个头单头的所有 V 分量共用一套 token 权重。多头使用各自的 Q/K/V 和 softmax，让不同特征组能从不同 token 读取内容，最后汇总。多头首先是模型的表达方式；单张 GPU 也能计算多个头。\n\n本例怎么拆\n𝑄\nQ\n𝐾\nK\n𝑉\nV\n\nQ、K、V 都有 4 列：前两列交给头 0，后两列交给头 1，每个头保留全部 4 行。点击 Q / K / V 检查同一拆分，点击头卡片选择后续计算。\n\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n头 0 · 第 0、1 列\n头 1 · 第 2、3 列\n注意力头 0\n𝑐\n0\n,\n𝑐\n1\nc\n0\n\t​\n\n,c\n1\n\t​\n\n𝑄\n0\n:\n4\n×\n2\nQ\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n注意力头 1\n𝑐\n2\n,\n𝑐\n3\nc\n2\n\t​\n\n,c\n3\n\t​\n\n𝑄\n1\n:\n4\n×\n2\nQ\n1\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n\n每个头都用自己的参数投影完整的 H。实现时把各头参数按列拼成大 W，一次乘完再拆列，与分别投影等价。\n\n𝑊\n𝑄\n=\n[\n𝑊\n𝑄\n,\n0\n  \n𝑊\n𝑄\n,\n1\n]\n,\n𝑄\n=\n[\n𝐻\n𝑊\n𝑄\n,\n0\n  \n𝐻\n𝑊\n𝑄\n,\n1\n]\nW\nQ\n\t​\n\n=[W\nQ,0\n\t​\n\nW\nQ,1\n\t​\n\n],Q=[HW\nQ,0\n\t​\n\nHW\nQ,1\n\t​\n\n]\n\n这个等价只适用于投影。后面每个头分别做 softmax、分别汇总自己的 V。先把各头点积分数相加再做一次 softmax，通常会得到不同结果；最后拼接的是各头输出 O。\n\n下面继续计算的头 0\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n𝑛\nh\ne\na\nd\ns\n=\n4\n2\n=\n2\nd\nh\n\t​\n\n=\nn\nheads\n\t​\n\nd\nmodel\n\t​\n\n\t​\n\n=\n2\n4\n\t​\n\n=2\n𝑄\n0\n:\n4\n×\n2\nQ\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n𝐾\n0\n:\n4\n×\n2\nK\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n𝑉\n0\n:\n4\n×\n2\nV\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n\n固定样例：4 个 token、隐藏维度 4、2 个头，每头 Q/K/V 维度 2。所有数值由矩阵计算产生；文本标签不代表真实分词或语义预测。\n\nRoPE 位于 Q/K 投影之后、点积之前，只旋转每个头中的 Q、K。关闭它仍是有效的注意力计算；标准 RoPE 不旋转 V。 查看 RoPE 的旋转推导",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-dot-product",
+        "text": "02\nQ 乘 K 的转置，得到匹配分数\n\n一行 Q 与每一行 K 分别做点积，一次得到这个查询对所有 token 的匹配分数。\n\nK 原来每行放一个 token。转置只把行列互换，让每个 K 向量成为一列；这样 Q 的每行才能与所有 K 逐一相乘。转置没有增加参数，也没有改变这些分量的数值。\n\n𝑄\nℎ\n:\n4\n×\n2\nQ\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n×\n×\n𝐾\nℎ\n⊤\n:\n2\n×\n4\nK\nh\n⊤\n\t​\n\n:2×4\n1.50\n1.50\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n0.50\n0.50\n=\n=\n𝐷\nℎ\n:\n4\n×\n4\nD\nh\n\t​\n\n:4×4\n2.25\n2.25\n0.00\n0.00\n0.75\n0.75\n1.50\n1.50\n0.00\n0.00\n2.25\n2.25\n1.50\n1.50\n0.75\n0.75\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n\n对应分量相乘再相加，衡量查询特征与键特征的匹配程度。两向量在同一分量上的符号一致时给出正贡献，符号相反时给出负贡献；向量长度也影响分数。因此它不是 token 间隔，也还不是概率。\n\n𝑞\n1\n,\n0\n:\n1\n×\n2\nq\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n𝑘\n0\n,\n0\n:\n1\n×\n2\nk\n0,0\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n0.00\n×\n(\n1.50\n)\n+\n1.50\n×\n(\n0.00\n)\n≈\n0.000\n0.00×(1.50)+1.50×(0.00)≈0.000\n点积的几何含义",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-scaling",
+        "text": "03\n为什么除以维度的平方根\n\n分母要控制点积的波动尺度，不是把各项求平均。本例每个头的 Q/K 有两个分量，所以标准分母是根号 2。\n\n分母里的 d 是一个头内 Q/K 的分量数，本例为 2。累加更多分量会扩大点积的典型波动；除以维度的平方根，是把这个尺度调回稳定范围，避免 softmax 因分数差异过大而过早集中到少数位置。它不代表距离、头数或 token 数。\n\n𝐷\nℎ\n:\n4\n×\n4\nD\nh\n\t​\n\n:4×4\n2.25\n2.25\n0.00\n0.00\n0.75\n0.75\n1.50\n1.50\n0.00\n0.00\n2.25\n2.25\n1.50\n1.50\n0.75\n0.75\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n÷\n2\n÷\n2\n\t​\n\n=\n=\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n标准差衡量分数的波动\n𝜇\n=\n1\n𝑇\n∑\n𝑗\n=\n1\n𝑇\n𝑧\n(\n𝑗\n)\nμ=\nT\n1\n\t​\n\nj=1\n∑\nT\n\t​\n\nz\n(j)\n𝜎\n𝑧\n=\n1\n𝑇\n∑\n𝑗\n=\n1\n𝑇\n(\n𝑧\n(\n𝑗\n)\n−\n𝜇\n)\n2\nσ\nz\n\t​\n\n=\nT\n1\n\t​\n\nj=1\n∑\nT\n\t​\n\n(z\n(j)\n−μ)\n2\n\t​\n\n\n固定向量长度，观察多次输入得到的分数 z。先算均值 μ，再把每次偏差平方、取平均，最后开平方。平方让正负偏差不会抵消；开平方把单位变回原来的分数。\n\n这里 T 是观察的分数个数，用来求平均；d 是每个 Q/K 向量的分量数。增加向量维度，并不等于在这个公式里增大 T。\n\n正负抵消后，波动怎样增长\n\n解释这个选择时，先假设所有 Q/K 分量相互独立，均值为零、方差为一。下面的方差分析描述许多输入下的分数波动；固定数值样例用于观察 softmax 怎样变化。\n\n点积把每一维的乘积相加，有正有负，所以分数不会稳定地随维度成倍增长。在这些假设下，相加的是方差：每项贡献 1，d 项就是 d；标准差再开平方，得到根号 d。\n\nVar\n⁡\n(\n𝑧\n)\n=\n𝑑\nℎ\n,\n𝜎\n𝑧\n=\n𝑑\nℎ\nVar(z)=d\nh\n\t​\n\n,σ\nz\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n\n平方的是偏离均值的幅度。把一个和展开平方，会出现交叉项；独立且均值为零时，交叉项平均为零。因此平均平方偏差随维度线性增长，不是按维度的平方增长。\n\n例如维度从 1 增到 4，典型波动从 1 增到 2。除以 2 就调回 1；直接除以 4 则压到了 0.5。我们想稳定波动尺度，而不是把点积求平均。\n\n𝜎\n𝑧\n/\n𝑑\nℎ\n=\n𝑑\nℎ\n𝑑\nℎ\n=\n1\nσ\nz/\nd\nh\n\t​\n\n\t​\n\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\nd\nh\n\t​\n\n\t​\n\n\t​\n\n=1\n两维手算\n\n每项独立地以相同概率取 −1 或 1。两项相加只有下面 4 个等概率结果，均值为 0；这是可能结果的枚举，不是上方 4 个 token 的分数。\n\n𝑥\n0\nx\n0\n\t​\n\n\t\n𝑥\n1\nx\n1\n\t​\n\n\t\n𝑧\nz\t\n(\n𝑧\n−\n𝜇\n)\n2\n(z−μ)\n2\n\n\n−\n1\n−1\t\n−\n1\n−1\t\n−\n2\n−2\t\n4\n4\n\n−\n1\n−1\t\n1\n1\t\n0\n0\t\n0\n0\n\n1\n1\t\n−\n1\n−1\t\n0\n0\t\n0\n0\n\n1\n1\t\n1\n1\t\n2\n2\t\n4\n4\n𝜇\n\t\n=\n−\n2\n+\n0\n+\n0\n+\n2\n4\n=\n0\n\n\nVar\n⁡\n(\n𝑧\n)\n\t\n=\n4\n+\n0\n+\n0\n+\n4\n4\n=\n2\nμ\nVar(z)\n\t​\n\n=\n4\n−2+0+0+2\n\t​\n\n=0\n=\n4\n4+0+0+4\n\t​\n\n=2\n\t​\n\n𝜎\n𝑧\n=\n2\n≈\n1.4142\n,\n𝜎\n𝑧\n/\n2\n=\n1\nσ\nz\n\t​\n\n=\n2\n\t​\n\n≈1.4142,σ\nz/\n2\n\t​\n\n\t​\n\n=1\n维度增加时，变化的是未缩放的波动尺度\n𝑑\nℎ\nd\nh\n\t​\n\n\t\n𝜎\n𝑧\n=\n𝑑\nℎ\nσ\nz\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n\t\n𝜎\n𝑧\n/\n𝑑\nℎ\nσ\nz/\nd\nh\n\t​\n\n\t​\n\n\t​\n\n\t\n𝜎\n𝑧\n/\n𝑑\nℎ\nσ\nz/d\nh\n\t​\n\n\t​\n\n\n\n2\n2\t\n1.414\n1.414\t\n1.000\n1.000\t\n0.707\n0.707\n\n4\n4\t\n2.000\n2.000\t\n1.000\n1.000\t\n0.500\n0.500\n\n16\n16\t\n4.000\n4.000\t\n1.000\n1.000\t\n0.250\n0.250\n\n64\n64\t\n8.000\n8.000\t\n1.000\n1.000\t\n0.125\n0.125\n\n下表沿用同一分析假设，不改变上方固定的两维注意力例子。除以维度本身会把标准差继续压小；除以维度的平方根则保持为 1。\n\n除以维度也可以算出结果，但在上述假设下，随着维度增大，标准差会继续缩小，权重更趋于均匀。标准做法除以平方根，是为了让分数尺度不随维度增长。这里的维度指每个头 Q/K 的长度，与头数是两个概念。",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-mask",
+        "text": "04\n加上 M：规定哪些位置可以被读取\n\nM 是位置可见性掩码，与分数矩阵同形状：行对应查询位置，列对应被读取位置。它不是内容向量，也不是要训练的投影矩阵。\n\n因果自注意力生成文本时，当前 token 只能读取自己和前面的 token。允许读取的位置加 0，分数不变；未来位置加负无穷，使下一步 softmax 的指数项变成 0。\n\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n+\n+\n𝑀\n:\n4\n×\n4\nM:4×4\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n=\n=\n𝑆\n^\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n−\n∞\n−∞\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n𝑀\n𝑚\n,\n𝑛\n=\n{\n0\n\t\n𝑛\n≤\n𝑚\n\n\n−\n∞\n\t\n𝑛\n>\n𝑚\nM\nm,n\n\t​\n\n={\n0\n−∞\n\t​\n\nn≤m\nn>m\n\t​\n\n𝑒\n−\n∞\n=\n0\ne\n−∞\n=0",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-softmax",
+        "text": "05\nsoftmax：把每行分数变成读取权重\n\n同一查询的所有可见分数一起归一化，得到权重矩阵 P。每个权重非负，每行的权重之和为 1；它表示从对应 token 读取多少。\n\n𝑆\n^\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n−\n∞\n−∞\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n→\nsoftmax\n⁡\nr\no\nw\nsoftmax\nrow\n\t​\n\n\t​\n\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n\nsoftmax 比较的是同一行的分数：较高的分数得到较大的权重。给所有分数减去本行最大值只为避免指数溢出，不改变最终比例。被掩码的位置权重严格为 0。\n\n𝑎\n𝑚\n,\n𝑛\n=\n𝑒\n𝑠\n^\n𝑚\n,\n𝑛\n−\n𝑐\n𝑚\n∑\n𝑗\n𝑒\n𝑠\n^\n𝑚\n,\n𝑗\n−\n𝑐\n𝑚\n,\n𝑠\n^\n=\n𝑠\n+\n𝑀\n,\n𝑐\n𝑚\n=\nmax\n⁡\n𝑗\n𝑠\n^\n𝑚\n,\n𝑗\na\nm,n\n\t​\n\n=\n∑\nj\n\t​\n\ne\ns\nm,j\n\t​\n\n−c\nm\n\t​\n\ne\ns\nm,n\n\t​\n\n−c\nm\n\t​\n\n\t​\n\n,\ns\n=s+M,c\nm\n\t​\n\n=\nj\nmax\n\t​\n\ns\nm,j\n\t​\n\n每个查询如何分配权重\n我\n喜欢\n北京\n秋天\n我\n1.00\n1.00\n×\n×\n×\n×\n×\n×\n喜欢\n0.17\n0.17\n0.83\n0.83\n×\n×\n×\n×\n北京\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n×\n×\n秋天\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n\n行是查询 Q，列是被读取的 K。点击任意格子，会同时选择该行查询和该列 K；灰色格子是被掩码的位置。\n\n当前查询的完整一行\nToken\t分数\t掩码后\t权重\n我\t0.000\t\n0.000\n0.000\t\n16.9%\n喜欢\t1.591\t\n1.591\n1.591\t\n83.1%\n北京\t1.061\t\n−\n∞\n−∞\t\n0.0%\n秋天\t0.530\t\n−\n∞\n−∞\t\n0.0%\n所有 token 的位置一起后移\n0\n\n这个 K 对当前查询可见；权重由它与所有可见 K 的分数一起决定。\n\n𝑠\n^\n1\n,\n0\n=\n0.000\n,\n𝑎\n1\n,\n0\n=\n0.2037\n1.2037\n≈\n0.1692\ns\n1,0\n\t​\n\n=0.000,a\n1,0\n\t​\n\n=\n1.2037\n0.2037\n\t​\n\n≈0.1692",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-aggregate",
+        "text": "06\n权重乘 V，得到输出 O\n\n每个权重乘对应 token 的 V 向量，再把结果按分量相加。一个查询得到一个新的内容向量，所有查询的结果按行组成 O。\n\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n×\n×\n𝑉\nℎ\n:\n4\n×\n2\nV\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n=\n=\n𝑂\nℎ\n:\n4\n×\n2\nO\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\n𝑜\n𝑚\n,\nℎ\n=\n∑\n𝑛\n𝑎\n𝑚\n,\n𝑛\n,\nℎ\n𝑣\n𝑛\n,\nℎ\no\nm,h\n\t​\n\n=\nn\n∑\n\t​\n\na\nm,n,h\n\t​\n\nv\nn,h\n\t​\n\n当前行对 V 的逐项贡献\n\n下列每一行显示一个权重乘对应的 V；被掩码的行仍可检查，贡献为零。\n\n我\n0.17\n×\n0.17×\n𝑣\n0\n:\n1\n×\n2\nv\n0\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n≈\n≈\n𝑎\n0\n𝑣\n0\n:\n1\n×\n2\na\n0\n\t​\n\nv\n0\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n0.00\n0.00\n喜欢\n0.83\n×\n0.83×\n𝑣\n1\n:\n1\n×\n2\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n≈\n≈\n𝑎\n1\n𝑣\n1\n:\n1\n×\n2\na\n1\n\t​\n\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.25\n1.25\n北京\n0.00\n×\n0.00×\n𝑣\n2\n:\n1\n×\n2\nv\n2\n\t​\n\n:1×2\n0\n1.00\n1.00\n1\n1.00\n1.00\n≈\n≈\n𝑎\n2\n𝑣\n2\n:\n1\n×\n2\na\n2\n\t​\n\nv\n2\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n0.00\n0.00\n秋天\n0.00\n×\n0.00×\n𝑣\n3\n:\n1\n×\n2\nv\n3\n\t​\n\n:1×2\n0\n0.50\n0.50\n1\n0.50\n0.50\n≈\n≈\n𝑎\n3\n𝑣\n3\n:\n1\n×\n2\na\n3\n\t​\n\nv\n3\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n0.00\n0.00\n𝑜\n1\n,\n0\n=\n∑\n𝑛\n𝑎\n1\n,\n𝑛\n,\n0\n𝑣\n𝑛\n,\n0\no\n1,0\n\t​\n\n=\nn\n∑\n\t​\n\na\n1,n,0\n\t​\n\nv\nn,0\n\t​\n\n𝑜\n1\n,\n0\n:\n1\n×\n2\no\n1,0\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n1.25\n1.25\n\nO 的一行是当前 token 从上下文读取并混合后的表示：它与 V 的分量数相同。它不是一个关联分数，也不是下一个 token 的概率。本例一个头输出两维；下一节把两个头的结果合并。\n\n𝑂\nℎ\n=\nsoftmax\n⁡\n ⁣\n(\n𝑄\nℎ\n𝐾\nℎ\n⊤\n2\n+\n𝑀\n)\n𝑉\nℎ\nO\nh\n\t​\n\n=softmax(\n2\n\t​\n\nQ\nh\n\t​\n\nK\nh\n⊤\n\t​\n\n\t​\n\n+M)V\nh\n\t​\n\n\n按上面的矩阵链顺序阅读，各步的结果就是下一步的输入。\n\n比较三种分母对最终权重和输出的影响\n逐格核对：选择算子检查中间结果",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-heads",
+        "text": "07\nMHA 的多头合并\n\n多头注意力让不同投影子空间分别计算匹配。先拼接各头输出，再乘输出投影矩阵，回到模型的隐藏维度。\n\n各头独立读取，共同训练\n\n训练前就确定头数和每头维度。所有头的输出一起经过输出投影和后续网络，最终损失的梯度同时更新各头的 Q/K/V 参数及输出投影。大矩阵只是合并存储和计算的方式：从训练开始就按头分别算注意力，不是训练完一个大头再切开。\n\n𝑄\nℎ\n,\n𝐾\nℎ\n,\n𝑉\nℎ\n∈\n𝑅\n𝑁\n×\n𝑑\nℎ\n,\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n/\n𝑛\nh\ne\na\nd\ns\n,\n𝑛\nh\ne\na\nd\ns\n=\n2\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n,V\nh\n\t​\n\n∈R\nN×d\nh\n\t​\n\n,d\nh\n\t​\n\n=d\nmodel\n\t​\n\n/n\nheads\n\t​\n\n,n\nheads\n\t​\n\n=2\n\n两个头使用不同投影分量，独立计算各自的权重和输出；两个结果都参与最终合并，选择哪个头只改变检查视角。\n\n各头分别读取\n注意力头 0\n𝑃\n0\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n0\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n0\n:\n4\n×\n2\nO\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\n注意力头 1\n𝑃\n1\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n1\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n1\n:\n4\n×\n2\nO\n1\n\t​\n\n:4×2\n1.00\n1.00\n0.50\n0.50\n0.58\n0.58\n0.92\n0.92\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\n拼接后做输出投影\n𝐶\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n,\n𝑌\n=\n𝐶\n𝑊\n𝑂\nC=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n),Y=CW\nO\n\t​\n\n𝐶\n:\n4\n×\n4\nC:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.25\n0.25\n1.25\n1.25\n0.58\n0.58\n0.92\n0.92\n0.83\n0.83\n0.83\n0.83\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n×\n×\n𝑊\n𝑂\n:\n4\n×\n4\nW\nO\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑌\n:\n4\n×\n4\nY:4×4\n1.75\n1.75\n0.13\n0.13\n1.38\n1.38\n0.50\n0.50\n0.40\n0.40\n1.47\n1.47\n0.65\n0.65\n1.23\n1.23\n1.00\n1.00\n1.00\n1.00\n0.88\n0.88\n0.88\n0.88\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n\n这里得到的是新的隐藏表示，不是词表概率或下一个 token；残差、FFN 和采样由 LLM Inference 章节继续解释。\n\n上面的完整计算每头只有二维，方便逐项检查。下面把 RoPE 单独放大：先推导二维旋转，再用一个八维头观察四种频率。它们始终是 Q/K 打分前的位置机制。",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      }
+    ],
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false
+  },
+  {
+    "width": 1440,
+    "branch": "attention-future-key",
+    "maskedTex": "-\\infty"
+  },
+  {
+    "width": 1440,
+    "branch": "V-only",
+    "pUnchanged": true
+  },
+  {
+    "width": 1440,
+    "branch": "attention-share",
+    "share": "http://127.0.0.1:5174/#attention?section=attention-heads&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22Attention.config%22%3A%7B%22query%22%3A2%2C%22causal%22%3Afalse%2C%22rope%22%3Atrue%2C%22scaled%22%3Afalse%2C%22input%22%3A%22contrast%22%2C%22values%22%3A%22alternate%22%2C%22shift%22%3A0%7D%7D%7D",
+    "input": "contrast",
+    "values": "alternate",
+    "rope": true,
+    "causal": false,
+    "scaled": false
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "language": "zh",
+    "theme": "light",
+    "groups": [
+      {
+        "name": "Foundations",
+        "links": [
+          {
+            "title": "GPU & CUDA",
+            "href": "#gpucudagraph"
+          },
+          {
+            "title": "LLM Inference",
+            "href": "#llm"
+          }
+        ]
+      },
+      {
+        "name": "Algorithm Basics",
+        "links": [
+          {
+            "title": "Attention",
+            "href": "#attention"
+          },
+          {
+            "title": "RoPE",
+            "href": "#rope"
+          }
+        ]
+      },
+      {
+        "name": "Attention",
+        "links": [
+          {
+            "title": "Flash Attention",
+            "href": "#flash"
+          },
+          {
+            "title": "Flash Decode",
+            "href": "#flashdecode"
+          },
+          {
+            "title": "Sparse Attention",
+            "href": "#sparseattn"
+          },
+          {
+            "title": "Linear Attention",
+            "href": "#linearattn"
+          }
+        ]
+      },
+      {
+        "name": "Memory & Precision",
+        "links": [
+          {
+            "title": "Quantization",
+            "href": "#quantization"
+          },
+          {
+            "title": "PagedAttention",
+            "href": "#pagedkv"
+          },
+          {
+            "title": "Radix HiCache",
+            "href": "#radixcache"
+          },
+          {
+            "title": "Mooncake",
+            "href": "#mooncake"
+          }
+        ]
+      },
+      {
+        "name": "Parallelism",
+        "links": [
+          {
+            "title": "Parallel Strategy",
+            "href": "#parallel"
+          },
+          {
+            "title": "DP Attention",
+            "href": "#dpattention"
+          },
+          {
+            "title": "Collective Comm",
+            "href": "#commcollective"
+          }
+        ]
+      },
+      {
+        "name": "Serving Systems",
+        "links": [
+          {
+            "title": "Serving Scheduler",
+            "href": "#scheduler"
+          },
+          {
+            "title": "PD Disaggregation",
+            "href": "#pdrouter"
+          },
+          {
+            "title": "Structured Output",
+            "href": "#structuredoutput"
+          }
+        ]
+      },
+      {
+        "name": "Multimodal Infra",
+        "links": [
+          {
+            "title": "VLM & Visual Tokens",
+            "href": "#vlmvision"
+          },
+          {
+            "title": "EPD Disaggregation",
+            "href": "#epdserving"
+          },
+          {
+            "title": "Diffusion & DiT Infra",
+            "href": "#diffusiondit"
+          }
+        ]
+      },
+      {
+        "name": "Advanced Inference",
+        "links": [
+          {
+            "title": "Spec Decode",
+            "href": "#speculative"
+          },
+          {
+            "title": "Engram",
+            "href": "#engram"
+          },
+          {
+            "title": "DeepSeek CED",
+            "href": "#cachearch"
+          },
+          {
+            "title": "DeepInfer",
+            "href": "#deepinfer"
+          }
+        ]
+      }
+    ],
+    "sectionData": [
+      {
+        "id": "rope-rotation",
+        "text": "01\n从向量分解到旋转矩阵\n\n把向量拆成横向和纵向两个分量，一起绕原点旋转，再相加；结果等于直接旋转整个向量。\n\n横向分量\n3\n纵向分量\n2\n逆时针角度\n30 度\n两个单位方向怎样旋转\nx\ny\n0\n横向\n纵向\n\n坐标轴固定。横向单位箭头原来向右，纵向单位箭头原来向上；两者都旋转同一角度。\n\n原向量的两个分量一起旋转\nx\ny\n0\n合成\n\n虚线是原向量；两段彩色箭头是旋转后的分量，实线箭头是它们的合成。\n\n竖着写的是列向量：上面是横向分量，下面是纵向分量。单位方向里的 1、0 表示分量，不是 token 的位置。\n\n𝑞\n=\n[\n𝑞\n1\n\n\n𝑞\n2\n]\n=\n𝑞\n1\n[\n1\n\n\n0\n]\n+\n𝑞\n2\n[\n0\n\n\n1\n]\nq=[\nq\n1\n\t​\n\nq\n2\n\t​\n\n\t​\n\n]=q\n1\n\t​\n\n[\n1\n0\n\t​\n\n]+q\n2\n\t​\n\n[\n0\n1\n\t​\n\n]\n𝑒\n𝑥\n=\n[\n1\n\n\n0\n]\n\t\n⟼\n[\ncos\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n]\n\n\n𝑒\n𝑦\n=\n[\n0\n\n\n1\n]\n\t\n⟼\n[\n−\nsin\n⁡\n𝛼\n\n\ncos\n⁡\n𝛼\n]\ne\nx\n\t​\n\n=[\n1\n0\n\t​\n\n]\ne\ny\n\t​\n\n=[\n0\n1\n\t​\n\n]\n\t​\n\n⟼[\ncosα\nsinα\n\t​\n\n]\n⟼[\n−sinα\ncosα\n\t​\n\n]\n\t​\n\n横向分量\n纵向分量\n合成向量\n当前数值结果\n[\n2.598\n\n\n1.500\n]\n+\n[\n−\n1.000\n\n\n1.732\n]\n≈\n[\n1.598\n\n\n3.232\n]\n[\n2.598\n1.500\n\t​\n\n]+[\n−1.000\n1.732\n\t​\n\n]≈[\n1.598\n3.232\n\t​\n\n]\n∥\n𝑞\n∥\n=\n∥\n𝑅\n(\n𝛼\n)\n𝑞\n∥\n≈\n3.606\n∥q∥=∥R(α)q∥≈3.606\n旋转后的单位方向，就是矩阵的两列\n\n第一列来自横向单位箭头，第二列来自纵向单位箭头。纵向箭头逆时针转向左上方时，水平分量为负。\n\n𝑅\n(\n𝛼\n)\n=\n[\ncos\n⁡\n𝛼\n\t\n−\nsin\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n\t\ncos\n⁡\n𝛼\n]\nR(α)=[\ncosα\nsinα\n\t​\n\n−sinα\ncosα\n\t​\n\n]\n𝑅\n(\n30\n∘\n)\n≈\n[\n0.866\n\t\n−\n0.500\n\n\n0.500\n\t\n0.866\n]\nR(30\n∘\n)≈[\n0.866\n0.500\n\t​\n\n−0.500\n0.866\n\t​\n\n]\n\n原来的份数保持不变，换成旋转后的两个方向再相加。\n\n𝑅\n(\n𝛼\n)\n𝑞\n\t\n=\n𝑞\n1\n[\ncos\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n]\n+\n𝑞\n2\n[\n−\nsin\n⁡\n𝛼\n\n\ncos\n⁡\n𝛼\n]\n\n\n\t\n=\n[\n𝑞\n1\ncos\n⁡\n𝛼\n−\n𝑞\n2\nsin\n⁡\n𝛼\n\n\n𝑞\n1\nsin\n⁡\n𝛼\n+\n𝑞\n2\ncos\n⁡\n𝛼\n]\nR(α)q\n\t​\n\n=q\n1\n\t​\n\n[\ncosα\nsinα\n\t​\n\n]+q\n2\n\t​\n\n[\n−sinα\ncosα\n\t​\n\n]\n=[\nq\n1\n\t​\n\ncosα−q\n2\n\t​\n\nsinα\nq\n1\n\t​\n\nsinα+q\n2\n\t​\n\ncosα\n\t​\n\n]\n\t​\n",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-calculation",
+        "text": "02\nRoPE：把位置变成 Q/K 的旋转\n\nRoPE 是 Rotary Position Embedding，中文叫旋转位置编码；名称中的 E 是 Embedding（编码）。\n\n仅比较内容向量时，同样的 Q、K 放在不同位置也会得到同样的点积。RoPE 按 token 位置旋转 Q、K，让后续打分同时受内容和相对位置影响；V 不旋转。\n\nR 是二维旋转矩阵，θ 是这组分量每前进一个位置增加的角度。位置乘 θ 得到实际角度 α。本例每头只有一对分量，θ 为每个位置 1 弧度；多频率在后面展开。\n\n𝑅\n(\n𝛼\n)\n=\n[\ncos\n⁡\n𝛼\n\t\n−\nsin\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n\t\ncos\n⁡\n𝛼\n]\nR(α)=[\ncosα\nsinα\n\t​\n\n−sinα\ncosα\n\t​\n\n]\n输入表示\n样例一\n样例二\nQ 来自哪一行\n0 · 我\n1 · 喜欢\n2 · 北京\n3 · 秋天\nK 来自哪一行\n0 · 我\n1 · 喜欢\n2 · 北京\n3 · 秋天\n注意力头\n0\n1\n所有 token 的位置一起后移\nQ 来自哪一行 1\n𝑞\n1\n,\n0\nq\n1,0\n\t​\n\n位置 → 角度\n𝑝\n=\n1\n,\n𝜃\n=\n1\n,\n𝛼\n=\n𝑝\n𝜃\n=\n1.000\np=1,θ=1,α=pθ=1.000\n𝑅\n(\n𝛼\n)\n:\n2\n×\n2\nR(α):2×2\n0.540\n0.540\n−\n0.841\n−0.841\n0.841\n0.841\n0.540\n0.540\n×\n×\n𝑞\n:\n2\n×\n1\nq:2×1\n0\n0.000\n0.000\n1\n1.500\n1.500\n≈\n≈\n𝑞\n′\n:\n2\n×\n1\nq\n′\n:2×1\n0\n−\n1.262\n−1.262\n1\n0.810\n0.810\n把三角值和原分量代入\n𝑞\n0\n′\n\t\n=\n𝑞\n0\ncos\n⁡\n𝛼\n−\n𝑞\n1\nsin\n⁡\n𝛼\n\n\n\t\n≈\n(\n0.000\n)\n(\n0.5403\n)\n−\n(\n1.500\n)\n(\n0.8415\n)\n\n\n\t\n≈\n−\n1.2622\nq\n0\n′\n\t​\n\n\t​\n\n=q\n0\n\t​\n\ncosα−q\n1\n\t​\n\nsinα\n≈(0.000)(0.5403)−(1.500)(0.8415)\n≈−1.2622\n\t​\n\n𝑞\n1\n′\n\t\n=\n𝑞\n0\nsin\n⁡\n𝛼\n+\n𝑞\n1\ncos\n⁡\n𝛼\n\n\n\t\n≈\n(\n0.000\n)\n(\n0.8415\n)\n+\n(\n1.500\n)\n(\n0.5403\n)\n\n\n\t\n≈\n0.8105\nq\n1\n′\n\t​\n\n\t​\n\n=q\n0\n\t​\n\nsinα+q\n1\n\t​\n\ncosα\n≈(0.000)(0.8415)+(1.500)(0.5403)\n≈0.8105\n\t​\n\nK 来自哪一行 0\n𝑘\n0\n,\n0\nk\n0,0\n\t​\n\n位置 → 角度\n𝑝\n=\n0\n,\n𝜃\n=\n1\n,\n𝛼\n=\n𝑝\n𝜃\n=\n0.000\np=0,θ=1,α=pθ=0.000\n𝑅\n(\n𝛼\n)\n:\n2\n×\n2\nR(α):2×2\n1.000\n1.000\n0.000\n0.000\n0.000\n0.000\n1.000\n1.000\n×\n×\n𝑘\n:\n2\n×\n1\nk:2×1\n0\n1.500\n1.500\n1\n0.000\n0.000\n≈\n≈\n𝑘\n′\n:\n2\n×\n1\nk\n′\n:2×1\n0\n1.500\n1.500\n1\n0.000\n0.000\n把三角值和原分量代入\n𝑘\n0\n′\n\t\n=\n𝑘\n0\ncos\n⁡\n𝛼\n−\n𝑘\n1\nsin\n⁡\n𝛼\n\n\n\t\n≈\n(\n1.500\n)\n(\n1.0000\n)\n−\n(\n0.000\n)\n(\n0.0000\n)\n\n\n\t\n≈\n1.5000\nk\n0\n′\n\t​\n\n\t​\n\n=k\n0\n\t​\n\ncosα−k\n1\n\t​\n\nsinα\n≈(1.500)(1.0000)−(0.000)(0.0000)\n≈1.5000\n\t​\n\n𝑘\n1\n′\n\t\n=\n𝑘\n0\nsin\n⁡\n𝛼\n+\n𝑘\n1\ncos\n⁡\n𝛼\n\n\n\t\n≈\n(\n1.500\n)\n(\n0.0000\n)\n+\n(\n0.000\n)\n(\n1.0000\n)\n\n\n\t\n≈\n0.0000\nk\n1\n′\n\t​\n\n\t​\n\n=k\n0\n\t​\n\nsinα+k\n1\n\t​\n\ncosα\n≈(1.500)(0.0000)+(0.000)(1.0000)\n≈0.0000\n\t​\n\n旋转前的点积\n𝑞\n⊤\n𝑘\n=\n0.0000\nq\n⊤\nk=0.0000\n旋转后的点积\n𝑞\n′\n⊤\n𝑘\n′\n≈\n−\n1.8933\nq\n′⊤\nk\n′\n≈−1.8933\n\n向量在这里竖写，便于左乘旋转矩阵。角度用弧度，显示值经过舍入；计算始终使用完整精度。",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-position",
+        "text": "03\n把 token 位置写进旋转角度\n\n每个 token 先生成自己的 Q、K，再把每两个分量组成一组。第几组决定旋转速度，token 的位置决定旋转多少。\n\nQ 的位置\n1\nK 比 Q 向后多少个位置\n2\n原始 Q/K 内容\n同向\n不同方向\n反向\n𝑚\n=\n1\n,\n𝑛\n=\n3\n,\n𝑛\n−\n𝑚\n=\n2\nm=1,n=3,n−m=2\n𝛼\n𝑄\n=\n𝑚\n𝜃\n𝑖\n,\n𝛼\n𝐾\n=\n𝑛\n𝜃\n𝑖\nα\nQ\n\t​\n\n=mθ\ni\n\t​\n\n,α\nK\n\t​\n\n=nθ\ni\n\t​\n\n\n接下来使用 8 维固定 Q、K，角度用弧度；只研究一对向量，不加因果掩码。位置差为 2 表示向后走 2 格，中间有 1 个 token。\n\n分量组 0\n𝜃\n0\n=\n1\nθ\n0\n\t​\n\n=1\n𝑞\n0\n=\n(\n1.000\n,\n \n0.000\n)\nq\n0\n\t​\n\n=(1.000,0.000)\n𝑘\n0\n=\n(\n1.000\n,\n \n0.000\n)\nk\n0\n\t​\n\n=(1.000,0.000)\n分量组 1\n𝜃\n1\n=\n0.1\nθ\n1\n\t​\n\n=0.1\n𝑞\n1\n=\n(\n1.000\n,\n \n0.000\n)\nq\n1\n\t​\n\n=(1.000,0.000)\n𝑘\n1\n=\n(\n1.000\n,\n \n0.000\n)\nk\n1\n\t​\n\n=(1.000,0.000)\n分量组 2\n𝜃\n2\n=\n0.01\nθ\n2\n\t​\n\n=0.01\n𝑞\n2\n=\n(\n1.000\n,\n \n0.000\n)\nq\n2\n\t​\n\n=(1.000,0.000)\n𝑘\n2\n=\n(\n1.000\n,\n \n0.000\n)\nk\n2\n\t​\n\n=(1.000,0.000)\n分量组 3\n𝜃\n3\n=\n0.001\nθ\n3\n\t​\n\n=0.001\n𝑞\n3\n=\n(\n1.000\n,\n \n0.000\n)\nq\n3\n\t​\n\n=(1.000,0.000)\n𝑘\n3\n=\n(\n1.000\n,\n \n0.000\n)\nk\n3\n\t​\n\n=(1.000,0.000)\n\n点击一组，查看这一对二维分量；四组同时参与计算。\n\n𝑞\n𝑚\n,\n𝑖\n′\n=\n𝑅\n(\n𝑚\n𝜃\n𝑖\n)\n𝑞\n𝑚\n,\n𝑖\n,\n𝑘\n𝑛\n,\n𝑖\n′\n=\n𝑅\n(\n𝑛\n𝜃\n𝑖\n)\n𝑘\n𝑛\n,\n𝑖\nq\nm,i\n′\n\t​\n\n=R(mθ\ni\n\t​\n\n)q\nm,i\n\t​\n\n,k\nn,i\n′\n\t​\n\n=R(nθ\ni\n\t​\n\n)k\nn,i\n\t​\n\n原来的位置\n𝑚\n=\n1\n,\n \n𝑛\n=\n3\n,\n \n𝜃\n0\n=\n1\nm=1, n=3, θ\n0\n\t​\n\n=1\nx\ny\n0\nQ\nK\n𝜑\n0\n≈\n114.59\n∘\n,\n𝑞\n𝑖\n′\n⊤\n𝑘\n𝑖\n′\n≈\n−\n0.416\nφ\n0\n\t​\n\n≈114.59\n∘\n,q\ni\n′\n\t​\n\n⊤\nk\ni\n′\n\t​\n\n≈−0.416\n𝑞\n𝑚\n′\n=\n(\n0.540\n,\n \n0.841\n)\nq\nm\n′\n\t​\n\n=(0.540,0.841)\n𝑘\n𝑛\n′\n=\n(\n−\n0.990\n,\n \n0.141\n)\nk\nn\n′\n\t​\n\n=(−0.990,0.141)\n两个位置一起平移后\n𝑚\n+\n𝑠\n=\n4\n,\n \n𝑛\n+\n𝑠\n=\n6\nm+s=4, n+s=6\nx\ny\n0\nQ\nK\n𝜑\n0\n≈\n114.59\n∘\n,\n𝑞\n𝑖\n′\n⊤\n𝑘\n𝑖\n′\n≈\n−\n0.416\nφ\n0\n\t​\n\n≈114.59\n∘\n,q\ni\n′\n\t​\n\n⊤\nk\ni\n′\n\t​\n\n≈−0.416\n𝑞\n𝑚\n+\n𝑠\n′\n=\n(\n−\n0.654\n,\n \n−\n0.757\n)\nq\nm+s\n′\n\t​\n\n=(−0.654,−0.757)\n𝑘\n𝑛\n+\n𝑠\n′\n=\n(\n0.960\n,\n \n−\n0.279\n)\nk\nn+s\n′\n\t​\n\n=(0.960,−0.279)\n把两个位置一起向后平移\n3\n8 维总点积\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n≈\n2.563718\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n≈2.563718\n(\n𝑞\n𝑚\n+\n𝑠\n′\n)\n⊤\n𝑘\n𝑛\n+\n𝑠\n′\n≈\n2.563718\n(q\nm+s\n′\n\t​\n\n)\n⊤\nk\nn+s\n′\n\t​\n\n≈2.563718\n\n箭头各自朝向改变，但两者的角度差和总点积保持不变。这个比较始终固定原始 Q、K 的内容。\n\n为什么只剩下位置差\n\n点积由两个向量的长度和夹角共同决定。旋转保持长度不变，所以位置通过改变夹角影响点积。\n\n𝑢\n⊤\n𝑣\n=\n∥\n𝑢\n∥\n \n∥\n𝑣\n∥\ncos\n⁡\n𝜑\nu\n⊤\nv=∥u∥∥v∥cosφ\n\n设原始两根箭头的方向角分别为 a、b。旋转后，两者的方向角相减，绝对位置便组合成位置差。\n\n(\n𝑏\n+\n𝑛\n𝜃\n)\n−\n(\n𝑎\n+\n𝑚\n𝜃\n)\n=\n(\n𝑏\n−\n𝑎\n)\n+\n(\n𝑛\n−\n𝑚\n)\n𝜃\n(b+nθ)−(a+mθ)=(b−a)+(n−m)θ\n\n矩阵写法表达同一件事：转置把 Q 的旋转反过来，与 K 的旋转合并。\n\n(\n𝑅\n(\n𝑚\n𝜃\n)\n𝑞\n)\n⊤\n(\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n)\n\t\n=\n𝑞\n⊤\n𝑅\n(\n𝑚\n𝜃\n)\n⊤\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n\n\n\t\n=\n𝑞\n⊤\n𝑅\n(\n−\n𝑚\n𝜃\n)\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n\n\n\t\n=\n𝑞\n⊤\n𝑅\n(\n(\n𝑛\n−\n𝑚\n)\n𝜃\n)\n𝑘\n(R(mθ)q)\n⊤\n(R(nθ)k)\n\t​\n\n=q\n⊤\nR(mθ)\n⊤\nR(nθ)k\n=q\n⊤\nR(−mθ)R(nθ)k\n=q\n⊤\nR((n−m)θ)k\n\t​\n\n展开转置与矩阵乘法\n\n位置差影响匹配分数；点积仍由 Q、K 的内容共同决定，不能把它当作 token 距离。",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-attention",
+        "text": "04\n位置怎样影响注意力分数\n\n用最后一个 token 的 Q，分别与当前和历史 token 的 K 打分。每个点积由四组二维分量的贡献相加，再缩放并归一化。\n\n应用 RoPE\n原始 Q/K 内容\n不同方向\n同向\n𝑑\nℎ\n=\n8\n,\n𝑚\n=\n5\nd\nh\n\t​\n\n=8,m=5\n𝑠\n𝑚\n,\n𝑛\n=\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n𝑑\nℎ\n,\n𝑎\n𝑚\n,\n𝑛\n=\nexp\n⁡\n(\n𝑠\n𝑚\n,\n𝑛\n)\n∑\n𝑗\n≤\n𝑚\nexp\n⁡\n(\n𝑠\n𝑚\n,\n𝑗\n)\ns\nm,n\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n\t​\n\n,a\nm,n\n\t​\n\n=\n∑\nj≤m\n\t​\n\nexp(s\nm,j\n\t​\n\n)\nexp(s\nm,n\n\t​\n\n)\n\t​\n\n\n当前查询在位置 5；只显示 0–5 的可见 K。样例 token 为人工分词，向量为固定数值，不是模型权重。\n\nToken\t点积\t缩放后分数\t注意力权重\n\n我\n位置 0\n\t0.109\t0.038\t\n9.9%\n\n喜欢\n位置 1\n\t2.336\t0.826\t\n21.8%\n\n北京\n位置 2\n\t0.743\t0.263\t\n12.4%\n\n的\n位置 3\n\t1.116\t0.395\t\n14.2%\n\n秋\n位置 4\n\t2.890\t1.022\t\n26.6%\n\n天\n位置 5\n\t1.281\t0.453\t\n15.0%\n所选 K 的计算 · 北京\n分量组 0\n−\n0.961\n−0.961\n分量组 1\n0.639\n0.639\n分量组 2\n0.583\n0.583\n分量组 3\n0.483\n0.483\n\n各组对点积的贡献\n\nQ 的这一组\n[\n0.284\n\n\n−\n0.959\n]\n[\n0.284\n−0.959\n\t​\n\n]\nK 的这一组\n[\n−\n0.961\n\n\n0.718\n]\n[\n−0.961\n0.718\n\t​\n\n]\n0.284\n×\n−\n0.961\n+\n−\n0.959\n×\n0.718\n≈\n−\n0.961\n0.284×−0.961+−0.959×0.718≈−0.961\n𝑠\n5\n,\n2\n=\n0.743\n8\n≈\n0.263\ns\n5,2\n\t​\n\n=\n8\n\t​\n\n0.743\n\t​\n\n≈0.263\n𝑎\n5\n,\n2\n=\nexp\n⁡\n(\n0.263\n)\n10.458\n≈\n0.1244\na\n5,2\n\t​\n\n=\n10.458\nexp(0.263)\n\t​\n\n≈0.1244\n\n除以头维度的平方根，控制点积的数值尺度；softmax 要同时比较所有可见 K 的分数，权重之和为 1。\n\n按这些权重汇总 V\n我\n𝑉\n0\n=\n−\n1\nV\n0\n\t​\n\n=−1\n9.9%\n喜欢\n𝑉\n1\n=\n0.5\nV\n1\n\t​\n\n=0.5\n21.8%\n北京\n𝑉\n2\n=\n2\nV\n2\n\t​\n\n=2\n12.4%\n的\n𝑉\n3\n=\n−\n0.5\nV\n3\n\t​\n\n=−0.5\n14.2%\n秋\n𝑉\n4\n=\n1.5\nV\n4\n\t​\n\n=1.5\n26.6%\n天\n𝑉\n5\n=\n1\nV\n5\n\t​\n\n=1\n15.0%\n𝑜\n5\n=\n∑\n𝑗\n=\n0\n5\n𝑎\n5\n,\n𝑗\n𝑉\n𝑗\n≈\n0.7364\no\n5\n\t​\n\n=\nj=0\n∑\n5\n\t​\n\na\n5,j\n\t​\n\nV\nj\n\t​\n\n≈0.7364\n\n这里只展示 V 的一个输出通道。RoPE 旋转 Q、K，标准做法不旋转 V；V 决定最终汇总的内容。",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-frequencies",
+        "text": "05\n让不同分量转得快慢不同\n\n一组转回原处，其他组通常还没转回来。RoPE 把多种旋转速度同时放在一个向量里，最终把所有组的点积贡献相加。\n\n𝛼\n𝑖\n(\n𝑚\n)\n=\n𝑚\n𝜃\n𝑖\n,\n𝜃\n𝑖\n=\n𝐵\n−\n2\n𝑖\n/\n𝑑\nℎ\n,\n𝑖\n=\n0\n,\n…\n,\n𝑑\nℎ\n/\n2\n−\n1\nα\ni\n\t​\n\n(m)=mθ\ni\n\t​\n\n,θ\ni\n\t​\n\n=B\n−2i/d\nh\n\t​\n\n,i=0,…,d\nh\n\t​\n\n/2−1\n\n本例用一个 8 维注意力头，分成 4 组；组编号从 0 开始，使用原始 RoPE 的频率基数 10000。角度单位为弧度。\n\n相对位置差\n原始 Q/K 内容\n同向\n不同方向\n反向\n整数近似一圈\n0\n6\n63\n628\n6283\n分量组 0\n𝜃\n0\n=\n1\nθ\n0\n\t​\n\n=1\nx\ny\n0\nQ\nK\n转一圈约需的位置跨度\n6.28\n已转圈数\n0.9549\n对总点积的贡献\n0.9602\n分量组 1\n𝜃\n1\n=\n0.1\nθ\n1\n\t​\n\n=0.1\nx\ny\n0\nQ\nK\n转一圈约需的位置跨度\n62.83\n已转圈数\n0.0955\n对总点积的贡献\n0.8253\n分量组 2\n𝜃\n2\n=\n0.01\nθ\n2\n\t​\n\n=0.01\nx\ny\n0\nQ\nK\n转一圈约需的位置跨度\n628.32\n已转圈数\n0.0095\n对总点积的贡献\n0.9982\n分量组 3\n𝜃\n3\n=\n0.001\nθ\n3\n\t​\n\n=0.001\nx\ny\n0\nQ\nK\n转一圈约需的位置跨度\n6283.19\n已转圈数\n0.0010\n对总点积的贡献\n1.0000\n\n6、63、628、6283 是取整后的近似周期，不表示恰好转完一圈。\n\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n=\n∑\n𝑖\n=\n0\n𝑑\nℎ\n/\n2\n−\n1\n𝑞\n𝑚\n,\n𝑖\n⊤\n𝑅\n(\n(\n𝑛\n−\n𝑚\n)\n𝜃\n𝑖\n)\n𝑘\n𝑛\n,\n𝑖\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n=\ni=0\n∑\nd\nh\n\t​\n\n/2−1\n\t​\n\nq\nm,i\n⊤\n\t​\n\nR((n−m)θ\ni\n\t​\n\n)k\nn,i\n\t​\n\n四组贡献之和\n(\n0.960\n)\n+\n(\n0.825\n)\n+\n(\n0.998\n)\n+\n(\n1.000\n)\n≈\n3.784\n(0.960)+(0.825)+(0.998)+(1.000)≈3.784\n模型学习怎样使用这些频率\n\n标准 RoPE 的频率预先设定。训练改变生成 Q、K 的参数，让不同分量组携带有用的内容；四种频率一直同时参与，不是临时挑一种。切换原始内容，观察同一位置差下各组贡献与总分怎样改变。\n\n多种频率缓解单一周期的歧义，但没有消灭周期性，也不保证越远分数越低。远处的内容仍然可能得到高分。",
+        "width": 1190,
+        "scroll": 1190,
+        "leftWidth": 676,
+        "ideWidth": 464,
+        "stacked": false,
+        "formulaOverflow": []
+      }
+    ],
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false
+  },
+  {
+    "width": 1440,
+    "branch": "rope-share",
+    "share": "http://127.0.0.1:5174/#rope?section=rope-position&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22RoPE.config%22%3A%7B%22x%22%3A3%2C%22y%22%3A2%2C%22angle%22%3A30%2C%22position%22%3A1%2C%22gap%22%3A2%2C%22shift%22%3A3%2C%22content%22%3A%22aligned%22%2C%22distance%22%3A6283%2C%22attentionRoPE%22%3Afalse%2C%22attentionContent%22%3A%22mixed%22%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22contrast%22%2C%22query%22%3A2%2C%22shift%22%3A7%7D%7D%7D",
+    "input": "contrast",
+    "query": "2",
+    "shift": "7",
+    "distance": "6283",
+    "attention": false
+  },
+  {
+    "branch": "25-chapter-navigation",
+    "count": 25,
+    "navigation": [
+      {
+        "href": "#gpucudagraph",
+        "title": "GPU & CUDA",
+        "heading": "GPU 架构与 CUDA 执行模型"
+      },
+      {
+        "href": "#llm",
+        "title": "GPU & CUDA",
+        "heading": "GPU 架构与 CUDA 执行模型"
+      },
+      {
+        "href": "#attention",
+        "title": "Attention",
+        "heading": "Attention · 注意力"
+      },
+      {
+        "href": "#rope",
+        "title": "RoPE",
+        "heading": "RoPE · 旋转位置编码"
+      },
+      {
+        "href": "#flash",
+        "title": "RoPE",
+        "heading": "RoPE · 旋转位置编码"
+      },
+      {
+        "href": "#flashdecode",
+        "title": "Flash Attention",
+        "heading": "FlashAttention"
+      },
+      {
+        "href": "#sparseattn",
+        "title": "Flash Decode",
+        "heading": "Flash Decoding 原理可视化"
+      },
+      {
+        "href": "#linearattn",
+        "title": "Linear Attention",
+        "heading": "Linear Attention 原理与推理可视化"
+      },
+      {
+        "href": "#quantization",
+        "title": "Linear Attention",
+        "heading": "Linear Attention 原理与推理可视化"
+      },
+      {
+        "href": "#pagedkv",
+        "title": "PagedAttention",
+        "heading": "PagedAttention 与分页 KV 显存管理"
+      },
+      {
+        "href": "#radixcache",
+        "title": "PagedAttention",
+        "heading": "PagedAttention 与分页 KV 显存管理"
+      },
+      {
+        "href": "#mooncake",
+        "title": "Mooncake",
+        "heading": "Mooncake"
+      },
+      {
+        "href": "#parallel",
+        "title": "Mooncake",
+        "heading": "Mooncake"
+      },
+      {
+        "href": "#dpattention",
+        "title": "DP Attention",
+        "heading": "DP Attention 推理并行解析"
+      },
+      {
+        "href": "#commcollective",
+        "title": "DP Attention",
+        "heading": "DP Attention 推理并行解析"
+      },
+      {
+        "href": "#scheduler",
+        "title": "Serving Scheduler",
+        "heading": "在线调度与连续批处理引擎"
+      },
+      {
+        "href": "#pdrouter",
+        "title": "Serving Scheduler",
+        "heading": "在线调度与连续批处理引擎"
+      },
+      {
+        "href": "#structuredoutput",
+        "title": "Structured Output",
+        "heading": "结构化输出与受限解码引擎"
+      },
+      {
+        "href": "#vlmvision",
+        "title": "Structured Output",
+        "heading": "结构化输出与受限解码引擎"
+      },
+      {
+        "href": "#epdserving",
+        "title": "EPD Disaggregation",
+        "heading": "多模态 EPD 三阶段分离与服务系统"
+      },
+      {
+        "href": "#diffusiondit",
+        "title": "EPD Disaggregation",
+        "heading": "多模态 EPD 三阶段分离与服务系统"
+      },
+      {
+        "href": "#speculative",
+        "title": "Spec Decode",
+        "heading": "推测解码原理可视化"
+      },
+      {
+        "href": "#engram",
+        "title": "Spec Decode",
+        "heading": "推测解码原理可视化"
+      },
+      {
+        "href": "#cachearch",
+        "title": "DeepSeek CED",
+        "heading": "DeepSeek 因果编码器—解码器"
+      },
+      {
+        "href": "#deepinfer",
+        "title": "DeepSeek CED",
+        "heading": "DeepSeek 因果编码器—解码器"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "branch": "legacy-section",
+    "anchor": "rope-rotation",
+    "hash": "#rope?section=rope-rotation&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22Attention.config%22%3A%7B%22query%22%3A2%2C%22causal%22%3Atrue%2C%22rope%22%3Atrue%2C%22scaled%22%3Atrue%2C%22input%22%3A%22contrast%22%2C%22values%22%3A%22base%22%2C%22shift%22%3A7%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22contrast%22%2C%22query%22%3A2%2C%22shift%22%3A7%7D%7D%7D",
+    "active": "RoPE",
+    "query": "2",
+    "input": "contrast",
+    "shift": "7"
+  },
+  {
+    "branch": "legacy-section",
+    "anchor": "rope-frequencies",
+    "hash": "#rope?section=rope-frequencies&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22Attention.config%22%3A%7B%22query%22%3A2%2C%22causal%22%3Atrue%2C%22rope%22%3Atrue%2C%22scaled%22%3Atrue%2C%22input%22%3A%22contrast%22%2C%22values%22%3A%22base%22%2C%22shift%22%3A7%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22contrast%22%2C%22query%22%3A2%2C%22shift%22%3A7%7D%7D%7D",
+    "active": "RoPE",
+    "query": "2",
+    "input": "contrast",
+    "shift": "7"
+  },
+  {
+    "branch": "legacy-section",
+    "anchor": "attention-rope-calculation",
+    "hash": "#rope?section=rope-calculation&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22Attention.config%22%3A%7B%22query%22%3A2%2C%22causal%22%3Atrue%2C%22rope%22%3Atrue%2C%22scaled%22%3Atrue%2C%22input%22%3A%22contrast%22%2C%22values%22%3A%22base%22%2C%22shift%22%3A7%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22contrast%22%2C%22query%22%3A2%2C%22shift%22%3A7%7D%7D%7D",
+    "active": "RoPE",
+    "query": "2",
+    "input": "contrast",
+    "shift": "7"
+  },
+  {
+    "width": 1280,
+    "chapter": "attention",
+    "language": "en",
+    "theme": "dark",
+    "groups": [
+      {
+        "name": "Foundations",
+        "links": [
+          {
+            "title": "GPU & CUDA",
+            "href": "#gpucudagraph"
+          },
+          {
+            "title": "LLM Inference",
+            "href": "#llm"
+          }
+        ]
+      },
+      {
+        "name": "Algorithm Basics",
+        "links": [
+          {
+            "title": "Attention",
+            "href": "#attention"
+          },
+          {
+            "title": "RoPE",
+            "href": "#rope"
+          }
+        ]
+      },
+      {
+        "name": "Attention",
+        "links": [
+          {
+            "title": "Flash Attention",
+            "href": "#flash"
+          },
+          {
+            "title": "Flash Decode",
+            "href": "#flashdecode"
+          },
+          {
+            "title": "Sparse Attention",
+            "href": "#sparseattn"
+          },
+          {
+            "title": "Linear Attention",
+            "href": "#linearattn"
+          }
+        ]
+      },
+      {
+        "name": "Memory & Precision",
+        "links": [
+          {
+            "title": "Quantization",
+            "href": "#quantization"
+          },
+          {
+            "title": "PagedAttention",
+            "href": "#pagedkv"
+          },
+          {
+            "title": "Radix HiCache",
+            "href": "#radixcache"
+          },
+          {
+            "title": "Mooncake",
+            "href": "#mooncake"
+          }
+        ]
+      },
+      {
+        "name": "Parallelism",
+        "links": [
+          {
+            "title": "Parallel Strategy",
+            "href": "#parallel"
+          },
+          {
+            "title": "DP Attention",
+            "href": "#dpattention"
+          },
+          {
+            "title": "Collective Comm",
+            "href": "#commcollective"
+          }
+        ]
+      },
+      {
+        "name": "Serving Systems",
+        "links": [
+          {
+            "title": "Serving Scheduler",
+            "href": "#scheduler"
+          },
+          {
+            "title": "PD Disaggregation",
+            "href": "#pdrouter"
+          },
+          {
+            "title": "Structured Output",
+            "href": "#structuredoutput"
+          }
+        ]
+      },
+      {
+        "name": "Multimodal Infra",
+        "links": [
+          {
+            "title": "VLM & Visual Tokens",
+            "href": "#vlmvision"
+          },
+          {
+            "title": "EPD Disaggregation",
+            "href": "#epdserving"
+          },
+          {
+            "title": "Diffusion & DiT Infra",
+            "href": "#diffusiondit"
+          }
+        ]
+      },
+      {
+        "name": "Advanced Inference",
+        "links": [
+          {
+            "title": "Spec Decode",
+            "href": "#speculative"
+          },
+          {
+            "title": "Engram",
+            "href": "#engram"
+          },
+          {
+            "title": "DeepSeek CED",
+            "href": "#cachearch"
+          },
+          {
+            "title": "DeepInfer",
+            "href": "#deepinfer"
+          }
+        ]
+      }
+    ],
+    "sectionData": [
+      {
+        "id": "attention-formula-overview",
+        "text": "Start with the complete attention formula\n\nRead the standard equation first, then expand its dependencies: generate Q/K/V, compute reading weights, and use them to combine V. Each section below works through one part of this calculation.\n\n𝑂\nℎ\n=\nsoftmax\n⁡\n ⁣\n(\n𝑄\nℎ\n𝐾\nℎ\n⊤\n𝑑\nℎ\n+\n𝑀\n)\n𝑉\nℎ\nO\nh\n\t​\n\n=softmax(\nd\nh\n\t​\n\n\t​\n\nQ\nh\n\t​\n\nK\nh\n⊤\n\t​\n\n\t​\n\n+M)V\nh\n\t​\n\nProject the same input H first\n𝑄\n=\n𝐻\n𝑊\n𝑄\nQ=HW\nQ\n\t​\n\n𝐾\n=\n𝐻\n𝑊\n𝐾\nK=HW\nK\n\t​\n\n𝑉\n=\n𝐻\n𝑊\n𝑉\nV=HW\nV\n\t​\n\nCombine all heads last\n𝑌\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n𝑊\n𝑂\nY=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n)W\nO\n\t​\n\n𝐻\nH\nInput token representations\n𝑄\nℎ\n,\n𝐾\nℎ\nQ\nh\n\t​\n\n,K\nh\n\t​\n\nQueries and keys for matching scores\n𝑉\nℎ\nV\nh\n\t​\n\nContent that is read and combined\n𝑑\nℎ\nd\nh\n\t​\n\nQ/K components within one head\n𝑀\nM\nWhich tokens may be read\n𝑂\nℎ\nO\nh\n\t​\n\nContent combined by one head\n𝑌\nY\nFinal representation after combining heads\n\nFirst follow one head; multiple heads compute independently before concatenation and output projection. Softmax normalizes each row separately. With RoPE enabled, Q/K in the equation are the rotated vectors; the controls below compare different settings.\n\n1\nProject Q/K/V and split heads\n2\nAdd position\n3\nCompute dot products\n4\nControl the score scale\n5\nMask unavailable positions\n6\nNormalize into weights\n7\nCombine V using weights\n8\nCombine all heads",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-workbench",
+        "text": "01\nMultiply H by each parameter matrix to obtain Q, K and V\n\nStart with the equation’s inputs: multiply the same H by three parameter matrices to obtain Q, K and V, then split their feature columns into two heads.\n\nInput representation\nFixture one\nFixture two\nV projection matrix\nFixture one\nAlternate V parameters\nCausal mask\nUse RoPE\nScale by square root of head dimension\nQuery token\nI\n0\nlike\n1\nBeijing\n2\nautumn\n3\nAttention head\n0\n1\n\nEach H row is one token’s input representation, supplied by embeddings or a preceding layer. Multiply the same H by three learned parameter matrices to obtain the complete Q, K and V matrices, before RoPE rotation.\n\nGenerate Q: query matching features\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝑄\n:\n4\n×\n4\nW\nQ\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nGenerate K: features offered for matching\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝐾\n:\n4\n×\n4\nW\nK\n\t​\n\n:4×4\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝐾\n:\n4\n×\n4\nK:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\nGenerate V: content to read and combine\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝑉\n:\n4\n×\n4\nW\nV\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑉\n:\n4\n×\n4\nV:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nHead0 · columns0,1\nHead1 · columns2,3\nCells show two decimal places; subsequent operations use unrounded values.\nWhat is a head? Independent attention over the same tokens\n\nOne head independently computes matches, weights and a weighted content output. Every head processes all tokens; the projected feature columns are divided between heads.\n\nWhy use multiple heads?In one head, all V components share one set of token weights. Multiple heads have their own Q/K/V and softmax, allowing different feature groups to read from different tokens before combining outputs. This is a modeling choice; multiple heads also run on a single GPU.\n\nHow this example splits\n𝑄\nQ\n𝐾\nK\n𝑉\nV\n\nQ, K and V each have four columns: head0 takes the first two, head1 takes the last two, and both keep all four rows. Inspect the same split in Q / K / V, then select a head card for the following calculation.\n\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nHead0 · columns0,1\nHead1 · columns2,3\nAttention head 0\n𝑐\n0\n,\n𝑐\n1\nc\n0\n\t​\n\n,c\n1\n\t​\n\n𝑄\n0\n:\n4\n×\n2\nQ\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\nAttention head 1\n𝑐\n2\n,\n𝑐\n3\nc\n2\n\t​\n\n,c\n3\n\t​\n\n𝑄\n1\n:\n4\n×\n2\nQ\n1\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n\nEach head projects all of H using its own parameters. Concatenating those parameters as columns of one W allows one large product followed by a column split, equivalent to separate projections.\n\n𝑊\n𝑄\n=\n[\n𝑊\n𝑄\n,\n0\n  \n𝑊\n𝑄\n,\n1\n]\n,\n𝑄\n=\n[\n𝐻\n𝑊\n𝑄\n,\n0\n  \n𝐻\n𝑊\n𝑄\n,\n1\n]\nW\nQ\n\t​\n\n=[W\nQ,0\n\t​\n\nW\nQ,1\n\t​\n\n],Q=[HW\nQ,0\n\t​\n\nHW\nQ,1\n\t​\n\n]\n\nThat equivalence applies to projection. Each head then runs its own softmax and mixes its own V. Adding the head score matrices before a single softmax generally gives a different result. The final concatenation combines head outputs O.\n\nHead used in the following calculation 0\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n𝑛\nh\ne\na\nd\ns\n=\n4\n2\n=\n2\nd\nh\n\t​\n\n=\nn\nheads\n\t​\n\nd\nmodel\n\t​\n\n\t​\n\n=\n2\n4\n\t​\n\n=2\n𝑄\n0\n:\n4\n×\n2\nQ\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n𝐾\n0\n:\n4\n×\n2\nK\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n𝑉\n0\n:\n4\n×\n2\nV\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n\nFixed fixture: four tokens, hidden dimension four, two heads with Q/K/V dimension two each. Numbers come from actual matrix operations; token labels are not real tokenization or semantic predictions.\n\nRoPE sits after projection and before the dot product, rotating Q and K within each head. Attention still works when it is disabled. Standard RoPE does not rotate V. Inspect the RoPE derivation",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-dot-product",
+        "text": "02\nMultiply Q by the transpose of K to obtain match scores\n\nTake the dot product of one Q row with every K row to score all tokens for that query.\n\nK originally stores a token per row. Transposing exchanges rows and columns, placing each key in a column so every Q row can multiply all keys. It adds no parameters and changes no component values.\n\n𝑄\nℎ\n:\n4\n×\n2\nQ\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n×\n×\n𝐾\nℎ\n⊤\n:\n2\n×\n4\nK\nh\n⊤\n\t​\n\n:2×4\n1.50\n1.50\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n0.50\n0.50\n=\n=\n𝐷\nℎ\n:\n4\n×\n4\nD\nh\n\t​\n\n:4×4\n2.25\n2.25\n0.00\n0.00\n0.75\n0.75\n1.50\n1.50\n0.00\n0.00\n2.25\n2.25\n1.50\n1.50\n0.75\n0.75\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n\nMultiply corresponding components and add them to measure matching between query and key features. Components with matching signs contribute positively; components with opposite signs contribute negatively. Vector lengths also affect the score. This is neither a token offset nor a probability.\n\n𝑞\n1\n,\n0\n:\n1\n×\n2\nq\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n𝑘\n0\n,\n0\n:\n1\n×\n2\nk\n0,0\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n0.00\n×\n(\n1.50\n)\n+\n1.50\n×\n(\n0.00\n)\n≈\n0.000\n0.00×(1.50)+1.50×(0.00)≈0.000\nGeometric meaning of the dot product",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-scaling",
+        "text": "03\nWhy divide by the square root of dimension\n\nThe divisor controls the dot product’s fluctuation scale, rather than averaging its terms. Each Q/K head here has two components, so the standard divisor is the square root of two.\n\nHere d counts Q/K components within one head: two in this example. Summing more components increases typical dot-product fluctuations. Dividing by square root of d stabilizes that scale so large score differences do not make softmax concentrate too early. It is not a distance, head count or token count.\n\n𝐷\nℎ\n:\n4\n×\n4\nD\nh\n\t​\n\n:4×4\n2.25\n2.25\n0.00\n0.00\n0.75\n0.75\n1.50\n1.50\n0.00\n0.00\n2.25\n2.25\n1.50\n1.50\n0.75\n0.75\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n÷\n2\n÷\n2\n\t​\n\n=\n=\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\nStandard deviation measures score fluctuation\n𝜇\n=\n1\n𝑇\n∑\n𝑗\n=\n1\n𝑇\n𝑧\n(\n𝑗\n)\nμ=\nT\n1\n\t​\n\nj=1\n∑\nT\n\t​\n\nz\n(j)\n𝜎\n𝑧\n=\n1\n𝑇\n∑\n𝑗\n=\n1\n𝑇\n(\n𝑧\n(\n𝑗\n)\n−\n𝜇\n)\n2\nσ\nz\n\t​\n\n=\nT\n1\n\t​\n\nj=1\n∑\nT\n\t​\n\n(z\n(j)\n−μ)\n2\n\t​\n\n\nKeep vector length fixed and observe scores z across inputs. Find the mean, square each deviation, average, then take the square root. Squaring prevents positive and negative deviations from cancelling; the square root restores the original score units.\n\nT counts the observed scores used for the average; d counts the components of each Q/K vector. Increasing vector dimension does not increase T in this formula.\n\nCancellation and fluctuation growth\n\nFor this analysis, assume all Q and K components are mutually independent, with zero mean and unit variance. The variance calculation describes score fluctuations across inputs; the fixed numerical row below shows the softmax effect.\n\nA dot product adds signed products, so its score does not grow proportionally with dimension. Under these assumptions, variances add: each term contributes one, so d terms give variance d and standard deviation square root of d.\n\nVar\n⁡\n(\n𝑧\n)\n=\n𝑑\nℎ\n,\n𝜎\n𝑧\n=\n𝑑\nℎ\nVar(z)=d\nh\n\t​\n\n,σ\nz\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n\nSquaring measures deviation from the mean. Expanding the square of a sum produces cross terms; independence and zero means make their averages zero. The mean squared deviation therefore grows linearly with dimension, not with dimension squared.\n\nFor example, increasing dimension from one to four increases typical fluctuation from one to two. Dividing by two restores one; dividing by four shrinks it to 0.5. The goal is a stable fluctuation scale rather than averaging the dot product.\n\n𝜎\n𝑧\n/\n𝑑\nℎ\n=\n𝑑\nℎ\n𝑑\nℎ\n=\n1\nσ\nz/\nd\nh\n\t​\n\n\t​\n\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\nd\nh\n\t​\n\n\t​\n\n\t​\n\n=1\nCalculate two dimensions by hand\n\nEach independent term is equally likely to be minus or plus one. Their sum has the four equally likely outcomes below, with mean zero. These enumerate possible outcomes, not the four token scores above.\n\n𝑥\n0\nx\n0\n\t​\n\n\t\n𝑥\n1\nx\n1\n\t​\n\n\t\n𝑧\nz\t\n(\n𝑧\n−\n𝜇\n)\n2\n(z−μ)\n2\n\n\n−\n1\n−1\t\n−\n1\n−1\t\n−\n2\n−2\t\n4\n4\n\n−\n1\n−1\t\n1\n1\t\n0\n0\t\n0\n0\n\n1\n1\t\n−\n1\n−1\t\n0\n0\t\n0\n0\n\n1\n1\t\n1\n1\t\n2\n2\t\n4\n4\n𝜇\n\t\n=\n−\n2\n+\n0\n+\n0\n+\n2\n4\n=\n0\n\n\nVar\n⁡\n(\n𝑧\n)\n\t\n=\n4\n+\n0\n+\n0\n+\n4\n4\n=\n2\nμ\nVar(z)\n\t​\n\n=\n4\n−2+0+0+2\n\t​\n\n=0\n=\n4\n4+0+0+4\n\t​\n\n=2\n\t​\n\n𝜎\n𝑧\n=\n2\n≈\n1.4142\n,\n𝜎\n𝑧\n/\n2\n=\n1\nσ\nz\n\t​\n\n=\n2\n\t​\n\n≈1.4142,σ\nz/\n2\n\t​\n\n\t​\n\n=1\nIncreasing dimension increases the unscaled fluctuation scale\n𝑑\nℎ\nd\nh\n\t​\n\n\t\n𝜎\n𝑧\n=\n𝑑\nℎ\nσ\nz\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n\t\n𝜎\n𝑧\n/\n𝑑\nℎ\nσ\nz/\nd\nh\n\t​\n\n\t​\n\n\t​\n\n\t\n𝜎\n𝑧\n/\n𝑑\nℎ\nσ\nz/d\nh\n\t​\n\n\t​\n\n\n\n2\n2\t\n1.414\n1.414\t\n1.000\n1.000\t\n0.707\n0.707\n\n4\n4\t\n2.000\n2.000\t\n1.000\n1.000\t\n0.500\n0.500\n\n16\n16\t\n4.000\n4.000\t\n1.000\n1.000\t\n0.250\n0.250\n\n64\n64\t\n8.000\n8.000\t\n1.000\n1.000\t\n0.125\n0.125\n\nThis table keeps the same analysis assumptions and does not change the fixed 2D attention example. Dividing by dimension shrinks standard deviation further; dividing by its square root preserves one.\n\nDividing by dimension is computable, but under these assumptions its standard deviation keeps shrinking as dimension grows, tending toward more uniform weights. The square-root divisor keeps score scale independent of dimension. Dimension here is Q/K length within a head, which is distinct from the number of heads.",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-mask",
+        "text": "04\nAdd M: specify which positions may be read\n\nM is a visibility mask with the same shape as the score matrix: rows are query positions and columns are positions to read. It is neither a content vector nor a learned projection matrix.\n\nWhen generating text with causal self-attention, a token may read itself and preceding tokens. Add zero at permitted positions to keep their scores; add negative infinity at future positions so their softmax exponential is zero.\n\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n+\n+\n𝑀\n:\n4\n×\n4\nM:4×4\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n=\n=\n𝑆\n^\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n−\n∞\n−∞\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n𝑀\n𝑚\n,\n𝑛\n=\n{\n0\n\t\n𝑛\n≤\n𝑚\n\n\n−\n∞\n\t\n𝑛\n>\n𝑚\nM\nm,n\n\t​\n\n={\n0\n−∞\n\t​\n\nn≤m\nn>m\n\t​\n\n𝑒\n−\n∞\n=\n0\ne\n−∞\n=0",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-softmax",
+        "text": "05\nSoftmax: turn each score row into reading weights\n\nNormalize all visible scores for one query together to obtain the weight matrix P. Weights are nonnegative and each row sums to one; each weight says how much to read from its token.\n\n𝑆\n^\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n−\n∞\n−∞\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n→\nsoftmax\n⁡\nr\no\nw\nsoftmax\nrow\n\t​\n\n\t​\n\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n\nSoftmax compares scores within the same row: higher scores receive larger weights. Subtracting the row maximum prevents exponential overflow without changing the final ratios. Masked positions have exactly zero weight.\n\n𝑎\n𝑚\n,\n𝑛\n=\n𝑒\n𝑠\n^\n𝑚\n,\n𝑛\n−\n𝑐\n𝑚\n∑\n𝑗\n𝑒\n𝑠\n^\n𝑚\n,\n𝑗\n−\n𝑐\n𝑚\n,\n𝑠\n^\n=\n𝑠\n+\n𝑀\n,\n𝑐\n𝑚\n=\nmax\n⁡\n𝑗\n𝑠\n^\n𝑚\n,\n𝑗\na\nm,n\n\t​\n\n=\n∑\nj\n\t​\n\ne\ns\nm,j\n\t​\n\n−c\nm\n\t​\n\ne\ns\nm,n\n\t​\n\n−c\nm\n\t​\n\n\t​\n\n,\ns\n=s+M,c\nm\n\t​\n\n=\nj\nmax\n\t​\n\ns\nm,j\n\t​\n\nHow each query distributes its weights\nI\nlike\nBeijing\nautumn\nI\n1.00\n1.00\n×\n×\n×\n×\n×\n×\nlike\n0.17\n0.17\n0.83\n0.83\n×\n×\n×\n×\nBeijing\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n×\n×\nautumn\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n\nRows are queries and columns are keys. Selecting a cell selects that query row and key together. Gray cells are masked positions.\n\nThe selected query’s complete row\nToken\tScore\tAfter mask\tWeight\nI\t0.000\t\n0.000\n0.000\t\n16.9%\nlike\t1.591\t\n1.591\n1.591\t\n83.1%\nBeijing\t1.061\t\n−\n∞\n−∞\t\n0.0%\nautumn\t0.530\t\n−\n∞\n−∞\t\n0.0%\nShift all token positions together\n0\n\nThis key is visible to the query. Its weight depends on its score together with every other visible key.\n\n𝑠\n^\n1\n,\n0\n=\n0.000\n,\n𝑎\n1\n,\n0\n=\n0.2037\n1.2037\n≈\n0.1692\ns\n1,0\n\t​\n\n=0.000,a\n1,0\n\t​\n\n=\n1.2037\n0.2037\n\t​\n\n≈0.1692",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-aggregate",
+        "text": "06\nMultiply the weights by V to obtain output O\n\nMultiply each scalar weight by its token’s V vector, then add component-wise. Each query receives a new content vector; stack all query outputs as the rows of O.\n\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n×\n×\n𝑉\nℎ\n:\n4\n×\n2\nV\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n=\n=\n𝑂\nℎ\n:\n4\n×\n2\nO\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\n𝑜\n𝑚\n,\nℎ\n=\n∑\n𝑛\n𝑎\n𝑚\n,\n𝑛\n,\nℎ\n𝑣\n𝑛\n,\nℎ\no\nm,h\n\t​\n\n=\nn\n∑\n\t​\n\na\nm,n,h\n\t​\n\nv\nn,h\n\t​\n\nEach V contribution in the selected row\n\nEach row shows a weight times its V. Masked rows remain inspectable and contribute zero.\n\nI\n0.17\n×\n0.17×\n𝑣\n0\n:\n1\n×\n2\nv\n0\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n≈\n≈\n𝑎\n0\n𝑣\n0\n:\n1\n×\n2\na\n0\n\t​\n\nv\n0\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n0.00\n0.00\nlike\n0.83\n×\n0.83×\n𝑣\n1\n:\n1\n×\n2\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n≈\n≈\n𝑎\n1\n𝑣\n1\n:\n1\n×\n2\na\n1\n\t​\n\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.25\n1.25\nBeijing\n0.00\n×\n0.00×\n𝑣\n2\n:\n1\n×\n2\nv\n2\n\t​\n\n:1×2\n0\n1.00\n1.00\n1\n1.00\n1.00\n≈\n≈\n𝑎\n2\n𝑣\n2\n:\n1\n×\n2\na\n2\n\t​\n\nv\n2\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n0.00\n0.00\nautumn\n0.00\n×\n0.00×\n𝑣\n3\n:\n1\n×\n2\nv\n3\n\t​\n\n:1×2\n0\n0.50\n0.50\n1\n0.50\n0.50\n≈\n≈\n𝑎\n3\n𝑣\n3\n:\n1\n×\n2\na\n3\n\t​\n\nv\n3\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n0.00\n0.00\n𝑜\n1\n,\n0\n=\n∑\n𝑛\n𝑎\n1\n,\n𝑛\n,\n0\n𝑣\n𝑛\n,\n0\no\n1,0\n\t​\n\n=\nn\n∑\n\t​\n\na\n1,n,0\n\t​\n\nv\nn,0\n\t​\n\n𝑜\n1\n,\n0\n:\n1\n×\n2\no\n1,0\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n1.25\n1.25\n\nEach O row is the current token’s representation after reading and mixing context, with the same number of components as V. It is neither a match score nor next-token probabilities. One head here outputs two components; the next section combines both heads.\n\n𝑂\nℎ\n=\nsoftmax\n⁡\n ⁣\n(\n𝑄\nℎ\n𝐾\nℎ\n⊤\n2\n+\n𝑀\n)\n𝑉\nℎ\nO\nh\n\t​\n\n=softmax(\n2\n\t​\n\nQ\nh\n\t​\n\nK\nh\n⊤\n\t​\n\n\t​\n\n+M)V\nh\n\t​\n\n\nRead the matrix chain above in order: each result feeds the next operation.\n\nCompare the three divisors in final weights and outputs\nCheck individual cells: inspect intermediate operators",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-heads",
+        "text": "07\nCombine multiple heads in MHA\n\nEach projected subspace computes its own match. Concatenate the head outputs and apply the output projection to return to the model’s hidden dimension.\n\nIndependent reading, joint training\n\nHead count and head dimension are set before training. All head outputs pass through the output projection and the rest of the network; gradients from the final loss update every head’s Q/K/V parameters and the output projection together. A large parameter matrix combines storage and computation; attention is per-head from the start, rather than a trained large head split afterwards.\n\n𝑄\nℎ\n,\n𝐾\nℎ\n,\n𝑉\nℎ\n∈\n𝑅\n𝑁\n×\n𝑑\nℎ\n,\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n/\n𝑛\nh\ne\na\nd\ns\n,\n𝑛\nh\ne\na\nd\ns\n=\n2\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n,V\nh\n\t​\n\n∈R\nN×d\nh\n\t​\n\n,d\nh\n\t​\n\n=d\nmodel\n\t​\n\n/n\nheads\n\t​\n\n,n\nheads\n\t​\n\n=2\n\nBoth heads use different projected components and independently compute weights and outputs. Both outputs contribute to the result; head selection only changes the inspection view.\n\nRead independently in each head\nAttention head 0\n𝑃\n0\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n0\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n0\n:\n4\n×\n2\nO\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\nAttention head 1\n𝑃\n1\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n1\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n1\n:\n4\n×\n2\nO\n1\n\t​\n\n:4×2\n1.00\n1.00\n0.50\n0.50\n0.58\n0.58\n0.92\n0.92\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\nProject the concatenated heads\n𝐶\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n,\n𝑌\n=\n𝐶\n𝑊\n𝑂\nC=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n),Y=CW\nO\n\t​\n\n𝐶\n:\n4\n×\n4\nC:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.25\n0.25\n1.25\n1.25\n0.58\n0.58\n0.92\n0.92\n0.83\n0.83\n0.83\n0.83\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n×\n×\n𝑊\n𝑂\n:\n4\n×\n4\nW\nO\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑌\n:\n4\n×\n4\nY:4×4\n1.75\n1.75\n0.13\n0.13\n1.38\n1.38\n0.50\n0.50\n0.40\n0.40\n1.47\n1.47\n0.65\n0.65\n1.23\n1.23\n1.00\n1.00\n1.00\n1.00\n0.88\n0.88\n0.88\n0.88\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n\nThis is a new hidden representation, not vocabulary probabilities or the next token. LLM Inference continues with residuals, FFN and sampling.\n\nThe next chapter develops RoPE rotation, relative position and frequencies separately. Here it remains the optional positional operation before Q/K scoring.",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      }
+    ],
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false
+  },
+  {
+    "width": 1280,
+    "branch": "attention-future-key",
+    "maskedTex": "-\\infty"
+  },
+  {
+    "width": 1280,
+    "branch": "V-only",
+    "pUnchanged": true
+  },
+  {
+    "width": 1280,
+    "branch": "attention-share",
+    "share": "http://127.0.0.1:5174/#attention?section=attention-heads&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22Attention.config%22%3A%7B%22query%22%3A2%2C%22causal%22%3Afalse%2C%22rope%22%3Atrue%2C%22scaled%22%3Afalse%2C%22input%22%3A%22contrast%22%2C%22values%22%3A%22alternate%22%2C%22shift%22%3A0%7D%7D%7D",
+    "input": "contrast",
+    "values": "alternate",
+    "rope": true,
+    "causal": false,
+    "scaled": false
+  },
+  {
+    "width": 1280,
+    "chapter": "rope",
+    "language": "en",
+    "theme": "dark",
+    "groups": [
+      {
+        "name": "Foundations",
+        "links": [
+          {
+            "title": "GPU & CUDA",
+            "href": "#gpucudagraph"
+          },
+          {
+            "title": "LLM Inference",
+            "href": "#llm"
+          }
+        ]
+      },
+      {
+        "name": "Algorithm Basics",
+        "links": [
+          {
+            "title": "Attention",
+            "href": "#attention"
+          },
+          {
+            "title": "RoPE",
+            "href": "#rope"
+          }
+        ]
+      },
+      {
+        "name": "Attention",
+        "links": [
+          {
+            "title": "Flash Attention",
+            "href": "#flash"
+          },
+          {
+            "title": "Flash Decode",
+            "href": "#flashdecode"
+          },
+          {
+            "title": "Sparse Attention",
+            "href": "#sparseattn"
+          },
+          {
+            "title": "Linear Attention",
+            "href": "#linearattn"
+          }
+        ]
+      },
+      {
+        "name": "Memory & Precision",
+        "links": [
+          {
+            "title": "Quantization",
+            "href": "#quantization"
+          },
+          {
+            "title": "PagedAttention",
+            "href": "#pagedkv"
+          },
+          {
+            "title": "Radix HiCache",
+            "href": "#radixcache"
+          },
+          {
+            "title": "Mooncake",
+            "href": "#mooncake"
+          }
+        ]
+      },
+      {
+        "name": "Parallelism",
+        "links": [
+          {
+            "title": "Parallel Strategy",
+            "href": "#parallel"
+          },
+          {
+            "title": "DP Attention",
+            "href": "#dpattention"
+          },
+          {
+            "title": "Collective Comm",
+            "href": "#commcollective"
+          }
+        ]
+      },
+      {
+        "name": "Serving Systems",
+        "links": [
+          {
+            "title": "Serving Scheduler",
+            "href": "#scheduler"
+          },
+          {
+            "title": "PD Disaggregation",
+            "href": "#pdrouter"
+          },
+          {
+            "title": "Structured Output",
+            "href": "#structuredoutput"
+          }
+        ]
+      },
+      {
+        "name": "Multimodal Infra",
+        "links": [
+          {
+            "title": "VLM & Visual Tokens",
+            "href": "#vlmvision"
+          },
+          {
+            "title": "EPD Disaggregation",
+            "href": "#epdserving"
+          },
+          {
+            "title": "Diffusion & DiT Infra",
+            "href": "#diffusiondit"
+          }
+        ]
+      },
+      {
+        "name": "Advanced Inference",
+        "links": [
+          {
+            "title": "Spec Decode",
+            "href": "#speculative"
+          },
+          {
+            "title": "Engram",
+            "href": "#engram"
+          },
+          {
+            "title": "DeepSeek CED",
+            "href": "#cachearch"
+          },
+          {
+            "title": "DeepInfer",
+            "href": "#deepinfer"
+          }
+        ]
+      }
+    ],
+    "sectionData": [
+      {
+        "id": "rope-rotation",
+        "text": "01\nFrom vector components to a rotation matrix\n\nSplit a vector into horizontal and vertical components, rotate both about the origin, then add them. This equals rotating the whole vector.\n\nHorizontal component\n3\nVertical component\n2\nCounterclockwise angle\n30 degrees\nRotate the two unit directions\nx\ny\n0\nHorizontal\nVertical\n\nThe coordinate axes stay fixed. The horizontal unit vector starts rightward, the vertical one upward; both rotate through the same angle.\n\nRotate and add the vector components\nx\ny\n0\nSum\n\nThe dashed arrow is the original vector. The two colored segments are the rotated components; the solid arrow is their sum.\n\nA column vector lists the horizontal component above the vertical component. The 1 and 0 in a unit direction are components, not token positions.\n\n𝑞\n=\n[\n𝑞\n1\n\n\n𝑞\n2\n]\n=\n𝑞\n1\n[\n1\n\n\n0\n]\n+\n𝑞\n2\n[\n0\n\n\n1\n]\nq=[\nq\n1\n\t​\n\nq\n2\n\t​\n\n\t​\n\n]=q\n1\n\t​\n\n[\n1\n0\n\t​\n\n]+q\n2\n\t​\n\n[\n0\n1\n\t​\n\n]\n𝑒\n𝑥\n=\n[\n1\n\n\n0\n]\n\t\n⟼\n[\ncos\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n]\n\n\n𝑒\n𝑦\n=\n[\n0\n\n\n1\n]\n\t\n⟼\n[\n−\nsin\n⁡\n𝛼\n\n\ncos\n⁡\n𝛼\n]\ne\nx\n\t​\n\n=[\n1\n0\n\t​\n\n]\ne\ny\n\t​\n\n=[\n0\n1\n\t​\n\n]\n\t​\n\n⟼[\ncosα\nsinα\n\t​\n\n]\n⟼[\n−sinα\ncosα\n\t​\n\n]\n\t​\n\nHorizontal component\nVertical component\nResultant vector\nCurrent numerical result\n[\n2.598\n\n\n1.500\n]\n+\n[\n−\n1.000\n\n\n1.732\n]\n≈\n[\n1.598\n\n\n3.232\n]\n[\n2.598\n1.500\n\t​\n\n]+[\n−1.000\n1.732\n\t​\n\n]≈[\n1.598\n3.232\n\t​\n\n]\n∥\n𝑞\n∥\n=\n∥\n𝑅\n(\n𝛼\n)\n𝑞\n∥\n≈\n3.606\n∥q∥=∥R(α)q∥≈3.606\nThe rotated unit directions form the two columns\n\nThe first column comes from the horizontal unit vector, the second from the vertical one. When the upward vector rotates toward the upper left, its horizontal component is negative.\n\n𝑅\n(\n𝛼\n)\n=\n[\ncos\n⁡\n𝛼\n\t\n−\nsin\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n\t\ncos\n⁡\n𝛼\n]\nR(α)=[\ncosα\nsinα\n\t​\n\n−sinα\ncosα\n\t​\n\n]\n𝑅\n(\n30\n∘\n)\n≈\n[\n0.866\n\t\n−\n0.500\n\n\n0.500\n\t\n0.866\n]\nR(30\n∘\n)≈[\n0.866\n0.500\n\t​\n\n−0.500\n0.866\n\t​\n\n]\n\nKeep the original coefficients and add the two rotated directions with those same coefficients.\n\n𝑅\n(\n𝛼\n)\n𝑞\n\t\n=\n𝑞\n1\n[\ncos\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n]\n+\n𝑞\n2\n[\n−\nsin\n⁡\n𝛼\n\n\ncos\n⁡\n𝛼\n]\n\n\n\t\n=\n[\n𝑞\n1\ncos\n⁡\n𝛼\n−\n𝑞\n2\nsin\n⁡\n𝛼\n\n\n𝑞\n1\nsin\n⁡\n𝛼\n+\n𝑞\n2\ncos\n⁡\n𝛼\n]\nR(α)q\n\t​\n\n=q\n1\n\t​\n\n[\ncosα\nsinα\n\t​\n\n]+q\n2\n\t​\n\n[\n−sinα\ncosα\n\t​\n\n]\n=[\nq\n1\n\t​\n\ncosα−q\n2\n\t​\n\nsinα\nq\n1\n\t​\n\nsinα+q\n2\n\t​\n\ncosα\n\t​\n\n]\n\t​\n",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-calculation",
+        "text": "02\nRoPE: turn position into Q/K rotation\n\nRoPE stands for Rotary Position Embedding; E means Embedding.\n\nA content-only dot product gives the same score for the same Q/K placed at different positions. RoPE rotates Q and K according to token position so their scores depend on both content and relative position. V is not rotated.\n\nR is a 2D rotation matrix. Theta is the angle added per position for this component pair; position times theta gives the actual angle alpha. This head has one pair with one radian per position. Multiple frequencies are expanded later.\n\n𝑅\n(\n𝛼\n)\n=\n[\ncos\n⁡\n𝛼\n\t\n−\nsin\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n\t\ncos\n⁡\n𝛼\n]\nR(α)=[\ncosα\nsinα\n\t​\n\n−sinα\ncosα\n\t​\n\n]\nInput representation\nFixture one\nFixture two\nQ input row\n0 · I\n1 · like\n2 · Beijing\n3 · autumn\nK input row\n0 · I\n1 · like\n2 · Beijing\n3 · autumn\nAttention head\n0\n1\nShift all token positions together\nQ input row 1\n𝑞\n1\n,\n0\nq\n1,0\n\t​\n\nPosition to angle\n𝑝\n=\n1\n,\n𝜃\n=\n1\n,\n𝛼\n=\n𝑝\n𝜃\n=\n1.000\np=1,θ=1,α=pθ=1.000\n𝑅\n(\n𝛼\n)\n:\n2\n×\n2\nR(α):2×2\n0.540\n0.540\n−\n0.841\n−0.841\n0.841\n0.841\n0.540\n0.540\n×\n×\n𝑞\n:\n2\n×\n1\nq:2×1\n0\n0.000\n0.000\n1\n1.500\n1.500\n≈\n≈\n𝑞\n′\n:\n2\n×\n1\nq\n′\n:2×1\n0\n−\n1.262\n−1.262\n1\n0.810\n0.810\nSubstitute trigonometric values and components\n𝑞\n0\n′\n\t\n=\n𝑞\n0\ncos\n⁡\n𝛼\n−\n𝑞\n1\nsin\n⁡\n𝛼\n\n\n\t\n≈\n(\n0.000\n)\n(\n0.5403\n)\n−\n(\n1.500\n)\n(\n0.8415\n)\n\n\n\t\n≈\n−\n1.2622\nq\n0\n′\n\t​\n\n\t​\n\n=q\n0\n\t​\n\ncosα−q\n1\n\t​\n\nsinα\n≈(0.000)(0.5403)−(1.500)(0.8415)\n≈−1.2622\n\t​\n\n𝑞\n1\n′\n\t\n=\n𝑞\n0\nsin\n⁡\n𝛼\n+\n𝑞\n1\ncos\n⁡\n𝛼\n\n\n\t\n≈\n(\n0.000\n)\n(\n0.8415\n)\n+\n(\n1.500\n)\n(\n0.5403\n)\n\n\n\t\n≈\n0.8105\nq\n1\n′\n\t​\n\n\t​\n\n=q\n0\n\t​\n\nsinα+q\n1\n\t​\n\ncosα\n≈(0.000)(0.8415)+(1.500)(0.5403)\n≈0.8105\n\t​\n\nK input row 0\n𝑘\n0\n,\n0\nk\n0,0\n\t​\n\nPosition to angle\n𝑝\n=\n0\n,\n𝜃\n=\n1\n,\n𝛼\n=\n𝑝\n𝜃\n=\n0.000\np=0,θ=1,α=pθ=0.000\n𝑅\n(\n𝛼\n)\n:\n2\n×\n2\nR(α):2×2\n1.000\n1.000\n0.000\n0.000\n0.000\n0.000\n1.000\n1.000\n×\n×\n𝑘\n:\n2\n×\n1\nk:2×1\n0\n1.500\n1.500\n1\n0.000\n0.000\n≈\n≈\n𝑘\n′\n:\n2\n×\n1\nk\n′\n:2×1\n0\n1.500\n1.500\n1\n0.000\n0.000\nSubstitute trigonometric values and components\n𝑘\n0\n′\n\t\n=\n𝑘\n0\ncos\n⁡\n𝛼\n−\n𝑘\n1\nsin\n⁡\n𝛼\n\n\n\t\n≈\n(\n1.500\n)\n(\n1.0000\n)\n−\n(\n0.000\n)\n(\n0.0000\n)\n\n\n\t\n≈\n1.5000\nk\n0\n′\n\t​\n\n\t​\n\n=k\n0\n\t​\n\ncosα−k\n1\n\t​\n\nsinα\n≈(1.500)(1.0000)−(0.000)(0.0000)\n≈1.5000\n\t​\n\n𝑘\n1\n′\n\t\n=\n𝑘\n0\nsin\n⁡\n𝛼\n+\n𝑘\n1\ncos\n⁡\n𝛼\n\n\n\t\n≈\n(\n1.500\n)\n(\n0.0000\n)\n+\n(\n0.000\n)\n(\n1.0000\n)\n\n\n\t\n≈\n0.0000\nk\n1\n′\n\t​\n\n\t​\n\n=k\n0\n\t​\n\nsinα+k\n1\n\t​\n\ncosα\n≈(1.500)(0.0000)+(0.000)(1.0000)\n≈0.0000\n\t​\n\nDot product before rotation\n𝑞\n⊤\n𝑘\n=\n0.0000\nq\n⊤\nk=0.0000\nDot product after rotation\n𝑞\n′\n⊤\n𝑘\n′\n≈\n−\n1.8933\nq\n′⊤\nk\n′\n≈−1.8933\n\nThe same components are written as columns here to left-multiply by R. Angles are radians; displayed values are rounded and computation uses full precision.",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-position",
+        "text": "03\nTurn token position into a rotation angle\n\nEach token first produces Q and K. Group their components into pairs: the pair index determines rotation speed, while token position determines how far to rotate.\n\nQ position\n1\nPositions from Q forward to K\n2\nOriginal Q/K content\nAligned\nDifferent directions\nOpposite\n𝑚\n=\n1\n,\n𝑛\n=\n3\n,\n𝑛\n−\n𝑚\n=\n2\nm=1,n=3,n−m=2\n𝛼\n𝑄\n=\n𝑚\n𝜃\n𝑖\n,\n𝛼\n𝐾\n=\n𝑛\n𝜃\n𝑖\nα\nQ\n\t​\n\n=mθ\ni\n\t​\n\n,α\nK\n\t​\n\n=nθ\ni\n\t​\n\n\nNow use fixed 8D Q/K vectors and angles in radians, inspecting one pair without a causal mask. An offset of 2 means two position steps, with one token in between.\n\nPair 0\n𝜃\n0\n=\n1\nθ\n0\n\t​\n\n=1\n𝑞\n0\n=\n(\n1.000\n,\n \n0.000\n)\nq\n0\n\t​\n\n=(1.000,0.000)\n𝑘\n0\n=\n(\n1.000\n,\n \n0.000\n)\nk\n0\n\t​\n\n=(1.000,0.000)\nPair 1\n𝜃\n1\n=\n0.1\nθ\n1\n\t​\n\n=0.1\n𝑞\n1\n=\n(\n1.000\n,\n \n0.000\n)\nq\n1\n\t​\n\n=(1.000,0.000)\n𝑘\n1\n=\n(\n1.000\n,\n \n0.000\n)\nk\n1\n\t​\n\n=(1.000,0.000)\nPair 2\n𝜃\n2\n=\n0.01\nθ\n2\n\t​\n\n=0.01\n𝑞\n2\n=\n(\n1.000\n,\n \n0.000\n)\nq\n2\n\t​\n\n=(1.000,0.000)\n𝑘\n2\n=\n(\n1.000\n,\n \n0.000\n)\nk\n2\n\t​\n\n=(1.000,0.000)\nPair 3\n𝜃\n3\n=\n0.001\nθ\n3\n\t​\n\n=0.001\n𝑞\n3\n=\n(\n1.000\n,\n \n0.000\n)\nq\n3\n\t​\n\n=(1.000,0.000)\n𝑘\n3\n=\n(\n1.000\n,\n \n0.000\n)\nk\n3\n\t​\n\n=(1.000,0.000)\n\nSelect a pair to inspect its 2D components. All four pairs contribute at the same time.\n\n𝑞\n𝑚\n,\n𝑖\n′\n=\n𝑅\n(\n𝑚\n𝜃\n𝑖\n)\n𝑞\n𝑚\n,\n𝑖\n,\n𝑘\n𝑛\n,\n𝑖\n′\n=\n𝑅\n(\n𝑛\n𝜃\n𝑖\n)\n𝑘\n𝑛\n,\n𝑖\nq\nm,i\n′\n\t​\n\n=R(mθ\ni\n\t​\n\n)q\nm,i\n\t​\n\n,k\nn,i\n′\n\t​\n\n=R(nθ\ni\n\t​\n\n)k\nn,i\n\t​\n\nOriginal positions\n𝑚\n=\n1\n,\n \n𝑛\n=\n3\n,\n \n𝜃\n0\n=\n1\nm=1, n=3, θ\n0\n\t​\n\n=1\nx\ny\n0\nQ\nK\n𝜑\n0\n≈\n114.59\n∘\n,\n𝑞\n𝑖\n′\n⊤\n𝑘\n𝑖\n′\n≈\n−\n0.416\nφ\n0\n\t​\n\n≈114.59\n∘\n,q\ni\n′\n\t​\n\n⊤\nk\ni\n′\n\t​\n\n≈−0.416\n𝑞\n𝑚\n′\n=\n(\n0.540\n,\n \n0.841\n)\nq\nm\n′\n\t​\n\n=(0.540,0.841)\n𝑘\n𝑛\n′\n=\n(\n−\n0.990\n,\n \n0.141\n)\nk\nn\n′\n\t​\n\n=(−0.990,0.141)\nAfter shifting both positions\n𝑚\n+\n𝑠\n=\n4\n,\n \n𝑛\n+\n𝑠\n=\n6\nm+s=4, n+s=6\nx\ny\n0\nQ\nK\n𝜑\n0\n≈\n114.59\n∘\n,\n𝑞\n𝑖\n′\n⊤\n𝑘\n𝑖\n′\n≈\n−\n0.416\nφ\n0\n\t​\n\n≈114.59\n∘\n,q\ni\n′\n\t​\n\n⊤\nk\ni\n′\n\t​\n\n≈−0.416\n𝑞\n𝑚\n+\n𝑠\n′\n=\n(\n−\n0.654\n,\n \n−\n0.757\n)\nq\nm+s\n′\n\t​\n\n=(−0.654,−0.757)\n𝑘\n𝑛\n+\n𝑠\n′\n=\n(\n0.960\n,\n \n−\n0.279\n)\nk\nn+s\n′\n\t​\n\n=(0.960,−0.279)\nShift both positions forward together\n3\nFull 8D dot product\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n≈\n2.563718\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n≈2.563718\n(\n𝑞\n𝑚\n+\n𝑠\n′\n)\n⊤\n𝑘\n𝑛\n+\n𝑠\n′\n≈\n2.563718\n(q\nm+s\n′\n\t​\n\n)\n⊤\nk\nn+s\n′\n\t​\n\n≈2.563718\n\nThe arrows change their individual directions, but their angle difference and total dot product stay the same. Original Q/K content is held fixed in this comparison.\n\nWhy only the position difference remains\n\nA dot product depends on vector lengths and their angle. Rotation preserves length, so position affects the score through the angle.\n\n𝑢\n⊤\n𝑣\n=\n∥\n𝑢\n∥\n \n∥\n𝑣\n∥\ncos\n⁡\n𝜑\nu\n⊤\nv=∥u∥∥v∥cosφ\n\nLet a and b be the original direction angles. Subtracting the rotated direction angles combines the absolute positions into their difference.\n\n(\n𝑏\n+\n𝑛\n𝜃\n)\n−\n(\n𝑎\n+\n𝑚\n𝜃\n)\n=\n(\n𝑏\n−\n𝑎\n)\n+\n(\n𝑛\n−\n𝑚\n)\n𝜃\n(b+nθ)−(a+mθ)=(b−a)+(n−m)θ\n\nThe matrix form says the same thing: transposing reverses Q’s rotation, which then combines with K’s rotation.\n\n(\n𝑅\n(\n𝑚\n𝜃\n)\n𝑞\n)\n⊤\n(\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n)\n\t\n=\n𝑞\n⊤\n𝑅\n(\n𝑚\n𝜃\n)\n⊤\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n\n\n\t\n=\n𝑞\n⊤\n𝑅\n(\n−\n𝑚\n𝜃\n)\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n\n\n\t\n=\n𝑞\n⊤\n𝑅\n(\n(\n𝑛\n−\n𝑚\n)\n𝜃\n)\n𝑘\n(R(mθ)q)\n⊤\n(R(nθ)k)\n\t​\n\n=q\n⊤\nR(mθ)\n⊤\nR(nθ)k\n=q\n⊤\nR(−mθ)R(nθ)k\n=q\n⊤\nR((n−m)θ)k\n\t​\n\nExpand the transpose and matrix product\n\nThe offset affects the match score, which still depends on Q/K content. The dot product is not a measurement of token distance.",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-attention",
+        "text": "04\nTrace position into attention scores\n\nCompare the last token’s Q with every visible K. Each dot product adds the contributions of four 2D pairs, then the scores are scaled and normalized.\n\nApply RoPE\nOriginal Q/K content\nDifferent directions\nAligned\n𝑑\nℎ\n=\n8\n,\n𝑚\n=\n5\nd\nh\n\t​\n\n=8,m=5\n𝑠\n𝑚\n,\n𝑛\n=\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n𝑑\nℎ\n,\n𝑎\n𝑚\n,\n𝑛\n=\nexp\n⁡\n(\n𝑠\n𝑚\n,\n𝑛\n)\n∑\n𝑗\n≤\n𝑚\nexp\n⁡\n(\n𝑠\n𝑚\n,\n𝑗\n)\ns\nm,n\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n\t​\n\n,a\nm,n\n\t​\n\n=\n∑\nj≤m\n\t​\n\nexp(s\nm,j\n\t​\n\n)\nexp(s\nm,n\n\t​\n\n)\n\t​\n\n\nThe query is at position 5; visible keys are positions 0–5. Tokenization and vectors are synthetic fixtures, not model weights.\n\nToken\tDot product\tScaled score\tAttention weight\n\nI\nPosition 0\n\t0.109\t0.038\t\n9.9%\n\nlike\nPosition 1\n\t2.336\t0.826\t\n21.8%\n\nautumn\nPosition 2\n\t0.743\t0.263\t\n12.4%\n\nin\nPosition 3\n\t1.116\t0.395\t\n14.2%\n\nBei\nPosition 4\n\t2.890\t1.022\t\n26.6%\n\njing\nPosition 5\n\t1.281\t0.453\t\n15.0%\nCalculation for the selected K · autumn\nPair 0\n−\n0.961\n−0.961\nPair 1\n0.639\n0.639\nPair 2\n0.583\n0.583\nPair 3\n0.483\n0.483\n\nPair contributions to the dot product\n\nThis pair of Q\n[\n0.284\n\n\n−\n0.959\n]\n[\n0.284\n−0.959\n\t​\n\n]\nThis pair of K\n[\n−\n0.961\n\n\n0.718\n]\n[\n−0.961\n0.718\n\t​\n\n]\n0.284\n×\n−\n0.961\n+\n−\n0.959\n×\n0.718\n≈\n−\n0.961\n0.284×−0.961+−0.959×0.718≈−0.961\n𝑠\n5\n,\n2\n=\n0.743\n8\n≈\n0.263\ns\n5,2\n\t​\n\n=\n8\n\t​\n\n0.743\n\t​\n\n≈0.263\n𝑎\n5\n,\n2\n=\nexp\n⁡\n(\n0.263\n)\n10.458\n≈\n0.1244\na\n5,2\n\t​\n\n=\n10.458\nexp(0.263)\n\t​\n\n≈0.1244\n\nDivide by the square root of the head dimension to control score scale. Softmax compares all visible keys together; its weights sum to one.\n\nUse the weights to combine V\nI\n𝑉\n0\n=\n−\n1\nV\n0\n\t​\n\n=−1\n9.9%\nlike\n𝑉\n1\n=\n0.5\nV\n1\n\t​\n\n=0.5\n21.8%\nautumn\n𝑉\n2\n=\n2\nV\n2\n\t​\n\n=2\n12.4%\nin\n𝑉\n3\n=\n−\n0.5\nV\n3\n\t​\n\n=−0.5\n14.2%\nBei\n𝑉\n4\n=\n1.5\nV\n4\n\t​\n\n=1.5\n26.6%\njing\n𝑉\n5\n=\n1\nV\n5\n\t​\n\n=1\n15.0%\n𝑜\n5\n=\n∑\n𝑗\n=\n0\n5\n𝑎\n5\n,\n𝑗\n𝑉\n𝑗\n≈\n0.7364\no\n5\n\t​\n\n=\nj=0\n∑\n5\n\t​\n\na\n5,j\n\t​\n\nV\nj\n\t​\n\n≈0.7364\n\nOne V output channel is shown. Standard RoPE rotates Q and K, leaving V unchanged; V supplies the content being combined.",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-frequencies",
+        "text": "05\nRotate different pairs at different speeds\n\nOne pair can return near its starting direction while the others have not. RoPE combines multiple rotation speeds in one vector and adds all pair contributions to the dot product.\n\n𝛼\n𝑖\n(\n𝑚\n)\n=\n𝑚\n𝜃\n𝑖\n,\n𝜃\n𝑖\n=\n𝐵\n−\n2\n𝑖\n/\n𝑑\nℎ\n,\n𝑖\n=\n0\n,\n…\n,\n𝑑\nℎ\n/\n2\n−\n1\nα\ni\n\t​\n\n(m)=mθ\ni\n\t​\n\n,θ\ni\n\t​\n\n=B\n−2i/d\nh\n\t​\n\n,i=0,…,d\nh\n\t​\n\n/2−1\n\nThis example uses one 8D attention head with four pairs, indexed from zero, and the original RoPE base of 10000. Angles are in radians.\n\nRelative position difference\nOriginal Q/K content\nAligned\nDifferent directions\nOpposite\nInteger near-cycle\n0\n6\n63\n628\n6283\nPair 0\n𝜃\n0\n=\n1\nθ\n0\n\t​\n\n=1\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n6.28\nTurns completed\n0.9549\nContribution to the total dot product\n0.9602\nPair 1\n𝜃\n1\n=\n0.1\nθ\n1\n\t​\n\n=0.1\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n62.83\nTurns completed\n0.0955\nContribution to the total dot product\n0.8253\nPair 2\n𝜃\n2\n=\n0.01\nθ\n2\n\t​\n\n=0.01\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n628.32\nTurns completed\n0.0095\nContribution to the total dot product\n0.9982\nPair 3\n𝜃\n3\n=\n0.001\nθ\n3\n\t​\n\n=0.001\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n6283.19\nTurns completed\n0.0010\nContribution to the total dot product\n1.0000\n\n6, 63, 628 and 6283 are rounded near-cycle offsets, not exact full turns.\n\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n=\n∑\n𝑖\n=\n0\n𝑑\nℎ\n/\n2\n−\n1\n𝑞\n𝑚\n,\n𝑖\n⊤\n𝑅\n(\n(\n𝑛\n−\n𝑚\n)\n𝜃\n𝑖\n)\n𝑘\n𝑛\n,\n𝑖\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n=\ni=0\n∑\nd\nh\n\t​\n\n/2−1\n\t​\n\nq\nm,i\n⊤\n\t​\n\nR((n−m)θ\ni\n\t​\n\n)k\nn,i\n\t​\n\nSum of all four contributions\n(\n0.960\n)\n+\n(\n0.825\n)\n+\n(\n0.998\n)\n+\n(\n1.000\n)\n≈\n3.784\n(0.960)+(0.825)+(0.998)+(1.000)≈3.784\nLearning how to use the frequencies\n\nStandard RoPE frequencies are preset. Training changes the parameters producing Q and K, so different pairs can carry useful content. Every frequency participates at once. Change the original content to see pair contributions and the total change at the same offset.\n\nMultiple frequencies reduce single-period ambiguity, but do not remove periodicity or guarantee decreasing scores with distance. A distant key can still receive a high score.",
+        "width": 1030,
+        "scroll": 1030,
+        "leftWidth": 581,
+        "ideWidth": 399,
+        "stacked": false,
+        "formulaOverflow": []
+      }
+    ],
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false
+  },
+  {
+    "width": 1280,
+    "branch": "rope-share",
+    "share": "http://127.0.0.1:5174/#rope?section=rope-attention&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22RoPE.config%22%3A%7B%22x%22%3A3%2C%22y%22%3A2%2C%22angle%22%3A30%2C%22position%22%3A1%2C%22gap%22%3A2%2C%22shift%22%3A3%2C%22content%22%3A%22aligned%22%2C%22distance%22%3A6283%2C%22attentionRoPE%22%3Afalse%2C%22attentionContent%22%3A%22mixed%22%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22contrast%22%2C%22query%22%3A2%2C%22shift%22%3A7%7D%7D%7D",
+    "input": "contrast",
+    "query": "2",
+    "shift": "7",
+    "distance": "6283",
+    "attention": false
+  },
+  {
+    "width": 390,
+    "chapter": "attention",
+    "language": "en",
+    "theme": "dark",
+    "groups": [
+      {
+        "name": "Foundations",
+        "links": [
+          {
+            "title": "GPU & CUDA",
+            "href": "#gpucudagraph"
+          },
+          {
+            "title": "LLM Inference",
+            "href": "#llm"
+          }
+        ]
+      },
+      {
+        "name": "Algorithm Basics",
+        "links": [
+          {
+            "title": "Attention",
+            "href": "#attention"
+          },
+          {
+            "title": "RoPE",
+            "href": "#rope"
+          }
+        ]
+      },
+      {
+        "name": "Attention",
+        "links": [
+          {
+            "title": "Flash Attention",
+            "href": "#flash"
+          },
+          {
+            "title": "Flash Decode",
+            "href": "#flashdecode"
+          },
+          {
+            "title": "Sparse Attention",
+            "href": "#sparseattn"
+          },
+          {
+            "title": "Linear Attention",
+            "href": "#linearattn"
+          }
+        ]
+      },
+      {
+        "name": "Memory & Precision",
+        "links": [
+          {
+            "title": "Quantization",
+            "href": "#quantization"
+          },
+          {
+            "title": "PagedAttention",
+            "href": "#pagedkv"
+          },
+          {
+            "title": "Radix HiCache",
+            "href": "#radixcache"
+          },
+          {
+            "title": "Mooncake",
+            "href": "#mooncake"
+          }
+        ]
+      },
+      {
+        "name": "Parallelism",
+        "links": [
+          {
+            "title": "Parallel Strategy",
+            "href": "#parallel"
+          },
+          {
+            "title": "DP Attention",
+            "href": "#dpattention"
+          },
+          {
+            "title": "Collective Comm",
+            "href": "#commcollective"
+          }
+        ]
+      },
+      {
+        "name": "Serving Systems",
+        "links": [
+          {
+            "title": "Serving Scheduler",
+            "href": "#scheduler"
+          },
+          {
+            "title": "PD Disaggregation",
+            "href": "#pdrouter"
+          },
+          {
+            "title": "Structured Output",
+            "href": "#structuredoutput"
+          }
+        ]
+      },
+      {
+        "name": "Multimodal Infra",
+        "links": [
+          {
+            "title": "VLM & Visual Tokens",
+            "href": "#vlmvision"
+          },
+          {
+            "title": "EPD Disaggregation",
+            "href": "#epdserving"
+          },
+          {
+            "title": "Diffusion & DiT Infra",
+            "href": "#diffusiondit"
+          }
+        ]
+      },
+      {
+        "name": "Advanced Inference",
+        "links": [
+          {
+            "title": "Spec Decode",
+            "href": "#speculative"
+          },
+          {
+            "title": "Engram",
+            "href": "#engram"
+          },
+          {
+            "title": "DeepSeek CED",
+            "href": "#cachearch"
+          },
+          {
+            "title": "DeepInfer",
+            "href": "#deepinfer"
+          }
+        ]
+      }
+    ],
+    "sectionData": [
+      {
+        "id": "attention-formula-overview",
+        "text": "Start with the complete attention formula\n\nRead the standard equation first, then expand its dependencies: generate Q/K/V, compute reading weights, and use them to combine V. Each section below works through one part of this calculation.\n\n𝑂\nℎ\n=\nsoftmax\n⁡\n ⁣\n(\n𝑄\nℎ\n𝐾\nℎ\n⊤\n𝑑\nℎ\n+\n𝑀\n)\n𝑉\nℎ\nO\nh\n\t​\n\n=softmax(\nd\nh\n\t​\n\n\t​\n\nQ\nh\n\t​\n\nK\nh\n⊤\n\t​\n\n\t​\n\n+M)V\nh\n\t​\n\nProject the same input H first\n𝑄\n=\n𝐻\n𝑊\n𝑄\nQ=HW\nQ\n\t​\n\n𝐾\n=\n𝐻\n𝑊\n𝐾\nK=HW\nK\n\t​\n\n𝑉\n=\n𝐻\n𝑊\n𝑉\nV=HW\nV\n\t​\n\nCombine all heads last\n𝑌\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n𝑊\n𝑂\nY=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n)W\nO\n\t​\n\n𝐻\nH\nInput token representations\n𝑄\nℎ\n,\n𝐾\nℎ\nQ\nh\n\t​\n\n,K\nh\n\t​\n\nQueries and keys for matching scores\n𝑉\nℎ\nV\nh\n\t​\n\nContent that is read and combined\n𝑑\nℎ\nd\nh\n\t​\n\nQ/K components within one head\n𝑀\nM\nWhich tokens may be read\n𝑂\nℎ\nO\nh\n\t​\n\nContent combined by one head\n𝑌\nY\nFinal representation after combining heads\n\nFirst follow one head; multiple heads compute independently before concatenation and output projection. Softmax normalizes each row separately. With RoPE enabled, Q/K in the equation are the rotated vectors; the controls below compare different settings.\n\n1\nProject Q/K/V and split heads\n2\nAdd position\n3\nCompute dot products\n4\nControl the score scale\n5\nMask unavailable positions\n6\nNormalize into weights\n7\nCombine V using weights\n8\nCombine all heads",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-workbench",
+        "text": "01\nMultiply H by each parameter matrix to obtain Q, K and V\n\nStart with the equation’s inputs: multiply the same H by three parameter matrices to obtain Q, K and V, then split their feature columns into two heads.\n\nInput representation\nFixture one\nFixture two\nV projection matrix\nFixture one\nAlternate V parameters\nCausal mask\nUse RoPE\nScale by square root of head dimension\nQuery token\nI\n0\nlike\n1\nBeijing\n2\nautumn\n3\nAttention head\n0\n1\n\nEach H row is one token’s input representation, supplied by embeddings or a preceding layer. Multiply the same H by three learned parameter matrices to obtain the complete Q, K and V matrices, before RoPE rotation.\n\nGenerate Q: query matching features\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝑄\n:\n4\n×\n4\nW\nQ\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nGenerate K: features offered for matching\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝐾\n:\n4\n×\n4\nW\nK\n\t​\n\n:4×4\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝐾\n:\n4\n×\n4\nK:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\nGenerate V: content to read and combine\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝑉\n:\n4\n×\n4\nW\nV\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑉\n:\n4\n×\n4\nV:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nHead0 · columns0,1\nHead1 · columns2,3\nCells show two decimal places; subsequent operations use unrounded values.\nWhat is a head? Independent attention over the same tokens\n\nOne head independently computes matches, weights and a weighted content output. Every head processes all tokens; the projected feature columns are divided between heads.\n\nWhy use multiple heads?\nIn one head, all V components share one set of token weights. Multiple heads have their own Q/K/V and softmax, allowing different feature groups to read from different tokens before combining outputs. This is a modeling choice; multiple heads also run on a single GPU.\n\nHow this example splits\n𝑄\nQ\n𝐾\nK\n𝑉\nV\n\nQ, K and V each have four columns: head0 takes the first two, head1 takes the last two, and both keep all four rows. Inspect the same split in Q / K / V, then select a head card for the following calculation.\n\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nHead0 · columns0,1\nHead1 · columns2,3\nAttention head 0\n𝑐\n0\n,\n𝑐\n1\nc\n0\n\t​\n\n,c\n1\n\t​\n\n𝑄\n0\n:\n4\n×\n2\nQ\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\nAttention head 1\n𝑐\n2\n,\n𝑐\n3\nc\n2\n\t​\n\n,c\n3\n\t​\n\n𝑄\n1\n:\n4\n×\n2\nQ\n1\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n\nEach head projects all of H using its own parameters. Concatenating those parameters as columns of one W allows one large product followed by a column split, equivalent to separate projections.\n\n𝑊\n𝑄\n=\n[\n𝑊\n𝑄\n,\n0\n  \n𝑊\n𝑄\n,\n1\n]\n,\n𝑄\n=\n[\n𝐻\n𝑊\n𝑄\n,\n0\n  \n𝐻\n𝑊\n𝑄\n,\n1\n]\nW\nQ\n\t​\n\n=[W\nQ,0\n\t​\n\nW\nQ,1\n\t​\n\n],Q=[HW\nQ,0\n\t​\n\nHW\nQ,1\n\t​\n\n]\n\nThat equivalence applies to projection. Each head then runs its own softmax and mixes its own V. Adding the head score matrices before a single softmax generally gives a different result. The final concatenation combines head outputs O.\n\nHead used in the following calculation 0\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n𝑛\nh\ne\na\nd\ns\n=\n4\n2\n=\n2\nd\nh\n\t​\n\n=\nn\nheads\n\t​\n\nd\nmodel\n\t​\n\n\t​\n\n=\n2\n4\n\t​\n\n=2\n𝑄\n0\n:\n4\n×\n2\nQ\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n𝐾\n0\n:\n4\n×\n2\nK\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n𝑉\n0\n:\n4\n×\n2\nV\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n\nFixed fixture: four tokens, hidden dimension four, two heads with Q/K/V dimension two each. Numbers come from actual matrix operations; token labels are not real tokenization or semantic predictions.\n\nRoPE sits after projection and before the dot product, rotating Q and K within each head. Attention still works when it is disabled. Standard RoPE does not rotate V. Inspect the RoPE derivation",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-dot-product",
+        "text": "02\nMultiply Q by the transpose of K to obtain match scores\n\nTake the dot product of one Q row with every K row to score all tokens for that query.\n\nK originally stores a token per row. Transposing exchanges rows and columns, placing each key in a column so every Q row can multiply all keys. It adds no parameters and changes no component values.\n\n𝑄\nℎ\n:\n4\n×\n2\nQ\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n×\n×\n𝐾\nℎ\n⊤\n:\n2\n×\n4\nK\nh\n⊤\n\t​\n\n:2×4\n1.50\n1.50\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n0.50\n0.50\n=\n=\n𝐷\nℎ\n:\n4\n×\n4\nD\nh\n\t​\n\n:4×4\n2.25\n2.25\n0.00\n0.00\n0.75\n0.75\n1.50\n1.50\n0.00\n0.00\n2.25\n2.25\n1.50\n1.50\n0.75\n0.75\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n\nMultiply corresponding components and add them to measure matching between query and key features. Components with matching signs contribute positively; components with opposite signs contribute negatively. Vector lengths also affect the score. This is neither a token offset nor a probability.\n\n𝑞\n1\n,\n0\n:\n1\n×\n2\nq\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n𝑘\n0\n,\n0\n:\n1\n×\n2\nk\n0,0\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n0.00\n×\n(\n1.50\n)\n+\n1.50\n×\n(\n0.00\n)\n≈\n0.000\n0.00×(1.50)+1.50×(0.00)≈0.000\nGeometric meaning of the dot product",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-scaling",
+        "text": "03\nWhy divide by the square root of dimension\n\nThe divisor controls the dot product’s fluctuation scale, rather than averaging its terms. Each Q/K head here has two components, so the standard divisor is the square root of two.\n\nHere d counts Q/K components within one head: two in this example. Summing more components increases typical dot-product fluctuations. Dividing by square root of d stabilizes that scale so large score differences do not make softmax concentrate too early. It is not a distance, head count or token count.\n\n𝐷\nℎ\n:\n4\n×\n4\nD\nh\n\t​\n\n:4×4\n2.25\n2.25\n0.00\n0.00\n0.75\n0.75\n1.50\n1.50\n0.00\n0.00\n2.25\n2.25\n1.50\n1.50\n0.75\n0.75\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n÷\n2\n÷\n2\n\t​\n\n=\n=\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\nStandard deviation measures score fluctuation\n𝜇\n=\n1\n𝑇\n∑\n𝑗\n=\n1\n𝑇\n𝑧\n(\n𝑗\n)\nμ=\nT\n1\n\t​\n\nj=1\n∑\nT\n\t​\n\nz\n(j)\n𝜎\n𝑧\n=\n1\n𝑇\n∑\n𝑗\n=\n1\n𝑇\n(\n𝑧\n(\n𝑗\n)\n−\n𝜇\n)\n2\nσ\nz\n\t​\n\n=\nT\n1\n\t​\n\nj=1\n∑\nT\n\t​\n\n(z\n(j)\n−μ)\n2\n\t​\n\n\nKeep vector length fixed and observe scores z across inputs. Find the mean, square each deviation, average, then take the square root. Squaring prevents positive and negative deviations from cancelling; the square root restores the original score units.\n\nT counts the observed scores used for the average; d counts the components of each Q/K vector. Increasing vector dimension does not increase T in this formula.\n\nCancellation and fluctuation growth\n\nFor this analysis, assume all Q and K components are mutually independent, with zero mean and unit variance. The variance calculation describes score fluctuations across inputs; the fixed numerical row below shows the softmax effect.\n\nA dot product adds signed products, so its score does not grow proportionally with dimension. Under these assumptions, variances add: each term contributes one, so d terms give variance d and standard deviation square root of d.\n\nVar\n⁡\n(\n𝑧\n)\n=\n𝑑\nℎ\n,\n𝜎\n𝑧\n=\n𝑑\nℎ\nVar(z)=d\nh\n\t​\n\n,σ\nz\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n\nSquaring measures deviation from the mean. Expanding the square of a sum produces cross terms; independence and zero means make their averages zero. The mean squared deviation therefore grows linearly with dimension, not with dimension squared.\n\nFor example, increasing dimension from one to four increases typical fluctuation from one to two. Dividing by two restores one; dividing by four shrinks it to 0.5. The goal is a stable fluctuation scale rather than averaging the dot product.\n\n𝜎\n𝑧\n/\n𝑑\nℎ\n=\n𝑑\nℎ\n𝑑\nℎ\n=\n1\nσ\nz/\nd\nh\n\t​\n\n\t​\n\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\nd\nh\n\t​\n\n\t​\n\n\t​\n\n=1\nCalculate two dimensions by hand\n\nEach independent term is equally likely to be minus or plus one. Their sum has the four equally likely outcomes below, with mean zero. These enumerate possible outcomes, not the four token scores above.\n\n𝑥\n0\nx\n0\n\t​\n\n\t\n𝑥\n1\nx\n1\n\t​\n\n\t\n𝑧\nz\t\n(\n𝑧\n−\n𝜇\n)\n2\n(z−μ)\n2\n\n\n−\n1\n−1\t\n−\n1\n−1\t\n−\n2\n−2\t\n4\n4\n\n−\n1\n−1\t\n1\n1\t\n0\n0\t\n0\n0\n\n1\n1\t\n−\n1\n−1\t\n0\n0\t\n0\n0\n\n1\n1\t\n1\n1\t\n2\n2\t\n4\n4\n𝜇\n\t\n=\n−\n2\n+\n0\n+\n0\n+\n2\n4\n=\n0\n\n\nVar\n⁡\n(\n𝑧\n)\n\t\n=\n4\n+\n0\n+\n0\n+\n4\n4\n=\n2\nμ\nVar(z)\n\t​\n\n=\n4\n−2+0+0+2\n\t​\n\n=0\n=\n4\n4+0+0+4\n\t​\n\n=2\n\t​\n\n𝜎\n𝑧\n=\n2\n≈\n1.4142\n,\n𝜎\n𝑧\n/\n2\n=\n1\nσ\nz\n\t​\n\n=\n2\n\t​\n\n≈1.4142,σ\nz/\n2\n\t​\n\n\t​\n\n=1\nIncreasing dimension increases the unscaled fluctuation scale\n𝑑\nℎ\nd\nh\n\t​\n\n\t\n𝜎\n𝑧\n=\n𝑑\nℎ\nσ\nz\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n\t\n𝜎\n𝑧\n/\n𝑑\nℎ\nσ\nz/\nd\nh\n\t​\n\n\t​\n\n\t​\n\n\t\n𝜎\n𝑧\n/\n𝑑\nℎ\nσ\nz/d\nh\n\t​\n\n\t​\n\n\n\n2\n2\t\n1.414\n1.414\t\n1.000\n1.000\t\n0.707\n0.707\n\n4\n4\t\n2.000\n2.000\t\n1.000\n1.000\t\n0.500\n0.500\n\n16\n16\t\n4.000\n4.000\t\n1.000\n1.000\t\n0.250\n0.250\n\n64\n64\t\n8.000\n8.000\t\n1.000\n1.000\t\n0.125\n0.125\n\nThis table keeps the same analysis assumptions and does not change the fixed 2D attention example. Dividing by dimension shrinks standard deviation further; dividing by its square root preserves one.\n\nDividing by dimension is computable, but under these assumptions its standard deviation keeps shrinking as dimension grows, tending toward more uniform weights. The square-root divisor keeps score scale independent of dimension. Dimension here is Q/K length within a head, which is distinct from the number of heads.",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-mask",
+        "text": "04\nAdd M: specify which positions may be read\n\nM is a visibility mask with the same shape as the score matrix: rows are query positions and columns are positions to read. It is neither a content vector nor a learned projection matrix.\n\nWhen generating text with causal self-attention, a token may read itself and preceding tokens. Add zero at permitted positions to keep their scores; add negative infinity at future positions so their softmax exponential is zero.\n\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n+\n+\n𝑀\n:\n4\n×\n4\nM:4×4\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n=\n=\n𝑆\n^\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n−\n∞\n−∞\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n𝑀\n𝑚\n,\n𝑛\n=\n{\n0\n\t\n𝑛\n≤\n𝑚\n\n\n−\n∞\n\t\n𝑛\n>\n𝑚\nM\nm,n\n\t​\n\n={\n0\n−∞\n\t​\n\nn≤m\nn>m\n\t​\n\n𝑒\n−\n∞\n=\n0\ne\n−∞\n=0",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-softmax",
+        "text": "05\nSoftmax: turn each score row into reading weights\n\nNormalize all visible scores for one query together to obtain the weight matrix P. Weights are nonnegative and each row sums to one; each weight says how much to read from its token.\n\n𝑆\n^\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n−\n∞\n−∞\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n→\nsoftmax\n⁡\nr\no\nw\nsoftmax\nrow\n\t​\n\n\t​\n\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n\nSoftmax compares scores within the same row: higher scores receive larger weights. Subtracting the row maximum prevents exponential overflow without changing the final ratios. Masked positions have exactly zero weight.\n\n𝑎\n𝑚\n,\n𝑛\n=\n𝑒\n𝑠\n^\n𝑚\n,\n𝑛\n−\n𝑐\n𝑚\n∑\n𝑗\n𝑒\n𝑠\n^\n𝑚\n,\n𝑗\n−\n𝑐\n𝑚\n,\n𝑠\n^\n=\n𝑠\n+\n𝑀\n,\n𝑐\n𝑚\n=\nmax\n⁡\n𝑗\n𝑠\n^\n𝑚\n,\n𝑗\na\nm,n\n\t​\n\n=\n∑\nj\n\t​\n\ne\ns\nm,j\n\t​\n\n−c\nm\n\t​\n\ne\ns\nm,n\n\t​\n\n−c\nm\n\t​\n\n\t​\n\n,\ns\n=s+M,c\nm\n\t​\n\n=\nj\nmax\n\t​\n\ns\nm,j\n\t​\n\nHow each query distributes its weights\nI\nlike\nBeijing\nautumn\nI\n1.00\n1.00\n×\n×\n×\n×\n×\n×\nlike\n0.17\n0.17\n0.83\n0.83\n×\n×\n×\n×\nBeijing\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n×\n×\nautumn\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n\nRows are queries and columns are keys. Selecting a cell selects that query row and key together. Gray cells are masked positions.\n\nThe selected query’s complete row\nToken\tScore\tAfter mask\tWeight\nI\t0.000\t\n0.000\n0.000\t\n16.9%\nlike\t1.591\t\n1.591\n1.591\t\n83.1%\nBeijing\t1.061\t\n−\n∞\n−∞\t\n0.0%\nautumn\t0.530\t\n−\n∞\n−∞\t\n0.0%\nShift all token positions together\n0\n\nThis key is visible to the query. Its weight depends on its score together with every other visible key.\n\n𝑠\n^\n1\n,\n0\n=\n0.000\n,\n𝑎\n1\n,\n0\n=\n0.2037\n1.2037\n≈\n0.1692\ns\n1,0\n\t​\n\n=0.000,a\n1,0\n\t​\n\n=\n1.2037\n0.2037\n\t​\n\n≈0.1692",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-aggregate",
+        "text": "06\nMultiply the weights by V to obtain output O\n\nMultiply each scalar weight by its token’s V vector, then add component-wise. Each query receives a new content vector; stack all query outputs as the rows of O.\n\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n×\n×\n𝑉\nℎ\n:\n4\n×\n2\nV\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n=\n=\n𝑂\nℎ\n:\n4\n×\n2\nO\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\n𝑜\n𝑚\n,\nℎ\n=\n∑\n𝑛\n𝑎\n𝑚\n,\n𝑛\n,\nℎ\n𝑣\n𝑛\n,\nℎ\no\nm,h\n\t​\n\n=\nn\n∑\n\t​\n\na\nm,n,h\n\t​\n\nv\nn,h\n\t​\n\nEach V contribution in the selected row\n\nEach row shows a weight times its V. Masked rows remain inspectable and contribute zero.\n\nI\n0.17\n×\n0.17×\n𝑣\n0\n:\n1\n×\n2\nv\n0\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n≈\n≈\n𝑎\n0\n𝑣\n0\n:\n1\n×\n2\na\n0\n\t​\n\nv\n0\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n0.00\n0.00\nlike\n0.83\n×\n0.83×\n𝑣\n1\n:\n1\n×\n2\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n≈\n≈\n𝑎\n1\n𝑣\n1\n:\n1\n×\n2\na\n1\n\t​\n\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.25\n1.25\nBeijing\n0.00\n×\n0.00×\n𝑣\n2\n:\n1\n×\n2\nv\n2\n\t​\n\n:1×2\n0\n1.00\n1.00\n1\n1.00\n1.00\n≈\n≈\n𝑎\n2\n𝑣\n2\n:\n1\n×\n2\na\n2\n\t​\n\nv\n2\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n0.00\n0.00\nautumn\n0.00\n×\n0.00×\n𝑣\n3\n:\n1\n×\n2\nv\n3\n\t​\n\n:1×2\n0\n0.50\n0.50\n1\n0.50\n0.50\n≈\n≈\n𝑎\n3\n𝑣\n3\n:\n1\n×\n2\na\n3\n\t​\n\nv\n3\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n0.00\n0.00\n𝑜\n1\n,\n0\n=\n∑\n𝑛\n𝑎\n1\n,\n𝑛\n,\n0\n𝑣\n𝑛\n,\n0\no\n1,0\n\t​\n\n=\nn\n∑\n\t​\n\na\n1,n,0\n\t​\n\nv\nn,0\n\t​\n\n𝑜\n1\n,\n0\n:\n1\n×\n2\no\n1,0\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n1.25\n1.25\n\nEach O row is the current token’s representation after reading and mixing context, with the same number of components as V. It is neither a match score nor next-token probabilities. One head here outputs two components; the next section combines both heads.\n\n𝑂\nℎ\n=\nsoftmax\n⁡\n ⁣\n(\n𝑄\nℎ\n𝐾\nℎ\n⊤\n2\n+\n𝑀\n)\n𝑉\nℎ\nO\nh\n\t​\n\n=softmax(\n2\n\t​\n\nQ\nh\n\t​\n\nK\nh\n⊤\n\t​\n\n\t​\n\n+M)V\nh\n\t​\n\n\nRead the matrix chain above in order: each result feeds the next operation.\n\nCompare the three divisors in final weights and outputs\nCheck individual cells: inspect intermediate operators",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-heads",
+        "text": "07\nCombine multiple heads in MHA\n\nEach projected subspace computes its own match. Concatenate the head outputs and apply the output projection to return to the model’s hidden dimension.\n\nIndependent reading, joint training\n\nHead count and head dimension are set before training. All head outputs pass through the output projection and the rest of the network; gradients from the final loss update every head’s Q/K/V parameters and the output projection together. A large parameter matrix combines storage and computation; attention is per-head from the start, rather than a trained large head split afterwards.\n\n𝑄\nℎ\n,\n𝐾\nℎ\n,\n𝑉\nℎ\n∈\n𝑅\n𝑁\n×\n𝑑\nℎ\n,\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n/\n𝑛\nh\ne\na\nd\ns\n,\n𝑛\nh\ne\na\nd\ns\n=\n2\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n,V\nh\n\t​\n\n∈R\nN×d\nh\n\t​\n\n,d\nh\n\t​\n\n=d\nmodel\n\t​\n\n/n\nheads\n\t​\n\n,n\nheads\n\t​\n\n=2\n\nBoth heads use different projected components and independently compute weights and outputs. Both outputs contribute to the result; head selection only changes the inspection view.\n\nRead independently in each head\nAttention head 0\n𝑃\n0\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n0\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n0\n:\n4\n×\n2\nO\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\nAttention head 1\n𝑃\n1\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n1\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n1\n:\n4\n×\n2\nO\n1\n\t​\n\n:4×2\n1.00\n1.00\n0.50\n0.50\n0.58\n0.58\n0.92\n0.92\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\nProject the concatenated heads\n𝐶\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n,\n𝑌\n=\n𝐶\n𝑊\n𝑂\nC=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n),Y=CW\nO\n\t​\n\n𝐶\n:\n4\n×\n4\nC:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.25\n0.25\n1.25\n1.25\n0.58\n0.58\n0.92\n0.92\n0.83\n0.83\n0.83\n0.83\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n×\n×\n𝑊\n𝑂\n:\n4\n×\n4\nW\nO\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑌\n:\n4\n×\n4\nY:4×4\n1.75\n1.75\n0.13\n0.13\n1.38\n1.38\n0.50\n0.50\n0.40\n0.40\n1.47\n1.47\n0.65\n0.65\n1.23\n1.23\n1.00\n1.00\n1.00\n1.00\n0.88\n0.88\n0.88\n0.88\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n\nThis is a new hidden representation, not vocabulary probabilities or the next token. LLM Inference continues with residuals, FFN and sampling.\n\nThe next chapter develops RoPE rotation, relative position and frequencies separately. Here it remains the optional positional operation before Q/K scoring.",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      }
+    ],
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false
+  },
+  {
+    "width": 390,
+    "branch": "attention-future-key",
+    "maskedTex": "-\\infty"
+  },
+  {
+    "width": 390,
+    "branch": "V-only",
+    "pUnchanged": true
+  },
+  {
+    "width": 390,
+    "branch": "attention-share",
+    "share": "http://127.0.0.1:5174/#attention?section=attention-heads&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22Attention.config%22%3A%7B%22query%22%3A2%2C%22causal%22%3Afalse%2C%22rope%22%3Atrue%2C%22scaled%22%3Afalse%2C%22input%22%3A%22contrast%22%2C%22values%22%3A%22alternate%22%2C%22shift%22%3A0%7D%7D%7D",
+    "input": "contrast",
+    "values": "alternate",
+    "rope": true,
+    "causal": false,
+    "scaled": false
+  },
+  {
+    "width": 390,
+    "chapter": "rope",
+    "language": "en",
+    "theme": "dark",
+    "groups": [
+      {
+        "name": "Foundations",
+        "links": [
+          {
+            "title": "GPU & CUDA",
+            "href": "#gpucudagraph"
+          },
+          {
+            "title": "LLM Inference",
+            "href": "#llm"
+          }
+        ]
+      },
+      {
+        "name": "Algorithm Basics",
+        "links": [
+          {
+            "title": "Attention",
+            "href": "#attention"
+          },
+          {
+            "title": "RoPE",
+            "href": "#rope"
+          }
+        ]
+      },
+      {
+        "name": "Attention",
+        "links": [
+          {
+            "title": "Flash Attention",
+            "href": "#flash"
+          },
+          {
+            "title": "Flash Decode",
+            "href": "#flashdecode"
+          },
+          {
+            "title": "Sparse Attention",
+            "href": "#sparseattn"
+          },
+          {
+            "title": "Linear Attention",
+            "href": "#linearattn"
+          }
+        ]
+      },
+      {
+        "name": "Memory & Precision",
+        "links": [
+          {
+            "title": "Quantization",
+            "href": "#quantization"
+          },
+          {
+            "title": "PagedAttention",
+            "href": "#pagedkv"
+          },
+          {
+            "title": "Radix HiCache",
+            "href": "#radixcache"
+          },
+          {
+            "title": "Mooncake",
+            "href": "#mooncake"
+          }
+        ]
+      },
+      {
+        "name": "Parallelism",
+        "links": [
+          {
+            "title": "Parallel Strategy",
+            "href": "#parallel"
+          },
+          {
+            "title": "DP Attention",
+            "href": "#dpattention"
+          },
+          {
+            "title": "Collective Comm",
+            "href": "#commcollective"
+          }
+        ]
+      },
+      {
+        "name": "Serving Systems",
+        "links": [
+          {
+            "title": "Serving Scheduler",
+            "href": "#scheduler"
+          },
+          {
+            "title": "PD Disaggregation",
+            "href": "#pdrouter"
+          },
+          {
+            "title": "Structured Output",
+            "href": "#structuredoutput"
+          }
+        ]
+      },
+      {
+        "name": "Multimodal Infra",
+        "links": [
+          {
+            "title": "VLM & Visual Tokens",
+            "href": "#vlmvision"
+          },
+          {
+            "title": "EPD Disaggregation",
+            "href": "#epdserving"
+          },
+          {
+            "title": "Diffusion & DiT Infra",
+            "href": "#diffusiondit"
+          }
+        ]
+      },
+      {
+        "name": "Advanced Inference",
+        "links": [
+          {
+            "title": "Spec Decode",
+            "href": "#speculative"
+          },
+          {
+            "title": "Engram",
+            "href": "#engram"
+          },
+          {
+            "title": "DeepSeek CED",
+            "href": "#cachearch"
+          },
+          {
+            "title": "DeepInfer",
+            "href": "#deepinfer"
+          }
+        ]
+      }
+    ],
+    "sectionData": [
+      {
+        "id": "rope-rotation",
+        "text": "01\nFrom vector components to a rotation matrix\n\nSplit a vector into horizontal and vertical components, rotate both about the origin, then add them. This equals rotating the whole vector.\n\nHorizontal component\n3\nVertical component\n2\nCounterclockwise angle\n30 degrees\nRotate the two unit directions\nx\ny\n0\nHorizontal\nVertical\n\nThe coordinate axes stay fixed. The horizontal unit vector starts rightward, the vertical one upward; both rotate through the same angle.\n\nRotate and add the vector components\nx\ny\n0\nSum\n\nThe dashed arrow is the original vector. The two colored segments are the rotated components; the solid arrow is their sum.\n\nA column vector lists the horizontal component above the vertical component. The 1 and 0 in a unit direction are components, not token positions.\n\n𝑞\n=\n[\n𝑞\n1\n\n\n𝑞\n2\n]\n=\n𝑞\n1\n[\n1\n\n\n0\n]\n+\n𝑞\n2\n[\n0\n\n\n1\n]\nq=[\nq\n1\n\t​\n\nq\n2\n\t​\n\n\t​\n\n]=q\n1\n\t​\n\n[\n1\n0\n\t​\n\n]+q\n2\n\t​\n\n[\n0\n1\n\t​\n\n]\n𝑒\n𝑥\n=\n[\n1\n\n\n0\n]\n\t\n⟼\n[\ncos\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n]\n\n\n𝑒\n𝑦\n=\n[\n0\n\n\n1\n]\n\t\n⟼\n[\n−\nsin\n⁡\n𝛼\n\n\ncos\n⁡\n𝛼\n]\ne\nx\n\t​\n\n=[\n1\n0\n\t​\n\n]\ne\ny\n\t​\n\n=[\n0\n1\n\t​\n\n]\n\t​\n\n⟼[\ncosα\nsinα\n\t​\n\n]\n⟼[\n−sinα\ncosα\n\t​\n\n]\n\t​\n\nHorizontal component\nVertical component\nResultant vector\nCurrent numerical result\n[\n2.598\n\n\n1.500\n]\n+\n[\n−\n1.000\n\n\n1.732\n]\n≈\n[\n1.598\n\n\n3.232\n]\n[\n2.598\n1.500\n\t​\n\n]+[\n−1.000\n1.732\n\t​\n\n]≈[\n1.598\n3.232\n\t​\n\n]\n∥\n𝑞\n∥\n=\n∥\n𝑅\n(\n𝛼\n)\n𝑞\n∥\n≈\n3.606\n∥q∥=∥R(α)q∥≈3.606\nThe rotated unit directions form the two columns\n\nThe first column comes from the horizontal unit vector, the second from the vertical one. When the upward vector rotates toward the upper left, its horizontal component is negative.\n\n𝑅\n(\n𝛼\n)\n=\n[\ncos\n⁡\n𝛼\n\t\n−\nsin\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n\t\ncos\n⁡\n𝛼\n]\nR(α)=[\ncosα\nsinα\n\t​\n\n−sinα\ncosα\n\t​\n\n]\n𝑅\n(\n30\n∘\n)\n≈\n[\n0.866\n\t\n−\n0.500\n\n\n0.500\n\t\n0.866\n]\nR(30\n∘\n)≈[\n0.866\n0.500\n\t​\n\n−0.500\n0.866\n\t​\n\n]\n\nKeep the original coefficients and add the two rotated directions with those same coefficients.\n\n𝑅\n(\n𝛼\n)\n𝑞\n\t\n=\n𝑞\n1\n[\ncos\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n]\n+\n𝑞\n2\n[\n−\nsin\n⁡\n𝛼\n\n\ncos\n⁡\n𝛼\n]\n\n\n\t\n=\n[\n𝑞\n1\ncos\n⁡\n𝛼\n−\n𝑞\n2\nsin\n⁡\n𝛼\n\n\n𝑞\n1\nsin\n⁡\n𝛼\n+\n𝑞\n2\ncos\n⁡\n𝛼\n]\nR(α)q\n\t​\n\n=q\n1\n\t​\n\n[\ncosα\nsinα\n\t​\n\n]+q\n2\n\t​\n\n[\n−sinα\ncosα\n\t​\n\n]\n=[\nq\n1\n\t​\n\ncosα−q\n2\n\t​\n\nsinα\nq\n1\n\t​\n\nsinα+q\n2\n\t​\n\ncosα\n\t​\n\n]\n\t​\n",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-calculation",
+        "text": "02\nRoPE: turn position into Q/K rotation\n\nRoPE stands for Rotary Position Embedding; E means Embedding.\n\nA content-only dot product gives the same score for the same Q/K placed at different positions. RoPE rotates Q and K according to token position so their scores depend on both content and relative position. V is not rotated.\n\nR is a 2D rotation matrix. Theta is the angle added per position for this component pair; position times theta gives the actual angle alpha. This head has one pair with one radian per position. Multiple frequencies are expanded later.\n\n𝑅\n(\n𝛼\n)\n=\n[\ncos\n⁡\n𝛼\n\t\n−\nsin\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n\t\ncos\n⁡\n𝛼\n]\nR(α)=[\ncosα\nsinα\n\t​\n\n−sinα\ncosα\n\t​\n\n]\nInput representation\nFixture one\nFixture two\nQ input row\n0 · I\n1 · like\n2 · Beijing\n3 · autumn\nK input row\n0 · I\n1 · like\n2 · Beijing\n3 · autumn\nAttention head\n0\n1\nShift all token positions together\nQ input row 1\n𝑞\n1\n,\n0\nq\n1,0\n\t​\n\nPosition to angle\n𝑝\n=\n1\n,\n𝜃\n=\n1\n,\n𝛼\n=\n𝑝\n𝜃\n=\n1.000\np=1,θ=1,α=pθ=1.000\n𝑅\n(\n𝛼\n)\n:\n2\n×\n2\nR(α):2×2\n0.540\n0.540\n−\n0.841\n−0.841\n0.841\n0.841\n0.540\n0.540\n×\n×\n𝑞\n:\n2\n×\n1\nq:2×1\n0\n0.000\n0.000\n1\n1.500\n1.500\n≈\n≈\n𝑞\n′\n:\n2\n×\n1\nq\n′\n:2×1\n0\n−\n1.262\n−1.262\n1\n0.810\n0.810\nSubstitute trigonometric values and components\n𝑞\n0\n′\n\t\n=\n𝑞\n0\ncos\n⁡\n𝛼\n−\n𝑞\n1\nsin\n⁡\n𝛼\n\n\n\t\n≈\n(\n0.000\n)\n(\n0.5403\n)\n−\n(\n1.500\n)\n(\n0.8415\n)\n\n\n\t\n≈\n−\n1.2622\nq\n0\n′\n\t​\n\n\t​\n\n=q\n0\n\t​\n\ncosα−q\n1\n\t​\n\nsinα\n≈(0.000)(0.5403)−(1.500)(0.8415)\n≈−1.2622\n\t​\n\n𝑞\n1\n′\n\t\n=\n𝑞\n0\nsin\n⁡\n𝛼\n+\n𝑞\n1\ncos\n⁡\n𝛼\n\n\n\t\n≈\n(\n0.000\n)\n(\n0.8415\n)\n+\n(\n1.500\n)\n(\n0.5403\n)\n\n\n\t\n≈\n0.8105\nq\n1\n′\n\t​\n\n\t​\n\n=q\n0\n\t​\n\nsinα+q\n1\n\t​\n\ncosα\n≈(0.000)(0.8415)+(1.500)(0.5403)\n≈0.8105\n\t​\n\nK input row 0\n𝑘\n0\n,\n0\nk\n0,0\n\t​\n\nPosition to angle\n𝑝\n=\n0\n,\n𝜃\n=\n1\n,\n𝛼\n=\n𝑝\n𝜃\n=\n0.000\np=0,θ=1,α=pθ=0.000\n𝑅\n(\n𝛼\n)\n:\n2\n×\n2\nR(α):2×2\n1.000\n1.000\n0.000\n0.000\n0.000\n0.000\n1.000\n1.000\n×\n×\n𝑘\n:\n2\n×\n1\nk:2×1\n0\n1.500\n1.500\n1\n0.000\n0.000\n≈\n≈\n𝑘\n′\n:\n2\n×\n1\nk\n′\n:2×1\n0\n1.500\n1.500\n1\n0.000\n0.000\nSubstitute trigonometric values and components\n𝑘\n0\n′\n\t\n=\n𝑘\n0\ncos\n⁡\n𝛼\n−\n𝑘\n1\nsin\n⁡\n𝛼\n\n\n\t\n≈\n(\n1.500\n)\n(\n1.0000\n)\n−\n(\n0.000\n)\n(\n0.0000\n)\n\n\n\t\n≈\n1.5000\nk\n0\n′\n\t​\n\n\t​\n\n=k\n0\n\t​\n\ncosα−k\n1\n\t​\n\nsinα\n≈(1.500)(1.0000)−(0.000)(0.0000)\n≈1.5000\n\t​\n\n𝑘\n1\n′\n\t\n=\n𝑘\n0\nsin\n⁡\n𝛼\n+\n𝑘\n1\ncos\n⁡\n𝛼\n\n\n\t\n≈\n(\n1.500\n)\n(\n0.0000\n)\n+\n(\n0.000\n)\n(\n1.0000\n)\n\n\n\t\n≈\n0.0000\nk\n1\n′\n\t​\n\n\t​\n\n=k\n0\n\t​\n\nsinα+k\n1\n\t​\n\ncosα\n≈(1.500)(0.0000)+(0.000)(1.0000)\n≈0.0000\n\t​\n\nDot product before rotation\n𝑞\n⊤\n𝑘\n=\n0.0000\nq\n⊤\nk=0.0000\nDot product after rotation\n𝑞\n′\n⊤\n𝑘\n′\n≈\n−\n1.8933\nq\n′⊤\nk\n′\n≈−1.8933\n\nThe same components are written as columns here to left-multiply by R. Angles are radians; displayed values are rounded and computation uses full precision.",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-position",
+        "text": "03\nTurn token position into a rotation angle\n\nEach token first produces Q and K. Group their components into pairs: the pair index determines rotation speed, while token position determines how far to rotate.\n\nQ position\n1\nPositions from Q forward to K\n2\nOriginal Q/K content\nAligned\nDifferent directions\nOpposite\n𝑚\n=\n1\n,\n𝑛\n=\n3\n,\n𝑛\n−\n𝑚\n=\n2\nm=1,n=3,n−m=2\n𝛼\n𝑄\n=\n𝑚\n𝜃\n𝑖\n,\n𝛼\n𝐾\n=\n𝑛\n𝜃\n𝑖\nα\nQ\n\t​\n\n=mθ\ni\n\t​\n\n,α\nK\n\t​\n\n=nθ\ni\n\t​\n\n\nNow use fixed 8D Q/K vectors and angles in radians, inspecting one pair without a causal mask. An offset of 2 means two position steps, with one token in between.\n\nPair 0\n𝜃\n0\n=\n1\nθ\n0\n\t​\n\n=1\n𝑞\n0\n=\n(\n1.000\n,\n \n0.000\n)\nq\n0\n\t​\n\n=(1.000,0.000)\n𝑘\n0\n=\n(\n1.000\n,\n \n0.000\n)\nk\n0\n\t​\n\n=(1.000,0.000)\nPair 1\n𝜃\n1\n=\n0.1\nθ\n1\n\t​\n\n=0.1\n𝑞\n1\n=\n(\n1.000\n,\n \n0.000\n)\nq\n1\n\t​\n\n=(1.000,0.000)\n𝑘\n1\n=\n(\n1.000\n,\n \n0.000\n)\nk\n1\n\t​\n\n=(1.000,0.000)\nPair 2\n𝜃\n2\n=\n0.01\nθ\n2\n\t​\n\n=0.01\n𝑞\n2\n=\n(\n1.000\n,\n \n0.000\n)\nq\n2\n\t​\n\n=(1.000,0.000)\n𝑘\n2\n=\n(\n1.000\n,\n \n0.000\n)\nk\n2\n\t​\n\n=(1.000,0.000)\nPair 3\n𝜃\n3\n=\n0.001\nθ\n3\n\t​\n\n=0.001\n𝑞\n3\n=\n(\n1.000\n,\n \n0.000\n)\nq\n3\n\t​\n\n=(1.000,0.000)\n𝑘\n3\n=\n(\n1.000\n,\n \n0.000\n)\nk\n3\n\t​\n\n=(1.000,0.000)\n\nSelect a pair to inspect its 2D components. All four pairs contribute at the same time.\n\n𝑞\n𝑚\n,\n𝑖\n′\n=\n𝑅\n(\n𝑚\n𝜃\n𝑖\n)\n𝑞\n𝑚\n,\n𝑖\n,\n𝑘\n𝑛\n,\n𝑖\n′\n=\n𝑅\n(\n𝑛\n𝜃\n𝑖\n)\n𝑘\n𝑛\n,\n𝑖\nq\nm,i\n′\n\t​\n\n=R(mθ\ni\n\t​\n\n)q\nm,i\n\t​\n\n,k\nn,i\n′\n\t​\n\n=R(nθ\ni\n\t​\n\n)k\nn,i\n\t​\n\nOriginal positions\n𝑚\n=\n1\n,\n \n𝑛\n=\n3\n,\n \n𝜃\n0\n=\n1\nm=1, n=3, θ\n0\n\t​\n\n=1\nx\ny\n0\nQ\nK\n𝜑\n0\n≈\n114.59\n∘\n,\n𝑞\n𝑖\n′\n⊤\n𝑘\n𝑖\n′\n≈\n−\n0.416\nφ\n0\n\t​\n\n≈114.59\n∘\n,q\ni\n′\n\t​\n\n⊤\nk\ni\n′\n\t​\n\n≈−0.416\n𝑞\n𝑚\n′\n=\n(\n0.540\n,\n \n0.841\n)\nq\nm\n′\n\t​\n\n=(0.540,0.841)\n𝑘\n𝑛\n′\n=\n(\n−\n0.990\n,\n \n0.141\n)\nk\nn\n′\n\t​\n\n=(−0.990,0.141)\nAfter shifting both positions\n𝑚\n+\n𝑠\n=\n4\n,\n \n𝑛\n+\n𝑠\n=\n6\nm+s=4, n+s=6\nx\ny\n0\nQ\nK\n𝜑\n0\n≈\n114.59\n∘\n,\n𝑞\n𝑖\n′\n⊤\n𝑘\n𝑖\n′\n≈\n−\n0.416\nφ\n0\n\t​\n\n≈114.59\n∘\n,q\ni\n′\n\t​\n\n⊤\nk\ni\n′\n\t​\n\n≈−0.416\n𝑞\n𝑚\n+\n𝑠\n′\n=\n(\n−\n0.654\n,\n \n−\n0.757\n)\nq\nm+s\n′\n\t​\n\n=(−0.654,−0.757)\n𝑘\n𝑛\n+\n𝑠\n′\n=\n(\n0.960\n,\n \n−\n0.279\n)\nk\nn+s\n′\n\t​\n\n=(0.960,−0.279)\nShift both positions forward together\n3\nFull 8D dot product\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n≈\n2.563718\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n≈2.563718\n(\n𝑞\n𝑚\n+\n𝑠\n′\n)\n⊤\n𝑘\n𝑛\n+\n𝑠\n′\n≈\n2.563718\n(q\nm+s\n′\n\t​\n\n)\n⊤\nk\nn+s\n′\n\t​\n\n≈2.563718\n\nThe arrows change their individual directions, but their angle difference and total dot product stay the same. Original Q/K content is held fixed in this comparison.\n\nWhy only the position difference remains\n\nA dot product depends on vector lengths and their angle. Rotation preserves length, so position affects the score through the angle.\n\n𝑢\n⊤\n𝑣\n=\n∥\n𝑢\n∥\n \n∥\n𝑣\n∥\ncos\n⁡\n𝜑\nu\n⊤\nv=∥u∥∥v∥cosφ\n\nLet a and b be the original direction angles. Subtracting the rotated direction angles combines the absolute positions into their difference.\n\n(\n𝑏\n+\n𝑛\n𝜃\n)\n−\n(\n𝑎\n+\n𝑚\n𝜃\n)\n=\n(\n𝑏\n−\n𝑎\n)\n+\n(\n𝑛\n−\n𝑚\n)\n𝜃\n(b+nθ)−(a+mθ)=(b−a)+(n−m)θ\n\nThe matrix form says the same thing: transposing reverses Q’s rotation, which then combines with K’s rotation.\n\n(\n𝑅\n(\n𝑚\n𝜃\n)\n𝑞\n)\n⊤\n(\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n)\n\t\n=\n𝑞\n⊤\n𝑅\n(\n𝑚\n𝜃\n)\n⊤\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n\n\n\t\n=\n𝑞\n⊤\n𝑅\n(\n−\n𝑚\n𝜃\n)\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n\n\n\t\n=\n𝑞\n⊤\n𝑅\n(\n(\n𝑛\n−\n𝑚\n)\n𝜃\n)\n𝑘\n(R(mθ)q)\n⊤\n(R(nθ)k)\n\t​\n\n=q\n⊤\nR(mθ)\n⊤\nR(nθ)k\n=q\n⊤\nR(−mθ)R(nθ)k\n=q\n⊤\nR((n−m)θ)k\n\t​\n\nExpand the transpose and matrix product\n\nThe offset affects the match score, which still depends on Q/K content. The dot product is not a measurement of token distance.",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-attention",
+        "text": "04\nTrace position into attention scores\n\nCompare the last token’s Q with every visible K. Each dot product adds the contributions of four 2D pairs, then the scores are scaled and normalized.\n\nApply RoPE\nOriginal Q/K content\nDifferent directions\nAligned\n𝑑\nℎ\n=\n8\n,\n𝑚\n=\n5\nd\nh\n\t​\n\n=8,m=5\n𝑠\n𝑚\n,\n𝑛\n=\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n𝑑\nℎ\n,\n𝑎\n𝑚\n,\n𝑛\n=\nexp\n⁡\n(\n𝑠\n𝑚\n,\n𝑛\n)\n∑\n𝑗\n≤\n𝑚\nexp\n⁡\n(\n𝑠\n𝑚\n,\n𝑗\n)\ns\nm,n\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n\t​\n\n,a\nm,n\n\t​\n\n=\n∑\nj≤m\n\t​\n\nexp(s\nm,j\n\t​\n\n)\nexp(s\nm,n\n\t​\n\n)\n\t​\n\n\nThe query is at position 5; visible keys are positions 0–5. Tokenization and vectors are synthetic fixtures, not model weights.\n\nToken\tDot product\tScaled score\tAttention weight\n\nI\nPosition 0\n\t0.109\t0.038\t\n9.9%\n\nlike\nPosition 1\n\t2.336\t0.826\t\n21.8%\n\nautumn\nPosition 2\n\t0.743\t0.263\t\n12.4%\n\nin\nPosition 3\n\t1.116\t0.395\t\n14.2%\n\nBei\nPosition 4\n\t2.890\t1.022\t\n26.6%\n\njing\nPosition 5\n\t1.281\t0.453\t\n15.0%\nCalculation for the selected K · autumn\nPair 0\n−\n0.961\n−0.961\nPair 1\n0.639\n0.639\nPair 2\n0.583\n0.583\nPair 3\n0.483\n0.483\n\nPair contributions to the dot product\n\nThis pair of Q\n[\n0.284\n\n\n−\n0.959\n]\n[\n0.284\n−0.959\n\t​\n\n]\nThis pair of K\n[\n−\n0.961\n\n\n0.718\n]\n[\n−0.961\n0.718\n\t​\n\n]\n0.284\n×\n−\n0.961\n+\n−\n0.959\n×\n0.718\n≈\n−\n0.961\n0.284×−0.961+−0.959×0.718≈−0.961\n𝑠\n5\n,\n2\n=\n0.743\n8\n≈\n0.263\ns\n5,2\n\t​\n\n=\n8\n\t​\n\n0.743\n\t​\n\n≈0.263\n𝑎\n5\n,\n2\n=\nexp\n⁡\n(\n0.263\n)\n10.458\n≈\n0.1244\na\n5,2\n\t​\n\n=\n10.458\nexp(0.263)\n\t​\n\n≈0.1244\n\nDivide by the square root of the head dimension to control score scale. Softmax compares all visible keys together; its weights sum to one.\n\nUse the weights to combine V\nI\n𝑉\n0\n=\n−\n1\nV\n0\n\t​\n\n=−1\n9.9%\nlike\n𝑉\n1\n=\n0.5\nV\n1\n\t​\n\n=0.5\n21.8%\nautumn\n𝑉\n2\n=\n2\nV\n2\n\t​\n\n=2\n12.4%\nin\n𝑉\n3\n=\n−\n0.5\nV\n3\n\t​\n\n=−0.5\n14.2%\nBei\n𝑉\n4\n=\n1.5\nV\n4\n\t​\n\n=1.5\n26.6%\njing\n𝑉\n5\n=\n1\nV\n5\n\t​\n\n=1\n15.0%\n𝑜\n5\n=\n∑\n𝑗\n=\n0\n5\n𝑎\n5\n,\n𝑗\n𝑉\n𝑗\n≈\n0.7364\no\n5\n\t​\n\n=\nj=0\n∑\n5\n\t​\n\na\n5,j\n\t​\n\nV\nj\n\t​\n\n≈0.7364\n\nOne V output channel is shown. Standard RoPE rotates Q and K, leaving V unchanged; V supplies the content being combined.",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-frequencies",
+        "text": "05\nRotate different pairs at different speeds\n\nOne pair can return near its starting direction while the others have not. RoPE combines multiple rotation speeds in one vector and adds all pair contributions to the dot product.\n\n𝛼\n𝑖\n(\n𝑚\n)\n=\n𝑚\n𝜃\n𝑖\n,\n𝜃\n𝑖\n=\n𝐵\n−\n2\n𝑖\n/\n𝑑\nℎ\n,\n𝑖\n=\n0\n,\n…\n,\n𝑑\nℎ\n/\n2\n−\n1\nα\ni\n\t​\n\n(m)=mθ\ni\n\t​\n\n,θ\ni\n\t​\n\n=B\n−2i/d\nh\n\t​\n\n,i=0,…,d\nh\n\t​\n\n/2−1\n\nThis example uses one 8D attention head with four pairs, indexed from zero, and the original RoPE base of 10000. Angles are in radians.\n\nRelative position difference\nOriginal Q/K content\nAligned\nDifferent directions\nOpposite\nInteger near-cycle\n0\n6\n63\n628\n6283\nPair 0\n𝜃\n0\n=\n1\nθ\n0\n\t​\n\n=1\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n6.28\nTurns completed\n0.9549\nContribution to the total dot product\n0.9602\nPair 1\n𝜃\n1\n=\n0.1\nθ\n1\n\t​\n\n=0.1\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n62.83\nTurns completed\n0.0955\nContribution to the total dot product\n0.8253\nPair 2\n𝜃\n2\n=\n0.01\nθ\n2\n\t​\n\n=0.01\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n628.32\nTurns completed\n0.0095\nContribution to the total dot product\n0.9982\nPair 3\n𝜃\n3\n=\n0.001\nθ\n3\n\t​\n\n=0.001\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n6283.19\nTurns completed\n0.0010\nContribution to the total dot product\n1.0000\n\n6, 63, 628 and 6283 are rounded near-cycle offsets, not exact full turns.\n\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n=\n∑\n𝑖\n=\n0\n𝑑\nℎ\n/\n2\n−\n1\n𝑞\n𝑚\n,\n𝑖\n⊤\n𝑅\n(\n(\n𝑛\n−\n𝑚\n)\n𝜃\n𝑖\n)\n𝑘\n𝑛\n,\n𝑖\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n=\ni=0\n∑\nd\nh\n\t​\n\n/2−1\n\t​\n\nq\nm,i\n⊤\n\t​\n\nR((n−m)θ\ni\n\t​\n\n)k\nn,i\n\t​\n\nSum of all four contributions\n(\n0.960\n)\n+\n(\n0.825\n)\n+\n(\n0.998\n)\n+\n(\n1.000\n)\n≈\n3.784\n(0.960)+(0.825)+(0.998)+(1.000)≈3.784\nLearning how to use the frequencies\n\nStandard RoPE frequencies are preset. Training changes the parameters producing Q and K, so different pairs can carry useful content. Every frequency participates at once. Change the original content to see pair contributions and the total change at the same offset.\n\nMultiple frequencies reduce single-period ambiguity, but do not remove periodicity or guarantee decreasing scores with distance. A distant key can still receive a high score.",
+        "width": 364,
+        "scroll": 364,
+        "leftWidth": 340,
+        "ideWidth": 338,
+        "stacked": true,
+        "formulaOverflow": []
+      }
+    ],
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false
+  },
+  {
+    "width": 390,
+    "branch": "rope-share",
+    "share": "http://127.0.0.1:5174/#rope?section=rope-attention&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22RoPE.config%22%3A%7B%22x%22%3A3%2C%22y%22%3A2%2C%22angle%22%3A30%2C%22position%22%3A1%2C%22gap%22%3A2%2C%22shift%22%3A3%2C%22content%22%3A%22aligned%22%2C%22distance%22%3A6283%2C%22attentionRoPE%22%3Afalse%2C%22attentionContent%22%3A%22mixed%22%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22contrast%22%2C%22query%22%3A2%2C%22shift%22%3A7%7D%7D%7D",
+    "input": "contrast",
+    "query": "2",
+    "shift": "7",
+    "distance": "6283",
+    "attention": false
+  },
+  {
+    "width": 320,
+    "chapter": "attention",
+    "language": "en",
+    "theme": "light",
+    "groups": [
+      {
+        "name": "Foundations",
+        "links": [
+          {
+            "title": "GPU & CUDA",
+            "href": "#gpucudagraph"
+          },
+          {
+            "title": "LLM Inference",
+            "href": "#llm"
+          }
+        ]
+      },
+      {
+        "name": "Algorithm Basics",
+        "links": [
+          {
+            "title": "Attention",
+            "href": "#attention"
+          },
+          {
+            "title": "RoPE",
+            "href": "#rope"
+          }
+        ]
+      },
+      {
+        "name": "Attention",
+        "links": [
+          {
+            "title": "Flash Attention",
+            "href": "#flash"
+          },
+          {
+            "title": "Flash Decode",
+            "href": "#flashdecode"
+          },
+          {
+            "title": "Sparse Attention",
+            "href": "#sparseattn"
+          },
+          {
+            "title": "Linear Attention",
+            "href": "#linearattn"
+          }
+        ]
+      },
+      {
+        "name": "Memory & Precision",
+        "links": [
+          {
+            "title": "Quantization",
+            "href": "#quantization"
+          },
+          {
+            "title": "PagedAttention",
+            "href": "#pagedkv"
+          },
+          {
+            "title": "Radix HiCache",
+            "href": "#radixcache"
+          },
+          {
+            "title": "Mooncake",
+            "href": "#mooncake"
+          }
+        ]
+      },
+      {
+        "name": "Parallelism",
+        "links": [
+          {
+            "title": "Parallel Strategy",
+            "href": "#parallel"
+          },
+          {
+            "title": "DP Attention",
+            "href": "#dpattention"
+          },
+          {
+            "title": "Collective Comm",
+            "href": "#commcollective"
+          }
+        ]
+      },
+      {
+        "name": "Serving Systems",
+        "links": [
+          {
+            "title": "Serving Scheduler",
+            "href": "#scheduler"
+          },
+          {
+            "title": "PD Disaggregation",
+            "href": "#pdrouter"
+          },
+          {
+            "title": "Structured Output",
+            "href": "#structuredoutput"
+          }
+        ]
+      },
+      {
+        "name": "Multimodal Infra",
+        "links": [
+          {
+            "title": "VLM & Visual Tokens",
+            "href": "#vlmvision"
+          },
+          {
+            "title": "EPD Disaggregation",
+            "href": "#epdserving"
+          },
+          {
+            "title": "Diffusion & DiT Infra",
+            "href": "#diffusiondit"
+          }
+        ]
+      },
+      {
+        "name": "Advanced Inference",
+        "links": [
+          {
+            "title": "Spec Decode",
+            "href": "#speculative"
+          },
+          {
+            "title": "Engram",
+            "href": "#engram"
+          },
+          {
+            "title": "DeepSeek CED",
+            "href": "#cachearch"
+          },
+          {
+            "title": "DeepInfer",
+            "href": "#deepinfer"
+          }
+        ]
+      }
+    ],
+    "sectionData": [
+      {
+        "id": "attention-formula-overview",
+        "text": "Start with the complete attention formula\n\nRead the standard equation first, then expand its dependencies: generate Q/K/V, compute reading weights, and use them to combine V. Each section below works through one part of this calculation.\n\n𝑂\nℎ\n=\nsoftmax\n⁡\n ⁣\n(\n𝑄\nℎ\n𝐾\nℎ\n⊤\n𝑑\nℎ\n+\n𝑀\n)\n𝑉\nℎ\nO\nh\n\t​\n\n=softmax(\nd\nh\n\t​\n\n\t​\n\nQ\nh\n\t​\n\nK\nh\n⊤\n\t​\n\n\t​\n\n+M)V\nh\n\t​\n\nProject the same input H first\n𝑄\n=\n𝐻\n𝑊\n𝑄\nQ=HW\nQ\n\t​\n\n𝐾\n=\n𝐻\n𝑊\n𝐾\nK=HW\nK\n\t​\n\n𝑉\n=\n𝐻\n𝑊\n𝑉\nV=HW\nV\n\t​\n\nCombine all heads last\n𝑌\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n𝑊\n𝑂\nY=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n)W\nO\n\t​\n\n𝐻\nH\nInput token representations\n𝑄\nℎ\n,\n𝐾\nℎ\nQ\nh\n\t​\n\n,K\nh\n\t​\n\nQueries and keys for matching scores\n𝑉\nℎ\nV\nh\n\t​\n\nContent that is read and combined\n𝑑\nℎ\nd\nh\n\t​\n\nQ/K components within one head\n𝑀\nM\nWhich tokens may be read\n𝑂\nℎ\nO\nh\n\t​\n\nContent combined by one head\n𝑌\nY\nFinal representation after combining heads\n\nFirst follow one head; multiple heads compute independently before concatenation and output projection. Softmax normalizes each row separately. With RoPE enabled, Q/K in the equation are the rotated vectors; the controls below compare different settings.\n\n1\nProject Q/K/V and split heads\n2\nAdd position\n3\nCompute dot products\n4\nControl the score scale\n5\nMask unavailable positions\n6\nNormalize into weights\n7\nCombine V using weights\n8\nCombine all heads",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-workbench",
+        "text": "01\nMultiply H by each parameter matrix to obtain Q, K and V\n\nStart with the equation’s inputs: multiply the same H by three parameter matrices to obtain Q, K and V, then split their feature columns into two heads.\n\nInput representation\nFixture one\nFixture two\nV projection matrix\nFixture one\nAlternate V parameters\nCausal mask\nUse RoPE\nScale by square root of head dimension\nQuery token\nI\n0\nlike\n1\nBeijing\n2\nautumn\n3\nAttention head\n0\n1\n\nEach H row is one token’s input representation, supplied by embeddings or a preceding layer. Multiply the same H by three learned parameter matrices to obtain the complete Q, K and V matrices, before RoPE rotation.\n\nGenerate Q: query matching features\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝑄\n:\n4\n×\n4\nW\nQ\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nGenerate K: features offered for matching\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝐾\n:\n4\n×\n4\nW\nK\n\t​\n\n:4×4\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝐾\n:\n4\n×\n4\nK:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\nGenerate V: content to read and combine\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n×\n×\n𝑊\n𝑉\n:\n4\n×\n4\nW\nV\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑉\n:\n4\n×\n4\nV:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nHead0 · columns0,1\nHead1 · columns2,3\nCells show two decimal places; subsequent operations use unrounded values.\nWhat is a head? Independent attention over the same tokens\n\nOne head independently computes matches, weights and a weighted content output. Every head processes all tokens; the projected feature columns are divided between heads.\n\nWhy use multiple heads?\nIn one head, all V components share one set of token weights. Multiple heads have their own Q/K/V and softmax, allowing different feature groups to read from different tokens before combining outputs. This is a modeling choice; multiple heads also run on a single GPU.\n\nHow this example splits\n𝑄\nQ\n𝐾\nK\n𝑉\nV\n\nQ, K and V each have four columns: head0 takes the first two, head1 takes the last two, and both keep all four rows. Inspect the same split in Q / K / V, then select a head card for the following calculation.\n\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nHead0 · columns0,1\nHead1 · columns2,3\nAttention head 0\n𝑐\n0\n,\n𝑐\n1\nc\n0\n\t​\n\n,c\n1\n\t​\n\n𝑄\n0\n:\n4\n×\n2\nQ\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\nAttention head 1\n𝑐\n2\n,\n𝑐\n3\nc\n2\n\t​\n\n,c\n3\n\t​\n\n𝑄\n1\n:\n4\n×\n2\nQ\n1\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n\nEach head projects all of H using its own parameters. Concatenating those parameters as columns of one W allows one large product followed by a column split, equivalent to separate projections.\n\n𝑊\n𝑄\n=\n[\n𝑊\n𝑄\n,\n0\n  \n𝑊\n𝑄\n,\n1\n]\n,\n𝑄\n=\n[\n𝐻\n𝑊\n𝑄\n,\n0\n  \n𝐻\n𝑊\n𝑄\n,\n1\n]\nW\nQ\n\t​\n\n=[W\nQ,0\n\t​\n\nW\nQ,1\n\t​\n\n],Q=[HW\nQ,0\n\t​\n\nHW\nQ,1\n\t​\n\n]\n\nThat equivalence applies to projection. Each head then runs its own softmax and mixes its own V. Adding the head score matrices before a single softmax generally gives a different result. The final concatenation combines head outputs O.\n\nHead used in the following calculation 0\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n𝑛\nh\ne\na\nd\ns\n=\n4\n2\n=\n2\nd\nh\n\t​\n\n=\nn\nheads\n\t​\n\nd\nmodel\n\t​\n\n\t​\n\n=\n2\n4\n\t​\n\n=2\n𝑄\n0\n:\n4\n×\n2\nQ\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n𝐾\n0\n:\n4\n×\n2\nK\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n𝑉\n0\n:\n4\n×\n2\nV\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n\nFixed fixture: four tokens, hidden dimension four, two heads with Q/K/V dimension two each. Numbers come from actual matrix operations; token labels are not real tokenization or semantic predictions.\n\nRoPE sits after projection and before the dot product, rotating Q and K within each head. Attention still works when it is disabled. Standard RoPE does not rotate V. Inspect the RoPE derivation",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-dot-product",
+        "text": "02\nMultiply Q by the transpose of K to obtain match scores\n\nTake the dot product of one Q row with every K row to score all tokens for that query.\n\nK originally stores a token per row. Transposing exchanges rows and columns, placing each key in a column so every Q row can multiply all keys. It adds no parameters and changes no component values.\n\n𝑄\nℎ\n:\n4\n×\n2\nQ\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n×\n×\n𝐾\nℎ\n⊤\n:\n2\n×\n4\nK\nh\n⊤\n\t​\n\n:2×4\n1.50\n1.50\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n0.50\n0.50\n=\n=\n𝐷\nℎ\n:\n4\n×\n4\nD\nh\n\t​\n\n:4×4\n2.25\n2.25\n0.00\n0.00\n0.75\n0.75\n1.50\n1.50\n0.00\n0.00\n2.25\n2.25\n1.50\n1.50\n0.75\n0.75\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n\nMultiply corresponding components and add them to measure matching between query and key features. Components with matching signs contribute positively; components with opposite signs contribute negatively. Vector lengths also affect the score. This is neither a token offset nor a probability.\n\n𝑞\n1\n,\n0\n:\n1\n×\n2\nq\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n𝑘\n0\n,\n0\n:\n1\n×\n2\nk\n0,0\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n0.00\n×\n(\n1.50\n)\n+\n1.50\n×\n(\n0.00\n)\n≈\n0.000\n0.00×(1.50)+1.50×(0.00)≈0.000\nGeometric meaning of the dot product",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-scaling",
+        "text": "03\nWhy divide by the square root of dimension\n\nThe divisor controls the dot product’s fluctuation scale, rather than averaging its terms. Each Q/K head here has two components, so the standard divisor is the square root of two.\n\nHere d counts Q/K components within one head: two in this example. Summing more components increases typical dot-product fluctuations. Dividing by square root of d stabilizes that scale so large score differences do not make softmax concentrate too early. It is not a distance, head count or token count.\n\n𝐷\nℎ\n:\n4\n×\n4\nD\nh\n\t​\n\n:4×4\n2.25\n2.25\n0.00\n0.00\n0.75\n0.75\n1.50\n1.50\n0.00\n0.00\n2.25\n2.25\n1.50\n1.50\n0.75\n0.75\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n÷\n2\n÷\n2\n\t​\n\n=\n=\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\nStandard deviation measures score fluctuation\n𝜇\n=\n1\n𝑇\n∑\n𝑗\n=\n1\n𝑇\n𝑧\n(\n𝑗\n)\nμ=\nT\n1\n\t​\n\nj=1\n∑\nT\n\t​\n\nz\n(j)\n𝜎\n𝑧\n=\n1\n𝑇\n∑\n𝑗\n=\n1\n𝑇\n(\n𝑧\n(\n𝑗\n)\n−\n𝜇\n)\n2\nσ\nz\n\t​\n\n=\nT\n1\n\t​\n\nj=1\n∑\nT\n\t​\n\n(z\n(j)\n−μ)\n2\n\t​\n\n\nKeep vector length fixed and observe scores z across inputs. Find the mean, square each deviation, average, then take the square root. Squaring prevents positive and negative deviations from cancelling; the square root restores the original score units.\n\nT counts the observed scores used for the average; d counts the components of each Q/K vector. Increasing vector dimension does not increase T in this formula.\n\nCancellation and fluctuation growth\n\nFor this analysis, assume all Q and K components are mutually independent, with zero mean and unit variance. The variance calculation describes score fluctuations across inputs; the fixed numerical row below shows the softmax effect.\n\nA dot product adds signed products, so its score does not grow proportionally with dimension. Under these assumptions, variances add: each term contributes one, so d terms give variance d and standard deviation square root of d.\n\nVar\n⁡\n(\n𝑧\n)\n=\n𝑑\nℎ\n,\n𝜎\n𝑧\n=\n𝑑\nℎ\nVar(z)=d\nh\n\t​\n\n,σ\nz\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n\nSquaring measures deviation from the mean. Expanding the square of a sum produces cross terms; independence and zero means make their averages zero. The mean squared deviation therefore grows linearly with dimension, not with dimension squared.\n\nFor example, increasing dimension from one to four increases typical fluctuation from one to two. Dividing by two restores one; dividing by four shrinks it to 0.5. The goal is a stable fluctuation scale rather than averaging the dot product.\n\n𝜎\n𝑧\n/\n𝑑\nℎ\n=\n𝑑\nℎ\n𝑑\nℎ\n=\n1\nσ\nz/\nd\nh\n\t​\n\n\t​\n\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\nd\nh\n\t​\n\n\t​\n\n\t​\n\n=1\nCalculate two dimensions by hand\n\nEach independent term is equally likely to be minus or plus one. Their sum has the four equally likely outcomes below, with mean zero. These enumerate possible outcomes, not the four token scores above.\n\n𝑥\n0\nx\n0\n\t​\n\n\t\n𝑥\n1\nx\n1\n\t​\n\n\t\n𝑧\nz\t\n(\n𝑧\n−\n𝜇\n)\n2\n(z−μ)\n2\n\n\n−\n1\n−1\t\n−\n1\n−1\t\n−\n2\n−2\t\n4\n4\n\n−\n1\n−1\t\n1\n1\t\n0\n0\t\n0\n0\n\n1\n1\t\n−\n1\n−1\t\n0\n0\t\n0\n0\n\n1\n1\t\n1\n1\t\n2\n2\t\n4\n4\n𝜇\n\t\n=\n−\n2\n+\n0\n+\n0\n+\n2\n4\n=\n0\n\n\nVar\n⁡\n(\n𝑧\n)\n\t\n=\n4\n+\n0\n+\n0\n+\n4\n4\n=\n2\nμ\nVar(z)\n\t​\n\n=\n4\n−2+0+0+2\n\t​\n\n=0\n=\n4\n4+0+0+4\n\t​\n\n=2\n\t​\n\n𝜎\n𝑧\n=\n2\n≈\n1.4142\n,\n𝜎\n𝑧\n/\n2\n=\n1\nσ\nz\n\t​\n\n=\n2\n\t​\n\n≈1.4142,σ\nz/\n2\n\t​\n\n\t​\n\n=1\nIncreasing dimension increases the unscaled fluctuation scale\n𝑑\nℎ\nd\nh\n\t​\n\n\t\n𝜎\n𝑧\n=\n𝑑\nℎ\nσ\nz\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n\t\n𝜎\n𝑧\n/\n𝑑\nℎ\nσ\nz/\nd\nh\n\t​\n\n\t​\n\n\t​\n\n\t\n𝜎\n𝑧\n/\n𝑑\nℎ\nσ\nz/d\nh\n\t​\n\n\t​\n\n\n\n2\n2\t\n1.414\n1.414\t\n1.000\n1.000\t\n0.707\n0.707\n\n4\n4\t\n2.000\n2.000\t\n1.000\n1.000\t\n0.500\n0.500\n\n16\n16\t\n4.000\n4.000\t\n1.000\n1.000\t\n0.250\n0.250\n\n64\n64\t\n8.000\n8.000\t\n1.000\n1.000\t\n0.125\n0.125\n\nThis table keeps the same analysis assumptions and does not change the fixed 2D attention example. Dividing by dimension shrinks standard deviation further; dividing by its square root preserves one.\n\nDividing by dimension is computable, but under these assumptions its standard deviation keeps shrinking as dimension grows, tending toward more uniform weights. The square-root divisor keeps score scale independent of dimension. Dimension here is Q/K length within a head, which is distinct from the number of heads.",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-mask",
+        "text": "04\nAdd M: specify which positions may be read\n\nM is a visibility mask with the same shape as the score matrix: rows are query positions and columns are positions to read. It is neither a content vector nor a learned projection matrix.\n\nWhen generating text with causal self-attention, a token may read itself and preceding tokens. Add zero at permitted positions to keep their scores; add negative infinity at future positions so their softmax exponential is zero.\n\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n+\n+\n𝑀\n:\n4\n×\n4\nM:4×4\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n=\n=\n𝑆\n^\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n−\n∞\n−∞\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n𝑀\n𝑚\n,\n𝑛\n=\n{\n0\n\t\n𝑛\n≤\n𝑚\n\n\n−\n∞\n\t\n𝑛\n>\n𝑚\nM\nm,n\n\t​\n\n={\n0\n−∞\n\t​\n\nn≤m\nn>m\n\t​\n\n𝑒\n−\n∞\n=\n0\ne\n−∞\n=0",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-softmax",
+        "text": "05\nSoftmax: turn each score row into reading weights\n\nNormalize all visible scores for one query together to obtain the weight matrix P. Weights are nonnegative and each row sums to one; each weight says how much to read from its token.\n\n𝑆\n^\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n−\n∞\n−∞\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n→\nsoftmax\n⁡\nr\no\nw\nsoftmax\nrow\n\t​\n\n\t​\n\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n\nSoftmax compares scores within the same row: higher scores receive larger weights. Subtracting the row maximum prevents exponential overflow without changing the final ratios. Masked positions have exactly zero weight.\n\n𝑎\n𝑚\n,\n𝑛\n=\n𝑒\n𝑠\n^\n𝑚\n,\n𝑛\n−\n𝑐\n𝑚\n∑\n𝑗\n𝑒\n𝑠\n^\n𝑚\n,\n𝑗\n−\n𝑐\n𝑚\n,\n𝑠\n^\n=\n𝑠\n+\n𝑀\n,\n𝑐\n𝑚\n=\nmax\n⁡\n𝑗\n𝑠\n^\n𝑚\n,\n𝑗\na\nm,n\n\t​\n\n=\n∑\nj\n\t​\n\ne\ns\nm,j\n\t​\n\n−c\nm\n\t​\n\ne\ns\nm,n\n\t​\n\n−c\nm\n\t​\n\n\t​\n\n,\ns\n=s+M,c\nm\n\t​\n\n=\nj\nmax\n\t​\n\ns\nm,j\n\t​\n\nHow each query distributes its weights\nI\nlike\nBeijing\nautumn\nI\n1.00\n1.00\n×\n×\n×\n×\n×\n×\nlike\n0.17\n0.17\n0.83\n0.83\n×\n×\n×\n×\nBeijing\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n×\n×\nautumn\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n\nRows are queries and columns are keys. Selecting a cell selects that query row and key together. Gray cells are masked positions.\n\nThe selected query’s complete row\nToken\tScore\tAfter mask\tWeight\nI\t0.000\t\n0.000\n0.000\t\n16.9%\nlike\t1.591\t\n1.591\n1.591\t\n83.1%\nBeijing\t1.061\t\n−\n∞\n−∞\t\n0.0%\nautumn\t0.530\t\n−\n∞\n−∞\t\n0.0%\nShift all token positions together\n0\n\nThis key is visible to the query. Its weight depends on its score together with every other visible key.\n\n𝑠\n^\n1\n,\n0\n=\n0.000\n,\n𝑎\n1\n,\n0\n=\n0.2037\n1.2037\n≈\n0.1692\ns\n1,0\n\t​\n\n=0.000,a\n1,0\n\t​\n\n=\n1.2037\n0.2037\n\t​\n\n≈0.1692",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-aggregate",
+        "text": "06\nMultiply the weights by V to obtain output O\n\nMultiply each scalar weight by its token’s V vector, then add component-wise. Each query receives a new content vector; stack all query outputs as the rows of O.\n\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n×\n×\n𝑉\nℎ\n:\n4\n×\n2\nV\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n=\n=\n𝑂\nℎ\n:\n4\n×\n2\nO\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\n𝑜\n𝑚\n,\nℎ\n=\n∑\n𝑛\n𝑎\n𝑚\n,\n𝑛\n,\nℎ\n𝑣\n𝑛\n,\nℎ\no\nm,h\n\t​\n\n=\nn\n∑\n\t​\n\na\nm,n,h\n\t​\n\nv\nn,h\n\t​\n\nEach V contribution in the selected row\n\nEach row shows a weight times its V. Masked rows remain inspectable and contribute zero.\n\nI\n0.17\n×\n0.17×\n𝑣\n0\n:\n1\n×\n2\nv\n0\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n≈\n≈\n𝑎\n0\n𝑣\n0\n:\n1\n×\n2\na\n0\n\t​\n\nv\n0\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n0.00\n0.00\nlike\n0.83\n×\n0.83×\n𝑣\n1\n:\n1\n×\n2\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n≈\n≈\n𝑎\n1\n𝑣\n1\n:\n1\n×\n2\na\n1\n\t​\n\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.25\n1.25\nBeijing\n0.00\n×\n0.00×\n𝑣\n2\n:\n1\n×\n2\nv\n2\n\t​\n\n:1×2\n0\n1.00\n1.00\n1\n1.00\n1.00\n≈\n≈\n𝑎\n2\n𝑣\n2\n:\n1\n×\n2\na\n2\n\t​\n\nv\n2\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n0.00\n0.00\nautumn\n0.00\n×\n0.00×\n𝑣\n3\n:\n1\n×\n2\nv\n3\n\t​\n\n:1×2\n0\n0.50\n0.50\n1\n0.50\n0.50\n≈\n≈\n𝑎\n3\n𝑣\n3\n:\n1\n×\n2\na\n3\n\t​\n\nv\n3\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n0.00\n0.00\n𝑜\n1\n,\n0\n=\n∑\n𝑛\n𝑎\n1\n,\n𝑛\n,\n0\n𝑣\n𝑛\n,\n0\no\n1,0\n\t​\n\n=\nn\n∑\n\t​\n\na\n1,n,0\n\t​\n\nv\nn,0\n\t​\n\n𝑜\n1\n,\n0\n:\n1\n×\n2\no\n1,0\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n1.25\n1.25\n\nEach O row is the current token’s representation after reading and mixing context, with the same number of components as V. It is neither a match score nor next-token probabilities. One head here outputs two components; the next section combines both heads.\n\n𝑂\nℎ\n=\nsoftmax\n⁡\n ⁣\n(\n𝑄\nℎ\n𝐾\nℎ\n⊤\n2\n+\n𝑀\n)\n𝑉\nℎ\nO\nh\n\t​\n\n=softmax(\n2\n\t​\n\nQ\nh\n\t​\n\nK\nh\n⊤\n\t​\n\n\t​\n\n+M)V\nh\n\t​\n\n\nRead the matrix chain above in order: each result feeds the next operation.\n\nCompare the three divisors in final weights and outputs\nCheck individual cells: inspect intermediate operators",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "attention-heads",
+        "text": "07\nCombine multiple heads in MHA\n\nEach projected subspace computes its own match. Concatenate the head outputs and apply the output projection to return to the model’s hidden dimension.\n\nIndependent reading, joint training\n\nHead count and head dimension are set before training. All head outputs pass through the output projection and the rest of the network; gradients from the final loss update every head’s Q/K/V parameters and the output projection together. A large parameter matrix combines storage and computation; attention is per-head from the start, rather than a trained large head split afterwards.\n\n𝑄\nℎ\n,\n𝐾\nℎ\n,\n𝑉\nℎ\n∈\n𝑅\n𝑁\n×\n𝑑\nℎ\n,\n𝑑\nℎ\n=\n𝑑\nm\no\nd\ne\nl\n/\n𝑛\nh\ne\na\nd\ns\n,\n𝑛\nh\ne\na\nd\ns\n=\n2\nQ\nh\n\t​\n\n,K\nh\n\t​\n\n,V\nh\n\t​\n\n∈R\nN×d\nh\n\t​\n\n,d\nh\n\t​\n\n=d\nmodel\n\t​\n\n/n\nheads\n\t​\n\n,n\nheads\n\t​\n\n=2\n\nBoth heads use different projected components and independently compute weights and outputs. Both outputs contribute to the result; head selection only changes the inspection view.\n\nRead independently in each head\nAttention head 0\n𝑃\n0\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n0\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n0\n:\n4\n×\n2\nO\n0\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\nAttention head 1\n𝑃\n1\n[\n1\n,\n:\n]\n:\n1\n×\n4\nP\n1\n\t​\n\n[1,:]:1×4\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n𝑂\n1\n:\n4\n×\n2\nO\n1\n\t​\n\n:4×2\n1.00\n1.00\n0.50\n0.50\n0.58\n0.58\n0.92\n0.92\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\nProject the concatenated heads\n𝐶\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n,\n𝑌\n=\n𝐶\n𝑊\n𝑂\nC=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n),Y=CW\nO\n\t​\n\n𝐶\n:\n4\n×\n4\nC:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.25\n0.25\n1.25\n1.25\n0.58\n0.58\n0.92\n0.92\n0.83\n0.83\n0.83\n0.83\n0.67\n0.67\n0.67\n0.67\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n×\n×\n𝑊\n𝑂\n:\n4\n×\n4\nW\nO\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.25\n0.25\n0.00\n0.00\n1.00\n1.00\n=\n=\n𝑌\n:\n4\n×\n4\nY:4×4\n1.75\n1.75\n0.13\n0.13\n1.38\n1.38\n0.50\n0.50\n0.40\n0.40\n1.47\n1.47\n0.65\n0.65\n1.23\n1.23\n1.00\n1.00\n1.00\n1.00\n0.88\n0.88\n0.88\n0.88\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n0.94\n\nThis is a new hidden representation, not vocabulary probabilities or the next token. LLM Inference continues with residuals, FFN and sampling.\n\nThe next chapter develops RoPE rotation, relative position and frequencies separately. Here it remains the optional positional operation before Q/K scoring.",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      }
+    ],
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false
+  },
+  {
+    "width": 320,
+    "branch": "attention-future-key",
+    "maskedTex": "-\\infty"
+  },
+  {
+    "width": 320,
+    "branch": "V-only",
+    "pUnchanged": true
+  },
+  {
+    "width": 320,
+    "branch": "attention-share",
+    "share": "http://127.0.0.1:5174/#attention?section=attention-heads&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22Attention.config%22%3A%7B%22query%22%3A2%2C%22causal%22%3Afalse%2C%22rope%22%3Atrue%2C%22scaled%22%3Afalse%2C%22input%22%3A%22contrast%22%2C%22values%22%3A%22alternate%22%2C%22shift%22%3A0%7D%7D%7D",
+    "input": "contrast",
+    "values": "alternate",
+    "rope": true,
+    "causal": false,
+    "scaled": false
+  },
+  {
+    "width": 320,
+    "chapter": "rope",
+    "language": "en",
+    "theme": "light",
+    "groups": [
+      {
+        "name": "Foundations",
+        "links": [
+          {
+            "title": "GPU & CUDA",
+            "href": "#gpucudagraph"
+          },
+          {
+            "title": "LLM Inference",
+            "href": "#llm"
+          }
+        ]
+      },
+      {
+        "name": "Algorithm Basics",
+        "links": [
+          {
+            "title": "Attention",
+            "href": "#attention"
+          },
+          {
+            "title": "RoPE",
+            "href": "#rope"
+          }
+        ]
+      },
+      {
+        "name": "Attention",
+        "links": [
+          {
+            "title": "Flash Attention",
+            "href": "#flash"
+          },
+          {
+            "title": "Flash Decode",
+            "href": "#flashdecode"
+          },
+          {
+            "title": "Sparse Attention",
+            "href": "#sparseattn"
+          },
+          {
+            "title": "Linear Attention",
+            "href": "#linearattn"
+          }
+        ]
+      },
+      {
+        "name": "Memory & Precision",
+        "links": [
+          {
+            "title": "Quantization",
+            "href": "#quantization"
+          },
+          {
+            "title": "PagedAttention",
+            "href": "#pagedkv"
+          },
+          {
+            "title": "Radix HiCache",
+            "href": "#radixcache"
+          },
+          {
+            "title": "Mooncake",
+            "href": "#mooncake"
+          }
+        ]
+      },
+      {
+        "name": "Parallelism",
+        "links": [
+          {
+            "title": "Parallel Strategy",
+            "href": "#parallel"
+          },
+          {
+            "title": "DP Attention",
+            "href": "#dpattention"
+          },
+          {
+            "title": "Collective Comm",
+            "href": "#commcollective"
+          }
+        ]
+      },
+      {
+        "name": "Serving Systems",
+        "links": [
+          {
+            "title": "Serving Scheduler",
+            "href": "#scheduler"
+          },
+          {
+            "title": "PD Disaggregation",
+            "href": "#pdrouter"
+          },
+          {
+            "title": "Structured Output",
+            "href": "#structuredoutput"
+          }
+        ]
+      },
+      {
+        "name": "Multimodal Infra",
+        "links": [
+          {
+            "title": "VLM & Visual Tokens",
+            "href": "#vlmvision"
+          },
+          {
+            "title": "EPD Disaggregation",
+            "href": "#epdserving"
+          },
+          {
+            "title": "Diffusion & DiT Infra",
+            "href": "#diffusiondit"
+          }
+        ]
+      },
+      {
+        "name": "Advanced Inference",
+        "links": [
+          {
+            "title": "Spec Decode",
+            "href": "#speculative"
+          },
+          {
+            "title": "Engram",
+            "href": "#engram"
+          },
+          {
+            "title": "DeepSeek CED",
+            "href": "#cachearch"
+          },
+          {
+            "title": "DeepInfer",
+            "href": "#deepinfer"
+          }
+        ]
+      }
+    ],
+    "sectionData": [
+      {
+        "id": "rope-rotation",
+        "text": "01\nFrom vector components to a rotation matrix\n\nSplit a vector into horizontal and vertical components, rotate both about the origin, then add them. This equals rotating the whole vector.\n\nHorizontal component\n3\nVertical component\n2\nCounterclockwise angle\n30 degrees\nRotate the two unit directions\nx\ny\n0\nHorizontal\nVertical\n\nThe coordinate axes stay fixed. The horizontal unit vector starts rightward, the vertical one upward; both rotate through the same angle.\n\nRotate and add the vector components\nx\ny\n0\nSum\n\nThe dashed arrow is the original vector. The two colored segments are the rotated components; the solid arrow is their sum.\n\nA column vector lists the horizontal component above the vertical component. The 1 and 0 in a unit direction are components, not token positions.\n\n𝑞\n=\n[\n𝑞\n1\n\n\n𝑞\n2\n]\n=\n𝑞\n1\n[\n1\n\n\n0\n]\n+\n𝑞\n2\n[\n0\n\n\n1\n]\nq=[\nq\n1\n\t​\n\nq\n2\n\t​\n\n\t​\n\n]=q\n1\n\t​\n\n[\n1\n0\n\t​\n\n]+q\n2\n\t​\n\n[\n0\n1\n\t​\n\n]\n𝑒\n𝑥\n=\n[\n1\n\n\n0\n]\n\t\n⟼\n[\ncos\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n]\n\n\n𝑒\n𝑦\n=\n[\n0\n\n\n1\n]\n\t\n⟼\n[\n−\nsin\n⁡\n𝛼\n\n\ncos\n⁡\n𝛼\n]\ne\nx\n\t​\n\n=[\n1\n0\n\t​\n\n]\ne\ny\n\t​\n\n=[\n0\n1\n\t​\n\n]\n\t​\n\n⟼[\ncosα\nsinα\n\t​\n\n]\n⟼[\n−sinα\ncosα\n\t​\n\n]\n\t​\n\nHorizontal component\nVertical component\nResultant vector\nCurrent numerical result\n[\n2.598\n\n\n1.500\n]\n+\n[\n−\n1.000\n\n\n1.732\n]\n≈\n[\n1.598\n\n\n3.232\n]\n[\n2.598\n1.500\n\t​\n\n]+[\n−1.000\n1.732\n\t​\n\n]≈[\n1.598\n3.232\n\t​\n\n]\n∥\n𝑞\n∥\n=\n∥\n𝑅\n(\n𝛼\n)\n𝑞\n∥\n≈\n3.606\n∥q∥=∥R(α)q∥≈3.606\nThe rotated unit directions form the two columns\n\nThe first column comes from the horizontal unit vector, the second from the vertical one. When the upward vector rotates toward the upper left, its horizontal component is negative.\n\n𝑅\n(\n𝛼\n)\n=\n[\ncos\n⁡\n𝛼\n\t\n−\nsin\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n\t\ncos\n⁡\n𝛼\n]\nR(α)=[\ncosα\nsinα\n\t​\n\n−sinα\ncosα\n\t​\n\n]\n𝑅\n(\n30\n∘\n)\n≈\n[\n0.866\n\t\n−\n0.500\n\n\n0.500\n\t\n0.866\n]\nR(30\n∘\n)≈[\n0.866\n0.500\n\t​\n\n−0.500\n0.866\n\t​\n\n]\n\nKeep the original coefficients and add the two rotated directions with those same coefficients.\n\n𝑅\n(\n𝛼\n)\n𝑞\n\t\n=\n𝑞\n1\n[\ncos\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n]\n+\n𝑞\n2\n[\n−\nsin\n⁡\n𝛼\n\n\ncos\n⁡\n𝛼\n]\n\n\n\t\n=\n[\n𝑞\n1\ncos\n⁡\n𝛼\n−\n𝑞\n2\nsin\n⁡\n𝛼\n\n\n𝑞\n1\nsin\n⁡\n𝛼\n+\n𝑞\n2\ncos\n⁡\n𝛼\n]\nR(α)q\n\t​\n\n=q\n1\n\t​\n\n[\ncosα\nsinα\n\t​\n\n]+q\n2\n\t​\n\n[\n−sinα\ncosα\n\t​\n\n]\n=[\nq\n1\n\t​\n\ncosα−q\n2\n\t​\n\nsinα\nq\n1\n\t​\n\nsinα+q\n2\n\t​\n\ncosα\n\t​\n\n]\n\t​\n",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-calculation",
+        "text": "02\nRoPE: turn position into Q/K rotation\n\nRoPE stands for Rotary Position Embedding; E means Embedding.\n\nA content-only dot product gives the same score for the same Q/K placed at different positions. RoPE rotates Q and K according to token position so their scores depend on both content and relative position. V is not rotated.\n\nR is a 2D rotation matrix. Theta is the angle added per position for this component pair; position times theta gives the actual angle alpha. This head has one pair with one radian per position. Multiple frequencies are expanded later.\n\n𝑅\n(\n𝛼\n)\n=\n[\ncos\n⁡\n𝛼\n\t\n−\nsin\n⁡\n𝛼\n\n\nsin\n⁡\n𝛼\n\t\ncos\n⁡\n𝛼\n]\nR(α)=[\ncosα\nsinα\n\t​\n\n−sinα\ncosα\n\t​\n\n]\nInput representation\nFixture one\nFixture two\nQ input row\n0 · I\n1 · like\n2 · Beijing\n3 · autumn\nK input row\n0 · I\n1 · like\n2 · Beijing\n3 · autumn\nAttention head\n0\n1\nShift all token positions together\nQ input row 1\n𝑞\n1\n,\n0\nq\n1,0\n\t​\n\nPosition to angle\n𝑝\n=\n1\n,\n𝜃\n=\n1\n,\n𝛼\n=\n𝑝\n𝜃\n=\n1.000\np=1,θ=1,α=pθ=1.000\n𝑅\n(\n𝛼\n)\n:\n2\n×\n2\nR(α):2×2\n0.540\n0.540\n−\n0.841\n−0.841\n0.841\n0.841\n0.540\n0.540\n×\n×\n𝑞\n:\n2\n×\n1\nq:2×1\n0\n0.000\n0.000\n1\n1.500\n1.500\n≈\n≈\n𝑞\n′\n:\n2\n×\n1\nq\n′\n:2×1\n0\n−\n1.262\n−1.262\n1\n0.810\n0.810\nSubstitute trigonometric values and components\n𝑞\n0\n′\n\t\n=\n𝑞\n0\ncos\n⁡\n𝛼\n−\n𝑞\n1\nsin\n⁡\n𝛼\n\n\n\t\n≈\n(\n0.000\n)\n(\n0.5403\n)\n−\n(\n1.500\n)\n(\n0.8415\n)\n\n\n\t\n≈\n−\n1.2622\nq\n0\n′\n\t​\n\n\t​\n\n=q\n0\n\t​\n\ncosα−q\n1\n\t​\n\nsinα\n≈(0.000)(0.5403)−(1.500)(0.8415)\n≈−1.2622\n\t​\n\n𝑞\n1\n′\n\t\n=\n𝑞\n0\nsin\n⁡\n𝛼\n+\n𝑞\n1\ncos\n⁡\n𝛼\n\n\n\t\n≈\n(\n0.000\n)\n(\n0.8415\n)\n+\n(\n1.500\n)\n(\n0.5403\n)\n\n\n\t\n≈\n0.8105\nq\n1\n′\n\t​\n\n\t​\n\n=q\n0\n\t​\n\nsinα+q\n1\n\t​\n\ncosα\n≈(0.000)(0.8415)+(1.500)(0.5403)\n≈0.8105\n\t​\n\nK input row 0\n𝑘\n0\n,\n0\nk\n0,0\n\t​\n\nPosition to angle\n𝑝\n=\n0\n,\n𝜃\n=\n1\n,\n𝛼\n=\n𝑝\n𝜃\n=\n0.000\np=0,θ=1,α=pθ=0.000\n𝑅\n(\n𝛼\n)\n:\n2\n×\n2\nR(α):2×2\n1.000\n1.000\n0.000\n0.000\n0.000\n0.000\n1.000\n1.000\n×\n×\n𝑘\n:\n2\n×\n1\nk:2×1\n0\n1.500\n1.500\n1\n0.000\n0.000\n≈\n≈\n𝑘\n′\n:\n2\n×\n1\nk\n′\n:2×1\n0\n1.500\n1.500\n1\n0.000\n0.000\nSubstitute trigonometric values and components\n𝑘\n0\n′\n\t\n=\n𝑘\n0\ncos\n⁡\n𝛼\n−\n𝑘\n1\nsin\n⁡\n𝛼\n\n\n\t\n≈\n(\n1.500\n)\n(\n1.0000\n)\n−\n(\n0.000\n)\n(\n0.0000\n)\n\n\n\t\n≈\n1.5000\nk\n0\n′\n\t​\n\n\t​\n\n=k\n0\n\t​\n\ncosα−k\n1\n\t​\n\nsinα\n≈(1.500)(1.0000)−(0.000)(0.0000)\n≈1.5000\n\t​\n\n𝑘\n1\n′\n\t\n=\n𝑘\n0\nsin\n⁡\n𝛼\n+\n𝑘\n1\ncos\n⁡\n𝛼\n\n\n\t\n≈\n(\n1.500\n)\n(\n0.0000\n)\n+\n(\n0.000\n)\n(\n1.0000\n)\n\n\n\t\n≈\n0.0000\nk\n1\n′\n\t​\n\n\t​\n\n=k\n0\n\t​\n\nsinα+k\n1\n\t​\n\ncosα\n≈(1.500)(0.0000)+(0.000)(1.0000)\n≈0.0000\n\t​\n\nDot product before rotation\n𝑞\n⊤\n𝑘\n=\n0.0000\nq\n⊤\nk=0.0000\nDot product after rotation\n𝑞\n′\n⊤\n𝑘\n′\n≈\n−\n1.8933\nq\n′⊤\nk\n′\n≈−1.8933\n\nThe same components are written as columns here to left-multiply by R. Angles are radians; displayed values are rounded and computation uses full precision.",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-position",
+        "text": "03\nTurn token position into a rotation angle\n\nEach token first produces Q and K. Group their components into pairs: the pair index determines rotation speed, while token position determines how far to rotate.\n\nQ position\n1\nPositions from Q forward to K\n2\nOriginal Q/K content\nAligned\nDifferent directions\nOpposite\n𝑚\n=\n1\n,\n𝑛\n=\n3\n,\n𝑛\n−\n𝑚\n=\n2\nm=1,n=3,n−m=2\n𝛼\n𝑄\n=\n𝑚\n𝜃\n𝑖\n,\n𝛼\n𝐾\n=\n𝑛\n𝜃\n𝑖\nα\nQ\n\t​\n\n=mθ\ni\n\t​\n\n,α\nK\n\t​\n\n=nθ\ni\n\t​\n\n\nNow use fixed 8D Q/K vectors and angles in radians, inspecting one pair without a causal mask. An offset of 2 means two position steps, with one token in between.\n\nPair 0\n𝜃\n0\n=\n1\nθ\n0\n\t​\n\n=1\n𝑞\n0\n=\n(\n1.000\n,\n \n0.000\n)\nq\n0\n\t​\n\n=(1.000,0.000)\n𝑘\n0\n=\n(\n1.000\n,\n \n0.000\n)\nk\n0\n\t​\n\n=(1.000,0.000)\nPair 1\n𝜃\n1\n=\n0.1\nθ\n1\n\t​\n\n=0.1\n𝑞\n1\n=\n(\n1.000\n,\n \n0.000\n)\nq\n1\n\t​\n\n=(1.000,0.000)\n𝑘\n1\n=\n(\n1.000\n,\n \n0.000\n)\nk\n1\n\t​\n\n=(1.000,0.000)\nPair 2\n𝜃\n2\n=\n0.01\nθ\n2\n\t​\n\n=0.01\n𝑞\n2\n=\n(\n1.000\n,\n \n0.000\n)\nq\n2\n\t​\n\n=(1.000,0.000)\n𝑘\n2\n=\n(\n1.000\n,\n \n0.000\n)\nk\n2\n\t​\n\n=(1.000,0.000)\nPair 3\n𝜃\n3\n=\n0.001\nθ\n3\n\t​\n\n=0.001\n𝑞\n3\n=\n(\n1.000\n,\n \n0.000\n)\nq\n3\n\t​\n\n=(1.000,0.000)\n𝑘\n3\n=\n(\n1.000\n,\n \n0.000\n)\nk\n3\n\t​\n\n=(1.000,0.000)\n\nSelect a pair to inspect its 2D components. All four pairs contribute at the same time.\n\n𝑞\n𝑚\n,\n𝑖\n′\n=\n𝑅\n(\n𝑚\n𝜃\n𝑖\n)\n𝑞\n𝑚\n,\n𝑖\n,\n𝑘\n𝑛\n,\n𝑖\n′\n=\n𝑅\n(\n𝑛\n𝜃\n𝑖\n)\n𝑘\n𝑛\n,\n𝑖\nq\nm,i\n′\n\t​\n\n=R(mθ\ni\n\t​\n\n)q\nm,i\n\t​\n\n,k\nn,i\n′\n\t​\n\n=R(nθ\ni\n\t​\n\n)k\nn,i\n\t​\n\nOriginal positions\n𝑚\n=\n1\n,\n \n𝑛\n=\n3\n,\n \n𝜃\n0\n=\n1\nm=1, n=3, θ\n0\n\t​\n\n=1\nx\ny\n0\nQ\nK\n𝜑\n0\n≈\n114.59\n∘\n,\n𝑞\n𝑖\n′\n⊤\n𝑘\n𝑖\n′\n≈\n−\n0.416\nφ\n0\n\t​\n\n≈114.59\n∘\n,q\ni\n′\n\t​\n\n⊤\nk\ni\n′\n\t​\n\n≈−0.416\n𝑞\n𝑚\n′\n=\n(\n0.540\n,\n \n0.841\n)\nq\nm\n′\n\t​\n\n=(0.540,0.841)\n𝑘\n𝑛\n′\n=\n(\n−\n0.990\n,\n \n0.141\n)\nk\nn\n′\n\t​\n\n=(−0.990,0.141)\nAfter shifting both positions\n𝑚\n+\n𝑠\n=\n4\n,\n \n𝑛\n+\n𝑠\n=\n6\nm+s=4, n+s=6\nx\ny\n0\nQ\nK\n𝜑\n0\n≈\n114.59\n∘\n,\n𝑞\n𝑖\n′\n⊤\n𝑘\n𝑖\n′\n≈\n−\n0.416\nφ\n0\n\t​\n\n≈114.59\n∘\n,q\ni\n′\n\t​\n\n⊤\nk\ni\n′\n\t​\n\n≈−0.416\n𝑞\n𝑚\n+\n𝑠\n′\n=\n(\n−\n0.654\n,\n \n−\n0.757\n)\nq\nm+s\n′\n\t​\n\n=(−0.654,−0.757)\n𝑘\n𝑛\n+\n𝑠\n′\n=\n(\n0.960\n,\n \n−\n0.279\n)\nk\nn+s\n′\n\t​\n\n=(0.960,−0.279)\nShift both positions forward together\n3\nFull 8D dot product\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n≈\n2.563718\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n≈2.563718\n(\n𝑞\n𝑚\n+\n𝑠\n′\n)\n⊤\n𝑘\n𝑛\n+\n𝑠\n′\n≈\n2.563718\n(q\nm+s\n′\n\t​\n\n)\n⊤\nk\nn+s\n′\n\t​\n\n≈2.563718\n\nThe arrows change their individual directions, but their angle difference and total dot product stay the same. Original Q/K content is held fixed in this comparison.\n\nWhy only the position difference remains\n\nA dot product depends on vector lengths and their angle. Rotation preserves length, so position affects the score through the angle.\n\n𝑢\n⊤\n𝑣\n=\n∥\n𝑢\n∥\n \n∥\n𝑣\n∥\ncos\n⁡\n𝜑\nu\n⊤\nv=∥u∥∥v∥cosφ\n\nLet a and b be the original direction angles. Subtracting the rotated direction angles combines the absolute positions into their difference.\n\n(\n𝑏\n+\n𝑛\n𝜃\n)\n−\n(\n𝑎\n+\n𝑚\n𝜃\n)\n=\n(\n𝑏\n−\n𝑎\n)\n+\n(\n𝑛\n−\n𝑚\n)\n𝜃\n(b+nθ)−(a+mθ)=(b−a)+(n−m)θ\n\nThe matrix form says the same thing: transposing reverses Q’s rotation, which then combines with K’s rotation.\n\n(\n𝑅\n(\n𝑚\n𝜃\n)\n𝑞\n)\n⊤\n(\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n)\n\t\n=\n𝑞\n⊤\n𝑅\n(\n𝑚\n𝜃\n)\n⊤\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n\n\n\t\n=\n𝑞\n⊤\n𝑅\n(\n−\n𝑚\n𝜃\n)\n𝑅\n(\n𝑛\n𝜃\n)\n𝑘\n\n\n\t\n=\n𝑞\n⊤\n𝑅\n(\n(\n𝑛\n−\n𝑚\n)\n𝜃\n)\n𝑘\n(R(mθ)q)\n⊤\n(R(nθ)k)\n\t​\n\n=q\n⊤\nR(mθ)\n⊤\nR(nθ)k\n=q\n⊤\nR(−mθ)R(nθ)k\n=q\n⊤\nR((n−m)θ)k\n\t​\n\nExpand the transpose and matrix product\n\nThe offset affects the match score, which still depends on Q/K content. The dot product is not a measurement of token distance.",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-attention",
+        "text": "04\nTrace position into attention scores\n\nCompare the last token’s Q with every visible K. Each dot product adds the contributions of four 2D pairs, then the scores are scaled and normalized.\n\nApply RoPE\nOriginal Q/K content\nDifferent directions\nAligned\n𝑑\nℎ\n=\n8\n,\n𝑚\n=\n5\nd\nh\n\t​\n\n=8,m=5\n𝑠\n𝑚\n,\n𝑛\n=\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n𝑑\nℎ\n,\n𝑎\n𝑚\n,\n𝑛\n=\nexp\n⁡\n(\n𝑠\n𝑚\n,\n𝑛\n)\n∑\n𝑗\n≤\n𝑚\nexp\n⁡\n(\n𝑠\n𝑚\n,\n𝑗\n)\ns\nm,n\n\t​\n\n=\nd\nh\n\t​\n\n\t​\n\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n\t​\n\n,a\nm,n\n\t​\n\n=\n∑\nj≤m\n\t​\n\nexp(s\nm,j\n\t​\n\n)\nexp(s\nm,n\n\t​\n\n)\n\t​\n\n\nThe query is at position 5; visible keys are positions 0–5. Tokenization and vectors are synthetic fixtures, not model weights.\n\nToken\tDot product\tScaled score\tAttention weight\n\nI\nPosition 0\n\t0.109\t0.038\t\n9.9%\n\nlike\nPosition 1\n\t2.336\t0.826\t\n21.8%\n\nautumn\nPosition 2\n\t0.743\t0.263\t\n12.4%\n\nin\nPosition 3\n\t1.116\t0.395\t\n14.2%\n\nBei\nPosition 4\n\t2.890\t1.022\t\n26.6%\n\njing\nPosition 5\n\t1.281\t0.453\t\n15.0%\nCalculation for the selected K · autumn\nPair 0\n−\n0.961\n−0.961\nPair 1\n0.639\n0.639\nPair 2\n0.583\n0.583\nPair 3\n0.483\n0.483\n\nPair contributions to the dot product\n\nThis pair of Q\n[\n0.284\n\n\n−\n0.959\n]\n[\n0.284\n−0.959\n\t​\n\n]\nThis pair of K\n[\n−\n0.961\n\n\n0.718\n]\n[\n−0.961\n0.718\n\t​\n\n]\n0.284\n×\n−\n0.961\n+\n−\n0.959\n×\n0.718\n≈\n−\n0.961\n0.284×−0.961+−0.959×0.718≈−0.961\n𝑠\n5\n,\n2\n=\n0.743\n8\n≈\n0.263\ns\n5,2\n\t​\n\n=\n8\n\t​\n\n0.743\n\t​\n\n≈0.263\n𝑎\n5\n,\n2\n=\nexp\n⁡\n(\n0.263\n)\n10.458\n≈\n0.1244\na\n5,2\n\t​\n\n=\n10.458\nexp(0.263)\n\t​\n\n≈0.1244\n\nDivide by the square root of the head dimension to control score scale. Softmax compares all visible keys together; its weights sum to one.\n\nUse the weights to combine V\nI\n𝑉\n0\n=\n−\n1\nV\n0\n\t​\n\n=−1\n9.9%\nlike\n𝑉\n1\n=\n0.5\nV\n1\n\t​\n\n=0.5\n21.8%\nautumn\n𝑉\n2\n=\n2\nV\n2\n\t​\n\n=2\n12.4%\nin\n𝑉\n3\n=\n−\n0.5\nV\n3\n\t​\n\n=−0.5\n14.2%\nBei\n𝑉\n4\n=\n1.5\nV\n4\n\t​\n\n=1.5\n26.6%\njing\n𝑉\n5\n=\n1\nV\n5\n\t​\n\n=1\n15.0%\n𝑜\n5\n=\n∑\n𝑗\n=\n0\n5\n𝑎\n5\n,\n𝑗\n𝑉\n𝑗\n≈\n0.7364\no\n5\n\t​\n\n=\nj=0\n∑\n5\n\t​\n\na\n5,j\n\t​\n\nV\nj\n\t​\n\n≈0.7364\n\nOne V output channel is shown. Standard RoPE rotates Q and K, leaving V unchanged; V supplies the content being combined.",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      },
+      {
+        "id": "rope-frequencies",
+        "text": "05\nRotate different pairs at different speeds\n\nOne pair can return near its starting direction while the others have not. RoPE combines multiple rotation speeds in one vector and adds all pair contributions to the dot product.\n\n𝛼\n𝑖\n(\n𝑚\n)\n=\n𝑚\n𝜃\n𝑖\n,\n𝜃\n𝑖\n=\n𝐵\n−\n2\n𝑖\n/\n𝑑\nℎ\n,\n𝑖\n=\n0\n,\n…\n,\n𝑑\nℎ\n/\n2\n−\n1\nα\ni\n\t​\n\n(m)=mθ\ni\n\t​\n\n,θ\ni\n\t​\n\n=B\n−2i/d\nh\n\t​\n\n,i=0,…,d\nh\n\t​\n\n/2−1\n\nThis example uses one 8D attention head with four pairs, indexed from zero, and the original RoPE base of 10000. Angles are in radians.\n\nRelative position difference\nOriginal Q/K content\nAligned\nDifferent directions\nOpposite\nInteger near-cycle\n0\n6\n63\n628\n6283\nPair 0\n𝜃\n0\n=\n1\nθ\n0\n\t​\n\n=1\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n6.28\nTurns completed\n0.9549\nContribution to the total dot product\n0.9602\nPair 1\n𝜃\n1\n=\n0.1\nθ\n1\n\t​\n\n=0.1\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n62.83\nTurns completed\n0.0955\nContribution to the total dot product\n0.8253\nPair 2\n𝜃\n2\n=\n0.01\nθ\n2\n\t​\n\n=0.01\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n628.32\nTurns completed\n0.0095\nContribution to the total dot product\n0.9982\nPair 3\n𝜃\n3\n=\n0.001\nθ\n3\n\t​\n\n=0.001\nx\ny\n0\nQ\nK\nPosition span per full turn, approximately\n6283.19\nTurns completed\n0.0010\nContribution to the total dot product\n1.0000\n\n6, 63, 628 and 6283 are rounded near-cycle offsets, not exact full turns.\n\n(\n𝑞\n𝑚\n′\n)\n⊤\n𝑘\n𝑛\n′\n=\n∑\n𝑖\n=\n0\n𝑑\nℎ\n/\n2\n−\n1\n𝑞\n𝑚\n,\n𝑖\n⊤\n𝑅\n(\n(\n𝑛\n−\n𝑚\n)\n𝜃\n𝑖\n)\n𝑘\n𝑛\n,\n𝑖\n(q\nm\n′\n\t​\n\n)\n⊤\nk\nn\n′\n\t​\n\n=\ni=0\n∑\nd\nh\n\t​\n\n/2−1\n\t​\n\nq\nm,i\n⊤\n\t​\n\nR((n−m)θ\ni\n\t​\n\n)k\nn,i\n\t​\n\nSum of all four contributions\n(\n0.960\n)\n+\n(\n0.825\n)\n+\n(\n0.998\n)\n+\n(\n1.000\n)\n≈\n3.784\n(0.960)+(0.825)+(0.998)+(1.000)≈3.784\nLearning how to use the frequencies\n\nStandard RoPE frequencies are preset. Training changes the parameters producing Q and K, so different pairs can carry useful content. Every frequency participates at once. Change the original content to see pair contributions and the total change at the same offset.\n\nMultiple frequencies reduce single-period ambiguity, but do not remove periodicity or guarantee decreasing scores with distance. A distant key can still receive a high score.",
+        "width": 294,
+        "scroll": 294,
+        "leftWidth": 270,
+        "ideWidth": 268,
+        "stacked": true,
+        "formulaOverflow": []
+      }
+    ],
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false
+  },
+  {
+    "width": 320,
+    "branch": "rope-share",
+    "share": "http://127.0.0.1:5174/#rope?section=rope-attention&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22RoPE.config%22%3A%7B%22x%22%3A3%2C%22y%22%3A2%2C%22angle%22%3A30%2C%22position%22%3A1%2C%22gap%22%3A2%2C%22shift%22%3A3%2C%22content%22%3A%22aligned%22%2C%22distance%22%3A6283%2C%22attentionRoPE%22%3Afalse%2C%22attentionContent%22%3A%22mixed%22%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22contrast%22%2C%22query%22%3A2%2C%22shift%22%3A7%7D%7D%7D",
+    "input": "contrast",
+    "query": "2",
+    "shift": "7",
+    "distance": "6283",
+    "attention": false
+  }
+]
