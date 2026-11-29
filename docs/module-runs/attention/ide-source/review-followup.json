@@ -1,0 +1,161 @@
+[
+  {
+    "branch": "drawer",
+    "visible": true,
+    "groups": [
+      {
+        "name": "Foundations",
+        "text": "FoundationsGPU & CUDALLM Inference"
+      },
+      {
+        "name": "Algorithm Basics",
+        "text": "Algorithm BasicsAttentionRoPE"
+      },
+      {
+        "name": "Attention",
+        "text": "AttentionFlash AttentionFlash DecodeSparse AttentionLinear Attention"
+      },
+      {
+        "name": "Memory & Precision",
+        "text": "Memory & PrecisionQuantizationPagedAttentionRadix HiCacheMooncake"
+      },
+      {
+        "name": "Parallelism",
+        "text": "ParallelismParallel StrategyDP AttentionCollective Comm"
+      },
+      {
+        "name": "Serving Systems",
+        "text": "Serving SystemsServing SchedulerPD DisaggregationStructured Output"
+      },
+      {
+        "name": "Multimodal Infra",
+        "text": "Multimodal InfraVLM & Visual TokensEPD DisaggregationDiffusion & DiT Infra"
+      },
+      {
+        "name": "Advanced Inference",
+        "text": "Advanced InferenceSpec DecodeEngramDeepSeek CEDDeepInfer"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "branch": "code-active-visibility",
+    "function": "llama-init",
+    "metrics": {
+      "scrollTop": 627,
+      "scrollerOffset": 10593,
+      "activeOffset": 691,
+      "activeLine": "149",
+      "visible": true
+    }
+  },
+  {
+    "width": 390,
+    "branch": "code-active-visibility",
+    "function": "sdpa-extend",
+    "metrics": {
+      "scrollTop": 1188,
+      "scrollerOffset": 10593,
+      "activeOffset": 1321,
+      "activeLine": "102",
+      "visible": true
+    }
+  },
+  {
+    "width": 768,
+    "branch": "code-active-visibility",
+    "function": "llama-init",
+    "metrics": {
+      "scrollTop": 695,
+      "scrollerOffset": 7659,
+      "activeOffset": 759,
+      "activeLine": "149",
+      "visible": true
+    }
+  },
+  {
+    "width": 768,
+    "branch": "code-active-visibility",
+    "function": "sdpa-extend",
+    "metrics": {
+      "scrollTop": 1295,
+      "scrollerOffset": 7659,
+      "activeOffset": 1452,
+      "activeLine": "102",
+      "visible": true
+    }
+  },
+  {
+    "width": 1140,
+    "branch": "code-active-visibility",
+    "function": "llama-init",
+    "metrics": {
+      "scrollTop": 695,
+      "scrollerOffset": 7088,
+      "activeOffset": 759,
+      "activeLine": "149",
+      "visible": true
+    }
+  },
+  {
+    "width": 1140,
+    "branch": "code-active-visibility",
+    "function": "sdpa-extend",
+    "metrics": {
+      "scrollTop": 1295,
+      "scrollerOffset": 7088,
+      "activeOffset": 1452,
+      "activeLine": "102",
+      "visible": true
+    }
+  },
+  {
+    "width": 1280,
+    "branch": "code-active-visibility",
+    "function": "llama-init",
+    "metrics": {
+      "scrollTop": 627,
+      "scrollerOffset": 98,
+      "activeOffset": 691,
+      "activeLine": "149",
+      "visible": true
+    }
+  },
+  {
+    "width": 1280,
+    "branch": "code-active-visibility",
+    "function": "sdpa-extend",
+    "metrics": {
+      "scrollTop": 1068,
+      "scrollerOffset": 98,
+      "activeOffset": 1321,
+      "activeLine": "102",
+      "visible": true
+    }
+  },
+  {
+    "branch": "legacy-combined-rope",
+    "hash": "#rope?section=rope-calculation&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22Attention.config%22%3A%7B%22query%22%3A2%2C%22causal%22%3Afalse%2C%22rope%22%3Atrue%2C%22scaled%22%3Afalse%2C%22input%22%3A%22contrast%22%2C%22values%22%3A%22alternate%22%2C%22shift%22%3A7%7D%2C%22RoPE.config%22%3A%7B%22x%22%3A3%2C%22y%22%3A2%2C%22angle%22%3A30%2C%22position%22%3A1%2C%22gap%22%3A2%2C%22shift%22%3A3%2C%22content%22%3A%22aligned%22%2C%22distance%22%3A6283%2C%22attentionRoPE%22%3Afalse%2C%22attentionContent%22%3A%22mixed%22%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22contrast%22%2C%22query%22%3A2%2C%22shift%22%3A7%7D%7D%7D",
+    "projection": {
+      "query": "2",
+      "input": "contrast",
+      "shift": "7"
+    },
+    "distance": "6283",
+    "targetTop": 71.90625
+  },
+  {
+    "branch": "legacy-return-attention",
+    "query2": "true",
+    "input": "contrast",
+    "values": "alternate",
+    "causal": false,
+    "rope": true,
+    "scaled": false,
+    "shift": "7"
+  },
+  {
+    "branch": "separate-config-return",
+    "ropeQuery": "3"
+  }
+]

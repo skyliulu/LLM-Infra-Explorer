@@ -1,0 +1,1573 @@
+{
+  "scope": "Executed browser coverage; pure-model1920 combinations and48 source cases are separate checks, not browser cases.",
+  "dimensions": {
+    "width": [
+      1440,
+      768,
+      390,
+      320
+    ],
+    "language": [
+      "zh",
+      "en"
+    ],
+    "theme": [
+      "light",
+      "dark"
+    ],
+    "type": [
+      "default",
+      "linear",
+      "dynamic",
+      "yarn",
+      "longrope",
+      "llama3"
+    ]
+  },
+  "requiredCrossProducts": [
+    [
+      "width",
+      "language",
+      "theme",
+      "type"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "1440-zh-light-default",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "light",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-light-linear",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "light",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-light-dynamic",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "light",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-light-yarn",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "light",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-light-longrope",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "light",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-light-llama3",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "light",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-dark-default",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "dark",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-dark-linear",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "dark",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-dark-dynamic",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "dark",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-dark-yarn",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "dark",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-dark-longrope",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "dark",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-zh-dark-llama3",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "dark",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-light-default",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "light",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-light-linear",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "light",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-light-dynamic",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "light",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-light-yarn",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "light",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-light-longrope",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "light",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-light-llama3",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "light",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-dark-default",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "dark",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-dark-linear",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "dark",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-dark-dynamic",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "dark",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-dark-yarn",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "dark",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-dark-longrope",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "dark",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "1440-en-dark-llama3",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "dark",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-light-default",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "light",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-light-linear",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "light",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-light-dynamic",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "light",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-light-yarn",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "light",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-light-longrope",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "light",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-light-llama3",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "light",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-dark-default",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "dark",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-dark-linear",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "dark",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-dark-dynamic",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "dark",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-dark-yarn",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "dark",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-dark-longrope",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "dark",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-zh-dark-llama3",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "dark",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-light-default",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "light",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-light-linear",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "light",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-light-dynamic",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "light",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-light-yarn",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "light",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-light-longrope",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "light",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-light-llama3",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "light",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-dark-default",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "dark",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-dark-linear",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "dark",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-dark-dynamic",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "dark",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-dark-yarn",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "dark",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-dark-longrope",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "dark",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "768-en-dark-llama3",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "dark",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-light-default",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "light",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-light-linear",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "light",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-light-dynamic",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "light",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-light-yarn",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "light",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-light-longrope",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "light",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-light-llama3",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "light",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-dark-default",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "dark",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-dark-linear",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "dark",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-dark-dynamic",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "dark",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-dark-yarn",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "dark",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-dark-longrope",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "dark",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-zh-dark-llama3",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "dark",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-light-default",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "light",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-light-linear",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "light",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-light-dynamic",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "light",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-light-yarn",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "light",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-light-longrope",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "light",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-light-llama3",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "light",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-dark-default",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "dark",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-dark-linear",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "dark",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-dark-dynamic",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "dark",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-dark-yarn",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "dark",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-dark-longrope",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "dark",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "390-en-dark-llama3",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "dark",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-light-default",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "light",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-light-linear",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "light",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-light-dynamic",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "light",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-light-yarn",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "light",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-light-longrope",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "light",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-light-llama3",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "light",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-dark-default",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "dark",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-dark-linear",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "dark",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-dark-dynamic",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "dark",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-dark-yarn",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "dark",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-dark-longrope",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "dark",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-zh-dark-llama3",
+      "state": {
+        "width": 320,
+        "language": "zh",
+        "theme": "dark",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-light-default",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "light",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-light-linear",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "light",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-light-dynamic",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "light",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-light-yarn",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "light",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-light-longrope",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "light",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-light-llama3",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "light",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-dark-default",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "dark",
+        "type": "default"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-dark-linear",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "dark",
+        "type": "linear"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-dark-dynamic",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "dark",
+        "type": "dynamic"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-dark-yarn",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "dark",
+        "type": "yarn"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-dark-longrope",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "dark",
+        "type": "longrope"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    },
+    {
+      "name": "320-en-dark-llama3",
+      "state": {
+        "width": 320,
+        "language": "en",
+        "theme": "dark",
+        "type": "llama3"
+      },
+      "checks": [
+        "actual source tabs/scope",
+        "non-default factor/pair/gap",
+        "cache/config/geometry binding",
+        "math/overflow",
+        "reset"
+      ]
+    }
+  ]
+}

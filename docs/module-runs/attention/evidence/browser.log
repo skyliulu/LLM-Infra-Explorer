@@ -1,0 +1,28 @@
+PASS 1440-zh-light
+PASS 1440-zh-dark
+PASS 1440-en-light
+PASS 1440-en-dark
+PASS 768-zh-light
+PASS 768-zh-dark
+PASS 768-en-light
+PASS 768-en-dark
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ ''
+- 'Flash Attention'
+
+    at file:///Users/carintimber/LLM-Infra-Explorer/docs/module-runs/attention/browser-qa.mjs:34:124 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '',
+  expected: 'Flash Attention',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

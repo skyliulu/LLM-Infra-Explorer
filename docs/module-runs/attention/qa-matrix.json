@@ -1,0 +1,217 @@
+{
+  "chapter": "attention",
+  "dimensions": {
+    "width": [
+      1440,
+      768,
+      390
+    ],
+    "language": [
+      "zh",
+      "en"
+    ],
+    "theme": [
+      "light",
+      "dark"
+    ]
+  },
+  "requiredCrossProducts": [
+    [
+      "width",
+      "language",
+      "theme"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "1440-zh-light",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "light"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "1440-zh-dark",
+      "state": {
+        "width": 1440,
+        "language": "zh",
+        "theme": "dark"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "1440-en-light",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "light"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "1440-en-dark",
+      "state": {
+        "width": 1440,
+        "language": "en",
+        "theme": "dark"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "768-zh-light",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "light"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "768-zh-dark",
+      "state": {
+        "width": 768,
+        "language": "zh",
+        "theme": "dark"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "768-en-light",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "light"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "768-en-dark",
+      "state": {
+        "width": 768,
+        "language": "en",
+        "theme": "dark"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "390-zh-light",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "light"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "390-zh-dark",
+      "state": {
+        "width": 390,
+        "language": "zh",
+        "theme": "dark"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "390-en-light",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "light"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    },
+    {
+      "name": "390-en-dark",
+      "state": {
+        "width": 390,
+        "language": "en",
+        "theme": "dark"
+      },
+      "checks": [
+        "real rendered theme/language and sidebar order",
+        "formula/grid/code geometry and no unintended overflow",
+        "complete function/highlight fidelity",
+        "non-default numerical interactions/reset",
+        "chapter anchors and return paths"
+      ]
+    }
+  ],
+  "boundaries": [
+    "320 EN Light/Dark",
+    "System resolves from actual html data-theme",
+    "independent configuration/share reload",
+    "legacy combined-share split restoration",
+    "code-focus390/768/1140/1280",
+    "frequency labels0/6/63",
+    "production routes/assets"
+  ],
+  "coverageNote": "All12 combinations executed for each chapter; broad numerical configurations are pure-model checks rather than claimed browser enumeration."
+}

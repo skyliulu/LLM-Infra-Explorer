@@ -1,10 +1,17 @@
 // Public share schema: accept only known configuration fields and legal ranges.
+import { validRoPEConfig } from '../components/rope/model.js';
+import {validRoPEProjectionConfig} from '../components/rope/calculation-model.js';
+import {validRoPETypesConfig} from '../components/rope/types-model.js';
+import { validAttentionConfig } from '../components/attention/model.js';
+import { canonicalChapterId } from './chapter-routing.js';
 const one=(...choices)=>value=>choices.includes(value);
 const number=(lo,hi)=>value=>typeof value==='number'&&Number.isFinite(value)&&value>=lo&&value<=hi;
 const bool=value=>typeof value==='boolean';
 const object=fields=>value=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>Object.hasOwn(fields,key)&&fields[key](value[key]))&&Object.keys(fields).every(key=>Object.hasOwn(value,key));
 const range=number;
 export const SHARE_SCHEMA={
+ attention:{'Attention.config':validAttentionConfig,'RoPE.config':validRoPEConfig},
+ rope:{'RoPE.config':validRoPEConfig,'RoPE.projectionConfig':validRoPEProjectionConfig,'RoPE.typesConfig':validRoPETypesConfig},
  llm:{'LLMInference.modelType':one('moe','dense'),'LLMInference.temperature':range(.1,1.5),'LLMInference.topK':one(1,2,3),'LLMInference.topP':range(.5,1),'LLMInference.rooflineBatch':one(1,16,128)},
  parallel:{'ParallelStrategies.degrees':value=>object(Object.fromEntries(['dp','tp','pp','cp','ep','etp'].map(k=>[k,one(1,2,4)])))(value)&&Object.values(value).reduce((a,b)=>a*b,1)<=32,'ParallelStrategies.contextMode':one('prefill','decode'),'ParallelStrategies.mappingModel':one('orthogonal','dcpReuse'),'ParallelStrategies.componentProfile':one('standard','wideEp','helix'),'ParallelStrategies.attentionMode':one('standard','dpAttention'),'ParallelStrategies.attentionType':one('mha','gqa','mla'),'ParallelStrategies.servingMode':one('unified','pdDisaggregated'),'ParallelStrategies.moeTransport':one('tokenA2a','dwdp')},
  flash:{'FlashAttention.config':object({modelType:one('standard','flash'),version:one('v1','v2','v3','v4'),direction:one('forward','backward'),causal:bool,sequenceLength:one(512,2048,8192),headDim:one(64,128),dtype:one('bf16','fp8')})},
@@ -31,7 +38,7 @@ export const SHARE_SCHEMA={
 };
 export function sanitizeSettings(chapter, values){
  if(!values||typeof values!=='object'||Array.isArray(values)) return {};
- return Object.fromEntries(Object.entries(SHARE_SCHEMA[chapter]||{}).filter(([key,valid])=>Object.hasOwn(values,key)&&valid(values[key])).map(([key])=>[key,values[key]]));
+ return Object.fromEntries(Object.entries(SHARE_SCHEMA[canonicalChapterId(chapter)]||{}).filter(([key,valid])=>Object.hasOwn(values,key)&&valid(values[key])).map(([key])=>[key,values[key]]));
 }
 export function readSharedSettings(chapter,hash){
  try{const raw=new URLSearchParams(hash.split('?')[1]).get('setup');if(!raw||raw.length>12000)return null;const data=JSON.parse(raw);return data.v===1?sanitizeSettings(chapter,data.values):null;}catch{return null;}
@@ -39,5 +46,5 @@ export function readSharedSettings(chapter,hash){
 export function createShareHash(chapter,values,section=''){
  const params=new URLSearchParams();if(section)params.set('section',section);
  params.set('setup',JSON.stringify({v:1,values:sanitizeSettings(chapter,values)}));
- return `#${chapter}?${params}`;
+ return `#${canonicalChapterId(chapter)}?${params}`;
 }

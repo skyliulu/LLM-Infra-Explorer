@@ -1,0 +1,4094 @@
+[
+  {
+    "width": 1440,
+    "lang": "zh",
+    "theme": "light",
+    "kind": "initial",
+    "catalog": "type\t角度或频率怎么改\t主要配置字段\t与训练的关系\ndefault\n标准 RoPE\n\t每组使用预设频率，角度等于位置乘频率。\trope_theta、旋转维度\t角度表按公式生成；产生 Q/K/V 的权重仍照常训练。\nlinear\n线性位置插值\n\t所有位置统一除以倍数 s，等价于所有频率都除以 s。linear 指位置的线性缩放，不是 Linear Attention。\tfactor\t缩放公式本身无需训练；原始位置插值扩窗方案结合了继续训练。\ndynamic\nDynamic NTK 缩放（NTK：神经切线核）\n\t根据长度选择新的频率基数；慢频率通常改变更多。dynamic 不表示根据句子的语义学习角度。\tfactor、原始长度、目标或当前长度\t最初是可不微调的推理扩展技术；具体何时重算，依引擎实现而定。\nyarn\nYaRN\n\tYet another RoPE extensioN method。高频保留、低频拉伸、中间混合，并额外调整注意力的幅度尺度。\tfactor、beta_fast、beta_slow、幅度参数\t计算规则是确定的。论文同时讨论了微调和不微调场景，不能仅凭 type 判断是否训练。\nlongrope\nLongRoPE\n\t不同分量组使用不同倍率。这里展示 Phi3 推理中的短表/长表参数集；原论文还搜索维度倍率和起始 token 的处理。\tshort_factor、long_factor、原始长度\t系数可以通过离线搜索选择；原方法也结合渐进微调与短窗恢复。搜索系数不等于训练 cos/sin 表。\nllama3\nLlama 3.1 式缩放\n\t按原频率的波长分段：短波长保持，长波长拉伸，中间平滑过渡。llama3 是方案标识，不是另一个词表。\tfactor、low_freq_factor、high_freq_factor、原始长度\t推理读取模型配套配置来算表；选择这个名字不能替代模型原有的训练过程。",
+    "sections": [
+      "rope-rotation-code",
+      "rope-rotation",
+      "rope-apply-code",
+      "rope-calculation",
+      "rope-frequency-code",
+      "rope-position",
+      "rope-attention",
+      "rope-frequencies",
+      "rope-types",
+      "rope-sources"
+    ]
+  },
+  {
+    "width": 1440,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-init",
+    "lines": [
+      {
+        "n": "111",
+        "text": "cache = self._compute_cos_sin_cache()"
+      },
+      {
+        "n": "112",
+        "text": "# NOTE(ByronHsu): cache needs to be in FP32 for numerical stability"
+      },
+      {
+        "n": "113",
+        "text": "if not _is_cuda:"
+      },
+      {
+        "n": "114",
+        "text": "    cache = cache.to(dtype)"
+      },
+      {
+        "text": "…"
+      },
+      {
+        "n": "129",
+        "text": "self.register_buffer(\"cos_sin_cache\", cache, persistent=False)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1440,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-freq",
+    "lines": [
+      {
+        "n": "149",
+        "text": "inv_freq = 1.0 / ("
+      },
+      {
+        "n": "150",
+        "text": "    base"
+      },
+      {
+        "n": "151",
+        "text": "    ** ("
+      },
+      {
+        "n": "152",
+        "text": "        torch.arange("
+      },
+      {
+        "n": "153",
+        "text": "            0, self.rotary_dim, 2, dtype=torch.float, device=init_device"
+      },
+      {
+        "n": "154",
+        "text": "        )"
+      },
+      {
+        "n": "155",
+        "text": "        / self.rotary_dim"
+      },
+      {
+        "n": "156",
+        "text": "    )"
+      },
+      {
+        "n": "157",
+        "text": ")"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1440,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-cache",
+    "lines": [
+      {
+        "n": "164",
+        "text": "inv_freq = self._compute_inv_freq(self.base)"
+      },
+      {
+        "n": "165",
+        "text": "t = torch.arange(self.max_position_embeddings, dtype=torch.float)"
+      },
+      {
+        "n": "166",
+        "text": " "
+      },
+      {
+        "n": "167",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "168",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "169",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "170",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1440,
+    "type": "default",
+    "kind": "s8-state",
+    "boundary": "default 不使用扩展倍数；下面仍可用同一组内容观察原始频率。",
+    "ratios": [
+      {
+        "text": "分量组 01.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 11.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 21.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 31.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 41.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 51.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 61.00001.00001.0000不变",
+        "selected": "true",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 71.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数1.304→1.3041.304\\to1.3041.304→1.304所选组的点积贡献−0.3316→−0.3316-0.3316\\to-0.3316−0.3316→−0.3316",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0010021.000000.00200",
+    "config": "{\n  \"rope_type\": \"default\"\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "type": "default",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000不变",
+      "分量组 11.00001.00001.0000不变",
+      "分量组 21.00001.00001.0000不变",
+      "分量组 31.00001.00001.0000不变",
+      "分量组 41.00001.00001.0000不变",
+      "分量组 51.00001.00001.0000不变",
+      "分量组 61.00001.00001.0000不变",
+      "分量组 71.00001.00001.0000不变"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1440,
+    "type": "linear",
+    "kind": "source",
+    "fn": "type-linear",
+    "lines": [
+      {
+        "n": "442",
+        "text": "max_len = self.max_position_embeddings * scaling_factor"
+      },
+      {
+        "n": "443",
+        "text": "t = torch.arange(max_len, dtype=torch.float)"
+      },
+      {
+        "n": "444",
+        "text": "t = t / scaling_factor"
+      },
+      {
+        "n": "445",
+        "text": " "
+      },
+      {
+        "n": "446",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "447",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "448",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "449",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1440,
+    "type": "linear",
+    "kind": "s8-state",
+    "boundary": "统一变慢会压缩各组的位置差异。它改变频率尺度，不改变注意力计算复杂度，也不保证扩窗质量。",
+    "ratios": [
+      {
+        "text": "分量组 00.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 10.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 20.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 30.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 40.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 50.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 60.12500.12500.1250统一拉伸",
+        "selected": "true",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 70.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数1.304→0.1631.304\\to0.1631.304→0.163所选组的点积贡献−0.3316→0.5200-0.3316\\to0.5200−0.3316→0.5200",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0001221.000000.00025",
+    "config": "{\n  \"rope_type\": \"linear\",\n  \"factor\": 8\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "194.19603401313242",
+        "y": "57.39345361807902",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "type": "linear",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000统一拉伸",
+      "分量组 11.00001.00001.0000统一拉伸",
+      "分量组 21.00001.00001.0000统一拉伸",
+      "分量组 31.00001.00001.0000统一拉伸",
+      "分量组 41.00001.00001.0000统一拉伸",
+      "分量组 51.00001.00001.0000统一拉伸",
+      "分量组 61.00001.00001.0000统一拉伸",
+      "分量组 71.00001.00001.0000统一拉伸"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1440,
+    "type": "dynamic",
+    "kind": "source",
+    "fn": "type-dynamic",
+    "lines": [
+      {
+        "n": "496",
+        "text": "max_len = self.max_position_embeddings * self.scaling_factor"
+      },
+      {
+        "n": "497",
+        "text": "base = self.base * ("
+      },
+      {
+        "n": "498",
+        "text": "    (self.scaling_factor * max_len / self.max_position_embeddings)"
+      },
+      {
+        "n": "499",
+        "text": "    - (self.scaling_factor - 1)"
+      },
+      {
+        "n": "500",
+        "text": ") ** (self.rotary_dim / (self.rotary_dim - 2))"
+      },
+      {
+        "n": "501",
+        "text": "inv_freq = self._compute_inv_freq(base)"
+      },
+      {
+        "n": "502",
+        "text": "t = torch.arange(max_len, dtype=torch.float)"
+      },
+      {
+        "n": "503",
+        "text": " "
+      },
+      {
+        "n": "504",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "505",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "506",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "507",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1440,
+    "type": "dynamic",
+    "kind": "s8-state",
+    "boundary": "本例严格采用 SGLang v0.5.6 的预缓存实现：目标长度固定为 s 倍原长度。Transformers 的另一实现会根据当前 position_ids 更新或恢复频率，两者不能混为同一个运行过程。",
+    "ratios": [
+      {
+        "text": "分量组 01.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 10.56130.56130.5613改基数",
+        "selected": "false",
+        "bar": "56.1256%"
+      },
+      {
+        "text": "分量组 20.31500.31500.3150改基数",
+        "selected": "false",
+        "bar": "31.5008%"
+      },
+      {
+        "text": "分量组 30.17680.17680.1768改基数",
+        "selected": "false",
+        "bar": "17.68%"
+      },
+      {
+        "text": "分量组 40.09920.09920.0992改基数",
+        "selected": "false",
+        "bar": "9.923%"
+      },
+      {
+        "text": "分量组 50.05570.05570.0557改基数",
+        "selected": "false",
+        "bar": "5.56934%"
+      },
+      {
+        "text": "分量组 60.03130.03130.0313改基数",
+        "selected": "true",
+        "bar": "3.12582%"
+      },
+      {
+        "text": "分量组 70.01750.01750.0175改基数",
+        "selected": "false",
+        "bar": "1.75439%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数1.304→0.0411.304\\to0.0411.304→0.041所选组的点积贡献−0.3316→0.9674-0.3316\\to0.9674−0.3316→0.9674",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0000321.000000.00006",
+    "config": "{\n  \"rope_type\": \"dynamic\",\n  \"factor\": 8\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "232.22844653110582",
+        "y": "108.47135440671954",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "type": "dynamic",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000不变",
+      "分量组 11.00001.00001.0000改基数",
+      "分量组 21.00001.00001.0000改基数",
+      "分量组 31.00001.00001.0000改基数",
+      "分量组 41.00001.00001.0000改基数",
+      "分量组 51.00001.00001.0000改基数",
+      "分量组 61.00001.00001.0000改基数",
+      "分量组 71.00001.00001.0000改基数"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1440,
+    "type": "yarn",
+    "kind": "source",
+    "fn": "type-yarn",
+    "lines": [
+      {
+        "n": "593",
+        "text": "inv_freq_extrapolation = 1.0 / pos_freqs"
+      },
+      {
+        "n": "594",
+        "text": "inv_freq_interpolation = 1.0 / (scaling_factor * pos_freqs)"
+      },
+      {
+        "text": "…"
+      },
+      {
+        "n": "604",
+        "text": "inv_freq_mask = ("
+      },
+      {
+        "n": "605",
+        "text": "    1"
+      },
+      {
+        "n": "606",
+        "text": "    - _yarn_linear_ramp_mask(low, high, self.rotary_dim // 2, dtype=torch.float)"
+      },
+      {
+        "n": "607",
+        "text": ") * self.extrapolation_factor"
+      },
+      {
+        "n": "608",
+        "text": "inv_freq = ("
+      },
+      {
+        "n": "609",
+        "text": "    inv_freq_interpolation * (1 - inv_freq_mask)"
+      },
+      {
+        "n": "610",
+        "text": "    + inv_freq_extrapolation * inv_freq_mask"
+      },
+      {
+        "n": "611",
+        "text": ")"
+      },
+      {
+        "n": "612",
+        "text": "return inv_freq"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1440,
+    "type": "yarn",
+    "kind": "source",
+    "fn": "type-yarn-cache",
+    "lines": [
+      {
+        "n": "619",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "620",
+        "text": "cos = freqs.cos() * self.mscale"
+      },
+      {
+        "n": "621",
+        "text": "sin = freqs.sin() * self.mscale"
+      },
+      {
+        "n": "622",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      },
+      {
+        "n": "623",
+        "text": "return cache"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1440,
+    "type": "yarn",
+    "kind": "s8-state",
+    "boundary": "本例使用 beta_fast=32、beta_slow=1、extrapolation_factor=attn_factor=1。γ 按组索引从保留逐渐过渡到拉伸。额外幅度也会改变点积的尺度。",
+    "ratios": [
+      {
+        "text": "分量组 01.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 11.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 21.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 31.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 40.78130.78130.7813过渡混合",
+        "selected": "false",
+        "bar": "78.125%"
+      },
+      {
+        "text": "分量组 50.56250.56250.5625过渡混合",
+        "selected": "false",
+        "bar": "56.25%"
+      },
+      {
+        "text": "分量组 60.34380.34380.3438过渡混合",
+        "selected": "true",
+        "bar": "34.375%"
+      },
+      {
+        "text": "分量组 70.12500.12500.1250低频拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.2079a=1.2079a=1.2079累计旋转圈数1.304→0.4481.304\\to0.4481.304→0.448所选组的点积贡献−0.3316→−1.3825-0.3316\\to-1.3825−0.3316→−1.3825",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.207940.0000011.207940.0004221.207940.00083",
+    "config": "{\n  \"rope_type\": \"yarn\",\n  \"factor\": 8,\n  \"beta_fast\": 32,\n  \"beta_slow\": 1\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "252.67525310427862",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "52.719169110932484",
+        "y": "97.15722999562426",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "type": "yarn",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000高频保留",
+      "分量组 11.00001.00001.0000高频保留",
+      "分量组 21.00001.00001.0000高频保留",
+      "分量组 31.00001.00001.0000高频保留",
+      "分量组 41.00001.00001.0000过渡混合",
+      "分量组 51.00001.00001.0000过渡混合",
+      "分量组 61.00001.00001.0000过渡混合",
+      "分量组 71.00001.00001.0000低频拉伸"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1440,
+    "type": "longrope",
+    "kind": "source",
+    "fn": "type-longrope",
+    "lines": [
+      {
+        "n": "695",
+        "text": "def _compute_inv_freq(self, rescale_factors: List[float]) -> torch.Tensor:"
+      },
+      {
+        "n": "696",
+        "text": "    rescale_factors = torch.tensor(rescale_factors, dtype=torch.float32)"
+      },
+      {
+        "n": "697",
+        "text": "    inv_freq = 1.0 / ("
+      },
+      {
+        "n": "698",
+        "text": "        rescale_factors"
+      },
+      {
+        "n": "699",
+        "text": "        * ("
+      },
+      {
+        "n": "700",
+        "text": "            self.base"
+      },
+      {
+        "n": "701",
+        "text": "            ** ("
+      },
+      {
+        "n": "702",
+        "text": "                torch.arange(0, self.rotary_dim, 2, dtype=torch.float)"
+      },
+      {
+        "n": "703",
+        "text": "                / self.rotary_dim"
+      },
+      {
+        "n": "704",
+        "text": "            )"
+      },
+      {
+        "n": "705",
+        "text": "        )"
+      },
+      {
+        "n": "706",
+        "text": "    )"
+      },
+      {
+        "n": "707",
+        "text": "    return inv_freq"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1440,
+    "type": "longrope",
+    "kind": "source",
+    "fn": "type-longrope-cache",
+    "lines": [
+      {
+        "n": "715",
+        "text": "inv_freq = self._compute_inv_freq(rescale_factors)"
+      },
+      {
+        "n": "716",
+        "text": "t = torch.arange(max_position_embeddings, dtype=torch.float)"
+      },
+      {
+        "n": "717",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "718",
+        "text": "cos = freqs.cos() * mscale"
+      },
+      {
+        "n": "719",
+        "text": "sin = freqs.sin() * mscale"
+      },
+      {
+        "n": "720",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      },
+      {
+        "n": "721",
+        "text": "return cache"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1440,
+    "type": "longrope",
+    "kind": "s8-state",
+    "boundary": "短表倍率全为 1；长表倍率是本例从 1 到 s 选取的示意数组，不是论文搜索结果。切换仅比较参数，不模拟请求路由，也不复现起始 token 的特殊处理。两组默认幅度都按配置的扩展比计算。",
+    "ratios": [
+      {
+        "text": "分量组 01.00001.00001.0000配置倍率",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 10.74300.74300.7430配置倍率",
+        "selected": "false",
+        "bar": "74.2997%"
+      },
+      {
+        "text": "分量组 20.55210.55210.5521配置倍率",
+        "selected": "false",
+        "bar": "55.2059%"
+      },
+      {
+        "text": "分量组 30.41020.41020.4102配置倍率",
+        "selected": "false",
+        "bar": "41.0172%"
+      },
+      {
+        "text": "分量组 40.30480.30480.3048配置倍率",
+        "selected": "false",
+        "bar": "30.4757%"
+      },
+      {
+        "text": "分量组 50.22640.22640.2264配置倍率",
+        "selected": "false",
+        "bar": "22.6429%"
+      },
+      {
+        "text": "分量组 60.16820.16820.1682配置倍率",
+        "selected": "true",
+        "bar": "16.8237%"
+      },
+      {
+        "text": "分量组 70.12500.12500.1250配置倍率",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.1094a=1.1094a=1.1094累计旋转圈数1.304→0.2191.304\\to0.2191.304→0.219所选组的点积贡献−0.3316→0.2356-0.3316\\to0.2356−0.3316→0.2356",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.109400.0000011.109400.0001921.109400.00037",
+    "config": "{\n  \"rope_type\": \"longrope\",\n  \"short_factor\": [1,1,1,1,1,1,1,1],\n  \"long_factor\": [1,1.3459,1.8114,2.438,3.2813,4.4164,5.944,8]\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "244.29903335828897",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "168.04990000800356",
+        "y": "37.44456362801391",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "type": "longrope",
+    "kind": "short",
+    "ratios": [
+      "分量组 01.00001.00001.0000配置倍率",
+      "分量组 11.00001.00001.0000配置倍率",
+      "分量组 21.00001.00001.0000配置倍率",
+      "分量组 31.00001.00001.0000配置倍率",
+      "分量组 41.00001.00001.0000配置倍率",
+      "分量组 51.00001.00001.0000配置倍率",
+      "分量组 61.00001.00001.0000配置倍率",
+      "分量组 71.00001.00001.0000配置倍率"
+    ],
+    "metrics": "Q/K 幅度a=1.1094a=1.1094a=1.1094累计旋转圈数1.304→1.3041.304\\to1.3041.304→1.304所选组的点积贡献−0.3316→−0.4081-0.3316\\to-0.4081−0.3316→−0.4081"
+  },
+  {
+    "width": 1440,
+    "type": "longrope",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000配置倍率",
+      "分量组 11.00001.00001.0000配置倍率",
+      "分量组 21.00001.00001.0000配置倍率",
+      "分量组 31.00001.00001.0000配置倍率",
+      "分量组 41.00001.00001.0000配置倍率",
+      "分量组 51.00001.00001.0000配置倍率",
+      "分量组 61.00001.00001.0000配置倍率",
+      "分量组 71.00001.00001.0000配置倍率"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1440,
+    "type": "llama3",
+    "kind": "source",
+    "fn": "type-llama3",
+    "lines": [
+      {
+        "n": "993",
+        "text": "new_freqs = torch.where("
+      },
+      {
+        "n": "994",
+        "text": "    wave_len < high_freq_wavelen,"
+      },
+      {
+        "n": "995",
+        "text": "    inv_freqs,"
+      },
+      {
+        "n": "996",
+        "text": "    torch.where("
+      },
+      {
+        "n": "997",
+        "text": "        wave_len > low_freq_wavelen,"
+      },
+      {
+        "n": "998",
+        "text": "        inv_freqs / self.scaling_factor,"
+      },
+      {
+        "n": "999",
+        "text": "        (1 - smooth) * inv_freqs / self.scaling_factor + smooth * inv_freqs,"
+      },
+      {
+        "n": "1000",
+        "text": "    ),"
+      },
+      {
+        "n": "1001",
+        "text": ")"
+      },
+      {
+        "n": "1002",
+        "text": "return new_freqs"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1440,
+    "type": "llama3",
+    "kind": "s8-state",
+    "boundary": "本例按原长度对应的两档波长分段，中间平滑过渡。使用统一的基数 10000 作对照，不是 Llama 3.1 的真实模型参数。",
+    "ratios": [
+      {
+        "text": "分量组 01.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 11.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 21.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 31.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 41.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 51.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 60.21360.21360.2136过渡混合",
+        "selected": "true",
+        "bar": "21.3608%"
+      },
+      {
+        "text": "分量组 70.12500.12500.1250低频拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数1.304→0.2791.304\\to0.2791.304→0.279所选组的点积贡献−0.3316→−0.1781-0.3316\\to-0.1781−0.3316→−0.1781",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0002121.000000.00043",
+    "config": "{\n  \"rope_type\": \"llama3\",\n  \"factor\": 8,\n  \"low_freq_factor\": 1,\n  \"high_freq_factor\": 4,\n  \"original_max_position_embeddings\": 8192\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "134.85970746388503",
+        "y": "46.359271034257105",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "type": "llama3",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000高频保留",
+      "分量组 11.00001.00001.0000高频保留",
+      "分量组 21.00001.00001.0000高频保留",
+      "分量组 31.00001.00001.0000高频保留",
+      "分量组 41.00001.00001.0000高频保留",
+      "分量组 51.00001.00001.0000高频保留",
+      "分量组 61.00001.00001.0000过渡混合",
+      "分量组 71.00001.00001.0000低频拉伸"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1440,
+    "kind": "share",
+    "url": "http://127.0.0.1:5174/#rope?section=rope-types&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22RoPE.config%22%3A%7B%22x%22%3A3%2C%22y%22%3A2%2C%22angle%22%3A30%2C%22position%22%3A1%2C%22gap%22%3A2%2C%22shift%22%3A3%2C%22content%22%3A%22aligned%22%2C%22distance%22%3A6%2C%22attentionRoPE%22%3Atrue%2C%22attentionContent%22%3A%22mixed%22%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22base%22%2C%22query%22%3A1%2C%22shift%22%3A0%7D%2C%22RoPE.typesConfig%22%3A%7B%22type%22%3A%22longrope%22%2C%22factor%22%3A8%2C%22pair%22%3A7%2C%22gap%22%3A32768%2C%22table%22%3A%22short%22%7D%7D%7D",
+    "type": "longrope",
+    "factor": "8",
+    "table": "short",
+    "gap": "32768",
+    "pair7": "true"
+  },
+  {
+    "width": 1440,
+    "kind": "reset",
+    "type": "linear",
+    "factor": "4",
+    "gap": "8192",
+    "pair6": "true",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "width": 1280,
+    "lang": "en",
+    "theme": "dark",
+    "kind": "initial",
+    "catalog": "type\tAngle or frequency rule\tMain configuration fields\tRelationship to training\ndefault\nStandard RoPE\n\tPreset frequencies; each angle is position times frequency.\trope_theta, rotary dimension\tAngles are computed. The weights producing Q/K/V are still trained normally.\nlinear\nLinear position interpolation\n\tDivide all positions by s, equivalently all frequencies by s. Linear refers to position scaling, not Linear Attention.\tfactor\tThe scaling formula is deterministic; the original position-interpolation extension recipe included continued training.\ndynamic\nDynamic NTK scaling\n\tChoose a new frequency base using length, typically changing slow frequencies more. Dynamic does not mean learning angles from sentence meaning.\tfactor, original length, target or current length\tProposed as an inference extension that can avoid fine-tuning; the engine determines when to recompute.\nyarn\nYaRN\n\tYet another RoPE extensioN method. Keep high frequencies, stretch low frequencies, blend the middle, and adjust attention magnitude.\tfactor, beta_fast, beta_slow, magnitude parameters\tThe runtime rule is deterministic. The paper discusses both fine-tuned and non-fine-tuned settings; the type alone does not identify a training recipe.\nlongrope\nLongRoPE\n\tUse different factors for different pairs. This shows Phi3 inference parameter sets; the original paper also searches dimension factors and initial-token handling.\tshort_factor, long_factor, original length\tFactors can come from offline search; the recipe also uses progressive fine-tuning and short-window recovery. Factor search is distinct from learning a cos/sin table.\nllama3\nLlama 3.1-style scaling\n\tUse wavelength bands: retain short wavelengths, stretch long wavelengths and smoothly blend the middle. llama3 names a rule, not another vocabulary.\tfactor, low_freq_factor, high_freq_factor, original length\tInference reads the model configuration to compute the cache. Selecting this name does not replace the model’s training process.",
+    "sections": [
+      "rope-rotation-code",
+      "rope-rotation",
+      "rope-apply-code",
+      "rope-calculation",
+      "rope-frequency-code",
+      "rope-position",
+      "rope-attention",
+      "rope-frequencies",
+      "rope-types",
+      "rope-sources"
+    ]
+  },
+  {
+    "width": 1280,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-init",
+    "lines": [
+      {
+        "n": "111",
+        "text": "cache = self._compute_cos_sin_cache()"
+      },
+      {
+        "n": "112",
+        "text": "# NOTE(ByronHsu): cache needs to be in FP32 for numerical stability"
+      },
+      {
+        "n": "113",
+        "text": "if not _is_cuda:"
+      },
+      {
+        "n": "114",
+        "text": "    cache = cache.to(dtype)"
+      },
+      {
+        "text": "…"
+      },
+      {
+        "n": "129",
+        "text": "self.register_buffer(\"cos_sin_cache\", cache, persistent=False)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1280,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-freq",
+    "lines": [
+      {
+        "n": "149",
+        "text": "inv_freq = 1.0 / ("
+      },
+      {
+        "n": "150",
+        "text": "    base"
+      },
+      {
+        "n": "151",
+        "text": "    ** ("
+      },
+      {
+        "n": "152",
+        "text": "        torch.arange("
+      },
+      {
+        "n": "153",
+        "text": "            0, self.rotary_dim, 2, dtype=torch.float, device=init_device"
+      },
+      {
+        "n": "154",
+        "text": "        )"
+      },
+      {
+        "n": "155",
+        "text": "        / self.rotary_dim"
+      },
+      {
+        "n": "156",
+        "text": "    )"
+      },
+      {
+        "n": "157",
+        "text": ")"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1280,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-cache",
+    "lines": [
+      {
+        "n": "164",
+        "text": "inv_freq = self._compute_inv_freq(self.base)"
+      },
+      {
+        "n": "165",
+        "text": "t = torch.arange(self.max_position_embeddings, dtype=torch.float)"
+      },
+      {
+        "n": "166",
+        "text": " "
+      },
+      {
+        "n": "167",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "168",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "169",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "170",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1280,
+    "type": "default",
+    "kind": "s8-state",
+    "boundary": "Default ignores the extension factor. The same content still exposes the original frequencies.",
+    "ratios": [
+      {
+        "text": "Pair 01.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 11.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 21.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 31.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 41.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 51.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 61.00001.00001.0000Unchanged",
+        "selected": "true",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 71.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns1.304→1.3041.304\\to1.3041.304→1.304Selected pair dot contribution−0.3316→−0.3316-0.3316\\to-0.3316−0.3316→−0.3316",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0010021.000000.00200",
+    "config": "{\n  \"rope_type\": \"default\"\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "type": "default",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Unchanged",
+      "Pair 11.00001.00001.0000Unchanged",
+      "Pair 21.00001.00001.0000Unchanged",
+      "Pair 31.00001.00001.0000Unchanged",
+      "Pair 41.00001.00001.0000Unchanged",
+      "Pair 51.00001.00001.0000Unchanged",
+      "Pair 61.00001.00001.0000Unchanged",
+      "Pair 71.00001.00001.0000Unchanged"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1280,
+    "type": "linear",
+    "kind": "source",
+    "fn": "type-linear",
+    "lines": [
+      {
+        "n": "442",
+        "text": "max_len = self.max_position_embeddings * scaling_factor"
+      },
+      {
+        "n": "443",
+        "text": "t = torch.arange(max_len, dtype=torch.float)"
+      },
+      {
+        "n": "444",
+        "text": "t = t / scaling_factor"
+      },
+      {
+        "n": "445",
+        "text": " "
+      },
+      {
+        "n": "446",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "447",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "448",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "449",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1280,
+    "type": "linear",
+    "kind": "s8-state",
+    "boundary": "Uniform slowing compresses positional differences across all pairs. It changes frequency scale, not attention complexity, and does not guarantee extension quality.",
+    "ratios": [
+      {
+        "text": "Pair 00.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 10.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 20.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 30.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 40.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 50.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 60.12500.12500.1250Uniform stretch",
+        "selected": "true",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 70.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns1.304→0.1631.304\\to0.1631.304→0.163Selected pair dot contribution−0.3316→0.5200-0.3316\\to0.5200−0.3316→0.5200",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0001221.000000.00025",
+    "config": "{\n  \"rope_type\": \"linear\",\n  \"factor\": 8\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "194.19603401313242",
+        "y": "57.39345361807902",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "type": "linear",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Uniform stretch",
+      "Pair 11.00001.00001.0000Uniform stretch",
+      "Pair 21.00001.00001.0000Uniform stretch",
+      "Pair 31.00001.00001.0000Uniform stretch",
+      "Pair 41.00001.00001.0000Uniform stretch",
+      "Pair 51.00001.00001.0000Uniform stretch",
+      "Pair 61.00001.00001.0000Uniform stretch",
+      "Pair 71.00001.00001.0000Uniform stretch"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1280,
+    "type": "dynamic",
+    "kind": "source",
+    "fn": "type-dynamic",
+    "lines": [
+      {
+        "n": "496",
+        "text": "max_len = self.max_position_embeddings * self.scaling_factor"
+      },
+      {
+        "n": "497",
+        "text": "base = self.base * ("
+      },
+      {
+        "n": "498",
+        "text": "    (self.scaling_factor * max_len / self.max_position_embeddings)"
+      },
+      {
+        "n": "499",
+        "text": "    - (self.scaling_factor - 1)"
+      },
+      {
+        "n": "500",
+        "text": ") ** (self.rotary_dim / (self.rotary_dim - 2))"
+      },
+      {
+        "n": "501",
+        "text": "inv_freq = self._compute_inv_freq(base)"
+      },
+      {
+        "n": "502",
+        "text": "t = torch.arange(max_len, dtype=torch.float)"
+      },
+      {
+        "n": "503",
+        "text": " "
+      },
+      {
+        "n": "504",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "505",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "506",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "507",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1280,
+    "type": "dynamic",
+    "kind": "s8-state",
+    "boundary": "This uses SGLang v0.5.6 precomputation: target cache length is s times the original. Another Transformers implementation updates or restores frequencies from active position_ids; these are different runtime behaviors.",
+    "ratios": [
+      {
+        "text": "Pair 01.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 10.56130.56130.5613New base",
+        "selected": "false",
+        "bar": "56.1256%"
+      },
+      {
+        "text": "Pair 20.31500.31500.3150New base",
+        "selected": "false",
+        "bar": "31.5008%"
+      },
+      {
+        "text": "Pair 30.17680.17680.1768New base",
+        "selected": "false",
+        "bar": "17.68%"
+      },
+      {
+        "text": "Pair 40.09920.09920.0992New base",
+        "selected": "false",
+        "bar": "9.923%"
+      },
+      {
+        "text": "Pair 50.05570.05570.0557New base",
+        "selected": "false",
+        "bar": "5.56934%"
+      },
+      {
+        "text": "Pair 60.03130.03130.0313New base",
+        "selected": "true",
+        "bar": "3.12582%"
+      },
+      {
+        "text": "Pair 70.01750.01750.0175New base",
+        "selected": "false",
+        "bar": "1.75439%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns1.304→0.0411.304\\to0.0411.304→0.041Selected pair dot contribution−0.3316→0.9674-0.3316\\to0.9674−0.3316→0.9674",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0000321.000000.00006",
+    "config": "{\n  \"rope_type\": \"dynamic\",\n  \"factor\": 8\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "232.22844653110582",
+        "y": "108.47135440671954",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "type": "dynamic",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Unchanged",
+      "Pair 11.00001.00001.0000New base",
+      "Pair 21.00001.00001.0000New base",
+      "Pair 31.00001.00001.0000New base",
+      "Pair 41.00001.00001.0000New base",
+      "Pair 51.00001.00001.0000New base",
+      "Pair 61.00001.00001.0000New base",
+      "Pair 71.00001.00001.0000New base"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1280,
+    "type": "yarn",
+    "kind": "source",
+    "fn": "type-yarn",
+    "lines": [
+      {
+        "n": "593",
+        "text": "inv_freq_extrapolation = 1.0 / pos_freqs"
+      },
+      {
+        "n": "594",
+        "text": "inv_freq_interpolation = 1.0 / (scaling_factor * pos_freqs)"
+      },
+      {
+        "text": "…"
+      },
+      {
+        "n": "604",
+        "text": "inv_freq_mask = ("
+      },
+      {
+        "n": "605",
+        "text": "    1"
+      },
+      {
+        "n": "606",
+        "text": "    - _yarn_linear_ramp_mask(low, high, self.rotary_dim // 2, dtype=torch.float)"
+      },
+      {
+        "n": "607",
+        "text": ") * self.extrapolation_factor"
+      },
+      {
+        "n": "608",
+        "text": "inv_freq = ("
+      },
+      {
+        "n": "609",
+        "text": "    inv_freq_interpolation * (1 - inv_freq_mask)"
+      },
+      {
+        "n": "610",
+        "text": "    + inv_freq_extrapolation * inv_freq_mask"
+      },
+      {
+        "n": "611",
+        "text": ")"
+      },
+      {
+        "n": "612",
+        "text": "return inv_freq"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1280,
+    "type": "yarn",
+    "kind": "source",
+    "fn": "type-yarn-cache",
+    "lines": [
+      {
+        "n": "619",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "620",
+        "text": "cos = freqs.cos() * self.mscale"
+      },
+      {
+        "n": "621",
+        "text": "sin = freqs.sin() * self.mscale"
+      },
+      {
+        "n": "622",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      },
+      {
+        "n": "623",
+        "text": "return cache"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1280,
+    "type": "yarn",
+    "kind": "s8-state",
+    "boundary": "Uses beta_fast=32, beta_slow=1, extrapolation_factor=attn_factor=1. Gamma transitions by pair index from retention to stretching. Amplitude a additionally multiplies dot products by a squared.",
+    "ratios": [
+      {
+        "text": "Pair 01.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 11.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 21.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 31.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 40.78130.78130.7813Blend",
+        "selected": "false",
+        "bar": "78.125%"
+      },
+      {
+        "text": "Pair 50.56250.56250.5625Blend",
+        "selected": "false",
+        "bar": "56.25%"
+      },
+      {
+        "text": "Pair 60.34380.34380.3438Blend",
+        "selected": "true",
+        "bar": "34.375%"
+      },
+      {
+        "text": "Pair 70.12500.12500.1250Stretch low",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.2079a=1.2079a=1.2079Accumulated turns1.304→0.4481.304\\to0.4481.304→0.448Selected pair dot contribution−0.3316→−1.3825-0.3316\\to-1.3825−0.3316→−1.3825",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.207940.0000011.207940.0004221.207940.00083",
+    "config": "{\n  \"rope_type\": \"yarn\",\n  \"factor\": 8,\n  \"beta_fast\": 32,\n  \"beta_slow\": 1\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "252.67525310427862",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "52.719169110932484",
+        "y": "97.15722999562426",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "type": "yarn",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Keep high",
+      "Pair 11.00001.00001.0000Keep high",
+      "Pair 21.00001.00001.0000Keep high",
+      "Pair 31.00001.00001.0000Keep high",
+      "Pair 41.00001.00001.0000Blend",
+      "Pair 51.00001.00001.0000Blend",
+      "Pair 61.00001.00001.0000Blend",
+      "Pair 71.00001.00001.0000Stretch low"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1280,
+    "type": "longrope",
+    "kind": "source",
+    "fn": "type-longrope",
+    "lines": [
+      {
+        "n": "695",
+        "text": "def _compute_inv_freq(self, rescale_factors: List[float]) -> torch.Tensor:"
+      },
+      {
+        "n": "696",
+        "text": "    rescale_factors = torch.tensor(rescale_factors, dtype=torch.float32)"
+      },
+      {
+        "n": "697",
+        "text": "    inv_freq = 1.0 / ("
+      },
+      {
+        "n": "698",
+        "text": "        rescale_factors"
+      },
+      {
+        "n": "699",
+        "text": "        * ("
+      },
+      {
+        "n": "700",
+        "text": "            self.base"
+      },
+      {
+        "n": "701",
+        "text": "            ** ("
+      },
+      {
+        "n": "702",
+        "text": "                torch.arange(0, self.rotary_dim, 2, dtype=torch.float)"
+      },
+      {
+        "n": "703",
+        "text": "                / self.rotary_dim"
+      },
+      {
+        "n": "704",
+        "text": "            )"
+      },
+      {
+        "n": "705",
+        "text": "        )"
+      },
+      {
+        "n": "706",
+        "text": "    )"
+      },
+      {
+        "n": "707",
+        "text": "    return inv_freq"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1280,
+    "type": "longrope",
+    "kind": "source",
+    "fn": "type-longrope-cache",
+    "lines": [
+      {
+        "n": "715",
+        "text": "inv_freq = self._compute_inv_freq(rescale_factors)"
+      },
+      {
+        "n": "716",
+        "text": "t = torch.arange(max_position_embeddings, dtype=torch.float)"
+      },
+      {
+        "n": "717",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "718",
+        "text": "cos = freqs.cos() * mscale"
+      },
+      {
+        "n": "719",
+        "text": "sin = freqs.sin() * mscale"
+      },
+      {
+        "n": "720",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      },
+      {
+        "n": "721",
+        "text": "return cache"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1280,
+    "type": "longrope",
+    "kind": "s8-state",
+    "boundary": "Short factors are all1; long factors are an illustrative array chosen from1 to s, not paper search results. Switching compares parameters, not request routing or initial-token handling. Both default amplitudes use the configured extension ratio.",
+    "ratios": [
+      {
+        "text": "Pair 01.00001.00001.0000Configured factor",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 10.74300.74300.7430Configured factor",
+        "selected": "false",
+        "bar": "74.2997%"
+      },
+      {
+        "text": "Pair 20.55210.55210.5521Configured factor",
+        "selected": "false",
+        "bar": "55.2059%"
+      },
+      {
+        "text": "Pair 30.41020.41020.4102Configured factor",
+        "selected": "false",
+        "bar": "41.0172%"
+      },
+      {
+        "text": "Pair 40.30480.30480.3048Configured factor",
+        "selected": "false",
+        "bar": "30.4757%"
+      },
+      {
+        "text": "Pair 50.22640.22640.2264Configured factor",
+        "selected": "false",
+        "bar": "22.6429%"
+      },
+      {
+        "text": "Pair 60.16820.16820.1682Configured factor",
+        "selected": "true",
+        "bar": "16.8237%"
+      },
+      {
+        "text": "Pair 70.12500.12500.1250Configured factor",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.1094a=1.1094a=1.1094Accumulated turns1.304→0.2191.304\\to0.2191.304→0.219Selected pair dot contribution−0.3316→0.2356-0.3316\\to0.2356−0.3316→0.2356",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.109400.0000011.109400.0001921.109400.00037",
+    "config": "{\n  \"rope_type\": \"longrope\",\n  \"short_factor\": [1,1,1,1,1,1,1,1],\n  \"long_factor\": [1,1.3459,1.8114,2.438,3.2813,4.4164,5.944,8]\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "244.29903335828897",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "168.04990000800356",
+        "y": "37.44456362801391",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "type": "longrope",
+    "kind": "short",
+    "ratios": [
+      "Pair 01.00001.00001.0000Configured factor",
+      "Pair 11.00001.00001.0000Configured factor",
+      "Pair 21.00001.00001.0000Configured factor",
+      "Pair 31.00001.00001.0000Configured factor",
+      "Pair 41.00001.00001.0000Configured factor",
+      "Pair 51.00001.00001.0000Configured factor",
+      "Pair 61.00001.00001.0000Configured factor",
+      "Pair 71.00001.00001.0000Configured factor"
+    ],
+    "metrics": "Q/K amplitudea=1.1094a=1.1094a=1.1094Accumulated turns1.304→1.3041.304\\to1.3041.304→1.304Selected pair dot contribution−0.3316→−0.4081-0.3316\\to-0.4081−0.3316→−0.4081"
+  },
+  {
+    "width": 1280,
+    "type": "longrope",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Configured factor",
+      "Pair 11.00001.00001.0000Configured factor",
+      "Pair 21.00001.00001.0000Configured factor",
+      "Pair 31.00001.00001.0000Configured factor",
+      "Pair 41.00001.00001.0000Configured factor",
+      "Pair 51.00001.00001.0000Configured factor",
+      "Pair 61.00001.00001.0000Configured factor",
+      "Pair 71.00001.00001.0000Configured factor"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1280,
+    "type": "llama3",
+    "kind": "source",
+    "fn": "type-llama3",
+    "lines": [
+      {
+        "n": "993",
+        "text": "new_freqs = torch.where("
+      },
+      {
+        "n": "994",
+        "text": "    wave_len < high_freq_wavelen,"
+      },
+      {
+        "n": "995",
+        "text": "    inv_freqs,"
+      },
+      {
+        "n": "996",
+        "text": "    torch.where("
+      },
+      {
+        "n": "997",
+        "text": "        wave_len > low_freq_wavelen,"
+      },
+      {
+        "n": "998",
+        "text": "        inv_freqs / self.scaling_factor,"
+      },
+      {
+        "n": "999",
+        "text": "        (1 - smooth) * inv_freqs / self.scaling_factor + smooth * inv_freqs,"
+      },
+      {
+        "n": "1000",
+        "text": "    ),"
+      },
+      {
+        "n": "1001",
+        "text": ")"
+      },
+      {
+        "n": "1002",
+        "text": "return new_freqs"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 1280,
+    "type": "llama3",
+    "kind": "s8-state",
+    "boundary": "Wavelength thresholds are determined by the original length, with a smooth transition between them. The shared base10000 is a comparison fixture, not actual Llama3.1 model parameters.",
+    "ratios": [
+      {
+        "text": "Pair 01.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 11.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 21.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 31.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 41.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 51.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 60.21360.21360.2136Blend",
+        "selected": "true",
+        "bar": "21.3608%"
+      },
+      {
+        "text": "Pair 70.12500.12500.1250Stretch low",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns1.304→0.2791.304\\to0.2791.304→0.279Selected pair dot contribution−0.3316→−0.1781-0.3316\\to-0.1781−0.3316→−0.1781",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0002121.000000.00043",
+    "config": "{\n  \"rope_type\": \"llama3\",\n  \"factor\": 8,\n  \"low_freq_factor\": 1,\n  \"high_freq_factor\": 4,\n  \"original_max_position_embeddings\": 8192\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "134.85970746388503",
+        "y": "46.359271034257105",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "type": "llama3",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Keep high",
+      "Pair 11.00001.00001.0000Keep high",
+      "Pair 21.00001.00001.0000Keep high",
+      "Pair 31.00001.00001.0000Keep high",
+      "Pair 41.00001.00001.0000Keep high",
+      "Pair 51.00001.00001.0000Keep high",
+      "Pair 61.00001.00001.0000Blend",
+      "Pair 71.00001.00001.0000Stretch low"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 1280,
+    "kind": "share",
+    "url": "http://127.0.0.1:5174/#rope?section=rope-types&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22RoPE.config%22%3A%7B%22x%22%3A3%2C%22y%22%3A2%2C%22angle%22%3A30%2C%22position%22%3A1%2C%22gap%22%3A2%2C%22shift%22%3A3%2C%22content%22%3A%22aligned%22%2C%22distance%22%3A6%2C%22attentionRoPE%22%3Atrue%2C%22attentionContent%22%3A%22mixed%22%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22base%22%2C%22query%22%3A1%2C%22shift%22%3A0%7D%2C%22RoPE.typesConfig%22%3A%7B%22type%22%3A%22longrope%22%2C%22factor%22%3A8%2C%22pair%22%3A7%2C%22gap%22%3A32768%2C%22table%22%3A%22short%22%7D%7D%7D",
+    "type": "longrope",
+    "factor": "8",
+    "table": "short",
+    "gap": "32768",
+    "pair7": "true"
+  },
+  {
+    "width": 1280,
+    "kind": "reset",
+    "type": "linear",
+    "factor": "4",
+    "gap": "8192",
+    "pair6": "true",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "width": 390,
+    "lang": "en",
+    "theme": "dark",
+    "kind": "initial",
+    "catalog": "defaultStandard RoPE\nPreset frequencies; each angle is position times frequency.\nrope_theta, rotary dimension\nAngles are computed. The weights producing Q/K/V are still trained normally.\nlinearLinear position interpolation\nDivide all positions by s, equivalently all frequencies by s. Linear refers to position scaling, not Linear Attention.\nfactor\nThe scaling formula is deterministic; the original position-interpolation extension recipe included continued training.\ndynamicDynamic NTK scaling\nChoose a new frequency base using length, typically changing slow frequencies more. Dynamic does not mean learning angles from sentence meaning.\nfactor, original length, target or current length\nProposed as an inference extension that can avoid fine-tuning; the engine determines when to recompute.\nyarnYaRN\nYet another RoPE extensioN method. Keep high frequencies, stretch low frequencies, blend the middle, and adjust attention magnitude.\nfactor, beta_fast, beta_slow, magnitude parameters\nThe runtime rule is deterministic. The paper discusses both fine-tuned and non-fine-tuned settings; the type alone does not identify a training recipe.\nlongropeLongRoPE\nUse different factors for different pairs. This shows Phi3 inference parameter sets; the original paper also searches dimension factors and initial-token handling.\nshort_factor, long_factor, original length\nFactors can come from offline search; the recipe also uses progressive fine-tuning and short-window recovery. Factor search is distinct from learning a cos/sin table.\nllama3Llama 3.1-style scaling\nUse wavelength bands: retain short wavelengths, stretch long wavelengths and smoothly blend the middle. llama3 names a rule, not another vocabulary.\nfactor, low_freq_factor, high_freq_factor, original length\nInference reads the model configuration to compute the cache. Selecting this name does not replace the model’s training process.",
+    "sections": [
+      "rope-rotation-code",
+      "rope-rotation",
+      "rope-apply-code",
+      "rope-calculation",
+      "rope-frequency-code",
+      "rope-position",
+      "rope-attention",
+      "rope-frequencies",
+      "rope-types",
+      "rope-sources"
+    ]
+  },
+  {
+    "width": 390,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-init",
+    "lines": [
+      {
+        "n": "111",
+        "text": "cache = self._compute_cos_sin_cache()"
+      },
+      {
+        "n": "112",
+        "text": "# NOTE(ByronHsu): cache needs to be in FP32 for numerical stability"
+      },
+      {
+        "n": "113",
+        "text": "if not _is_cuda:"
+      },
+      {
+        "n": "114",
+        "text": "    cache = cache.to(dtype)"
+      },
+      {
+        "text": "…"
+      },
+      {
+        "n": "129",
+        "text": "self.register_buffer(\"cos_sin_cache\", cache, persistent=False)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 390,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-freq",
+    "lines": [
+      {
+        "n": "149",
+        "text": "inv_freq = 1.0 / ("
+      },
+      {
+        "n": "150",
+        "text": "    base"
+      },
+      {
+        "n": "151",
+        "text": "    ** ("
+      },
+      {
+        "n": "152",
+        "text": "        torch.arange("
+      },
+      {
+        "n": "153",
+        "text": "            0, self.rotary_dim, 2, dtype=torch.float, device=init_device"
+      },
+      {
+        "n": "154",
+        "text": "        )"
+      },
+      {
+        "n": "155",
+        "text": "        / self.rotary_dim"
+      },
+      {
+        "n": "156",
+        "text": "    )"
+      },
+      {
+        "n": "157",
+        "text": ")"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 390,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-cache",
+    "lines": [
+      {
+        "n": "164",
+        "text": "inv_freq = self._compute_inv_freq(self.base)"
+      },
+      {
+        "n": "165",
+        "text": "t = torch.arange(self.max_position_embeddings, dtype=torch.float)"
+      },
+      {
+        "n": "166",
+        "text": " "
+      },
+      {
+        "n": "167",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "168",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "169",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "170",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 390,
+    "type": "default",
+    "kind": "s8-state",
+    "boundary": "Default ignores the extension factor. The same content still exposes the original frequencies.",
+    "ratios": [
+      {
+        "text": "Pair 01.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 11.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 21.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 31.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 41.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 51.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 61.00001.00001.0000Unchanged",
+        "selected": "true",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 71.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns1.304→1.3041.304\\to1.3041.304→1.304Selected pair dot contribution−0.3316→−0.3316-0.3316\\to-0.3316−0.3316→−0.3316",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0010021.000000.00200",
+    "config": "{\n  \"rope_type\": \"default\"\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "default",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Unchanged",
+      "Pair 11.00001.00001.0000Unchanged",
+      "Pair 21.00001.00001.0000Unchanged",
+      "Pair 31.00001.00001.0000Unchanged",
+      "Pair 41.00001.00001.0000Unchanged",
+      "Pair 51.00001.00001.0000Unchanged",
+      "Pair 61.00001.00001.0000Unchanged",
+      "Pair 71.00001.00001.0000Unchanged"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 390,
+    "type": "linear",
+    "kind": "source",
+    "fn": "type-linear",
+    "lines": [
+      {
+        "n": "442",
+        "text": "max_len = self.max_position_embeddings * scaling_factor"
+      },
+      {
+        "n": "443",
+        "text": "t = torch.arange(max_len, dtype=torch.float)"
+      },
+      {
+        "n": "444",
+        "text": "t = t / scaling_factor"
+      },
+      {
+        "n": "445",
+        "text": " "
+      },
+      {
+        "n": "446",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "447",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "448",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "449",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 390,
+    "type": "linear",
+    "kind": "s8-state",
+    "boundary": "Uniform slowing compresses positional differences across all pairs. It changes frequency scale, not attention complexity, and does not guarantee extension quality.",
+    "ratios": [
+      {
+        "text": "Pair 00.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 10.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 20.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 30.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 40.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 50.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 60.12500.12500.1250Uniform stretch",
+        "selected": "true",
+        "bar": "12.5%"
+      },
+      {
+        "text": "Pair 70.12500.12500.1250Uniform stretch",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns1.304→0.1631.304\\to0.1631.304→0.163Selected pair dot contribution−0.3316→0.5200-0.3316\\to0.5200−0.3316→0.5200",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0001221.000000.00025",
+    "config": "{\n  \"rope_type\": \"linear\",\n  \"factor\": 8\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "194.19603401313242",
+        "y": "57.39345361807902",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "linear",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Uniform stretch",
+      "Pair 11.00001.00001.0000Uniform stretch",
+      "Pair 21.00001.00001.0000Uniform stretch",
+      "Pair 31.00001.00001.0000Uniform stretch",
+      "Pair 41.00001.00001.0000Uniform stretch",
+      "Pair 51.00001.00001.0000Uniform stretch",
+      "Pair 61.00001.00001.0000Uniform stretch",
+      "Pair 71.00001.00001.0000Uniform stretch"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 390,
+    "type": "dynamic",
+    "kind": "source",
+    "fn": "type-dynamic",
+    "lines": [
+      {
+        "n": "496",
+        "text": "max_len = self.max_position_embeddings * self.scaling_factor"
+      },
+      {
+        "n": "497",
+        "text": "base = self.base * ("
+      },
+      {
+        "n": "498",
+        "text": "    (self.scaling_factor * max_len / self.max_position_embeddings)"
+      },
+      {
+        "n": "499",
+        "text": "    - (self.scaling_factor - 1)"
+      },
+      {
+        "n": "500",
+        "text": ") ** (self.rotary_dim / (self.rotary_dim - 2))"
+      },
+      {
+        "n": "501",
+        "text": "inv_freq = self._compute_inv_freq(base)"
+      },
+      {
+        "n": "502",
+        "text": "t = torch.arange(max_len, dtype=torch.float)"
+      },
+      {
+        "n": "503",
+        "text": " "
+      },
+      {
+        "n": "504",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "505",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "506",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "507",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 390,
+    "type": "dynamic",
+    "kind": "s8-state",
+    "boundary": "This uses SGLang v0.5.6 precomputation: target cache length is s times the original. Another Transformers implementation updates or restores frequencies from active position_ids; these are different runtime behaviors.",
+    "ratios": [
+      {
+        "text": "Pair 01.00001.00001.0000Unchanged",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 10.56130.56130.5613New base",
+        "selected": "false",
+        "bar": "56.1256%"
+      },
+      {
+        "text": "Pair 20.31500.31500.3150New base",
+        "selected": "false",
+        "bar": "31.5008%"
+      },
+      {
+        "text": "Pair 30.17680.17680.1768New base",
+        "selected": "false",
+        "bar": "17.68%"
+      },
+      {
+        "text": "Pair 40.09920.09920.0992New base",
+        "selected": "false",
+        "bar": "9.923%"
+      },
+      {
+        "text": "Pair 50.05570.05570.0557New base",
+        "selected": "false",
+        "bar": "5.56934%"
+      },
+      {
+        "text": "Pair 60.03130.03130.0313New base",
+        "selected": "true",
+        "bar": "3.12582%"
+      },
+      {
+        "text": "Pair 70.01750.01750.0175New base",
+        "selected": "false",
+        "bar": "1.75439%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns1.304→0.0411.304\\to0.0411.304→0.041Selected pair dot contribution−0.3316→0.9674-0.3316\\to0.9674−0.3316→0.9674",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0000321.000000.00006",
+    "config": "{\n  \"rope_type\": \"dynamic\",\n  \"factor\": 8\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "232.22844653110582",
+        "y": "108.47135440671954",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "dynamic",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Unchanged",
+      "Pair 11.00001.00001.0000New base",
+      "Pair 21.00001.00001.0000New base",
+      "Pair 31.00001.00001.0000New base",
+      "Pair 41.00001.00001.0000New base",
+      "Pair 51.00001.00001.0000New base",
+      "Pair 61.00001.00001.0000New base",
+      "Pair 71.00001.00001.0000New base"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 390,
+    "type": "yarn",
+    "kind": "source",
+    "fn": "type-yarn",
+    "lines": [
+      {
+        "n": "593",
+        "text": "inv_freq_extrapolation = 1.0 / pos_freqs"
+      },
+      {
+        "n": "594",
+        "text": "inv_freq_interpolation = 1.0 / (scaling_factor * pos_freqs)"
+      },
+      {
+        "text": "…"
+      },
+      {
+        "n": "604",
+        "text": "inv_freq_mask = ("
+      },
+      {
+        "n": "605",
+        "text": "    1"
+      },
+      {
+        "n": "606",
+        "text": "    - _yarn_linear_ramp_mask(low, high, self.rotary_dim // 2, dtype=torch.float)"
+      },
+      {
+        "n": "607",
+        "text": ") * self.extrapolation_factor"
+      },
+      {
+        "n": "608",
+        "text": "inv_freq = ("
+      },
+      {
+        "n": "609",
+        "text": "    inv_freq_interpolation * (1 - inv_freq_mask)"
+      },
+      {
+        "n": "610",
+        "text": "    + inv_freq_extrapolation * inv_freq_mask"
+      },
+      {
+        "n": "611",
+        "text": ")"
+      },
+      {
+        "n": "612",
+        "text": "return inv_freq"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 390,
+    "type": "yarn",
+    "kind": "source",
+    "fn": "type-yarn-cache",
+    "lines": [
+      {
+        "n": "619",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "620",
+        "text": "cos = freqs.cos() * self.mscale"
+      },
+      {
+        "n": "621",
+        "text": "sin = freqs.sin() * self.mscale"
+      },
+      {
+        "n": "622",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      },
+      {
+        "n": "623",
+        "text": "return cache"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 390,
+    "type": "yarn",
+    "kind": "s8-state",
+    "boundary": "Uses beta_fast=32, beta_slow=1, extrapolation_factor=attn_factor=1. Gamma transitions by pair index from retention to stretching. Amplitude a additionally multiplies dot products by a squared.",
+    "ratios": [
+      {
+        "text": "Pair 01.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 11.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 21.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 31.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 40.78130.78130.7813Blend",
+        "selected": "false",
+        "bar": "78.125%"
+      },
+      {
+        "text": "Pair 50.56250.56250.5625Blend",
+        "selected": "false",
+        "bar": "56.25%"
+      },
+      {
+        "text": "Pair 60.34380.34380.3438Blend",
+        "selected": "true",
+        "bar": "34.375%"
+      },
+      {
+        "text": "Pair 70.12500.12500.1250Stretch low",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.2079a=1.2079a=1.2079Accumulated turns1.304→0.4481.304\\to0.4481.304→0.448Selected pair dot contribution−0.3316→−1.3825-0.3316\\to-1.3825−0.3316→−1.3825",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.207940.0000011.207940.0004221.207940.00083",
+    "config": "{\n  \"rope_type\": \"yarn\",\n  \"factor\": 8,\n  \"beta_fast\": 32,\n  \"beta_slow\": 1\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "252.67525310427862",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "52.719169110932484",
+        "y": "97.15722999562426",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "yarn",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Keep high",
+      "Pair 11.00001.00001.0000Keep high",
+      "Pair 21.00001.00001.0000Keep high",
+      "Pair 31.00001.00001.0000Keep high",
+      "Pair 41.00001.00001.0000Blend",
+      "Pair 51.00001.00001.0000Blend",
+      "Pair 61.00001.00001.0000Blend",
+      "Pair 71.00001.00001.0000Stretch low"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 390,
+    "type": "longrope",
+    "kind": "source",
+    "fn": "type-longrope",
+    "lines": [
+      {
+        "n": "695",
+        "text": "def _compute_inv_freq(self, rescale_factors: List[float]) -> torch.Tensor:"
+      },
+      {
+        "n": "696",
+        "text": "    rescale_factors = torch.tensor(rescale_factors, dtype=torch.float32)"
+      },
+      {
+        "n": "697",
+        "text": "    inv_freq = 1.0 / ("
+      },
+      {
+        "n": "698",
+        "text": "        rescale_factors"
+      },
+      {
+        "n": "699",
+        "text": "        * ("
+      },
+      {
+        "n": "700",
+        "text": "            self.base"
+      },
+      {
+        "n": "701",
+        "text": "            ** ("
+      },
+      {
+        "n": "702",
+        "text": "                torch.arange(0, self.rotary_dim, 2, dtype=torch.float)"
+      },
+      {
+        "n": "703",
+        "text": "                / self.rotary_dim"
+      },
+      {
+        "n": "704",
+        "text": "            )"
+      },
+      {
+        "n": "705",
+        "text": "        )"
+      },
+      {
+        "n": "706",
+        "text": "    )"
+      },
+      {
+        "n": "707",
+        "text": "    return inv_freq"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 390,
+    "type": "longrope",
+    "kind": "source",
+    "fn": "type-longrope-cache",
+    "lines": [
+      {
+        "n": "715",
+        "text": "inv_freq = self._compute_inv_freq(rescale_factors)"
+      },
+      {
+        "n": "716",
+        "text": "t = torch.arange(max_position_embeddings, dtype=torch.float)"
+      },
+      {
+        "n": "717",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "718",
+        "text": "cos = freqs.cos() * mscale"
+      },
+      {
+        "n": "719",
+        "text": "sin = freqs.sin() * mscale"
+      },
+      {
+        "n": "720",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      },
+      {
+        "n": "721",
+        "text": "return cache"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 390,
+    "type": "longrope",
+    "kind": "s8-state",
+    "boundary": "Short factors are all1; long factors are an illustrative array chosen from1 to s, not paper search results. Switching compares parameters, not request routing or initial-token handling. Both default amplitudes use the configured extension ratio.",
+    "ratios": [
+      {
+        "text": "Pair 01.00001.00001.0000Configured factor",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 10.74300.74300.7430Configured factor",
+        "selected": "false",
+        "bar": "74.2997%"
+      },
+      {
+        "text": "Pair 20.55210.55210.5521Configured factor",
+        "selected": "false",
+        "bar": "55.2059%"
+      },
+      {
+        "text": "Pair 30.41020.41020.4102Configured factor",
+        "selected": "false",
+        "bar": "41.0172%"
+      },
+      {
+        "text": "Pair 40.30480.30480.3048Configured factor",
+        "selected": "false",
+        "bar": "30.4757%"
+      },
+      {
+        "text": "Pair 50.22640.22640.2264Configured factor",
+        "selected": "false",
+        "bar": "22.6429%"
+      },
+      {
+        "text": "Pair 60.16820.16820.1682Configured factor",
+        "selected": "true",
+        "bar": "16.8237%"
+      },
+      {
+        "text": "Pair 70.12500.12500.1250Configured factor",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.1094a=1.1094a=1.1094Accumulated turns1.304→0.2191.304\\to0.2191.304→0.219Selected pair dot contribution−0.3316→0.2356-0.3316\\to0.2356−0.3316→0.2356",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.109400.0000011.109400.0001921.109400.00037",
+    "config": "{\n  \"rope_type\": \"longrope\",\n  \"short_factor\": [1,1,1,1,1,1,1,1],\n  \"long_factor\": [1,1.3459,1.8114,2.438,3.2813,4.4164,5.944,8]\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "244.29903335828897",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "168.04990000800356",
+        "y": "37.44456362801391",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "longrope",
+    "kind": "short",
+    "ratios": [
+      "Pair 01.00001.00001.0000Configured factor",
+      "Pair 11.00001.00001.0000Configured factor",
+      "Pair 21.00001.00001.0000Configured factor",
+      "Pair 31.00001.00001.0000Configured factor",
+      "Pair 41.00001.00001.0000Configured factor",
+      "Pair 51.00001.00001.0000Configured factor",
+      "Pair 61.00001.00001.0000Configured factor",
+      "Pair 71.00001.00001.0000Configured factor"
+    ],
+    "metrics": "Q/K amplitudea=1.1094a=1.1094a=1.1094Accumulated turns1.304→1.3041.304\\to1.3041.304→1.304Selected pair dot contribution−0.3316→−0.4081-0.3316\\to-0.4081−0.3316→−0.4081"
+  },
+  {
+    "width": 390,
+    "type": "longrope",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Configured factor",
+      "Pair 11.00001.00001.0000Configured factor",
+      "Pair 21.00001.00001.0000Configured factor",
+      "Pair 31.00001.00001.0000Configured factor",
+      "Pair 41.00001.00001.0000Configured factor",
+      "Pair 51.00001.00001.0000Configured factor",
+      "Pair 61.00001.00001.0000Configured factor",
+      "Pair 71.00001.00001.0000Configured factor"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 390,
+    "type": "llama3",
+    "kind": "source",
+    "fn": "type-llama3",
+    "lines": [
+      {
+        "n": "993",
+        "text": "new_freqs = torch.where("
+      },
+      {
+        "n": "994",
+        "text": "    wave_len < high_freq_wavelen,"
+      },
+      {
+        "n": "995",
+        "text": "    inv_freqs,"
+      },
+      {
+        "n": "996",
+        "text": "    torch.where("
+      },
+      {
+        "n": "997",
+        "text": "        wave_len > low_freq_wavelen,"
+      },
+      {
+        "n": "998",
+        "text": "        inv_freqs / self.scaling_factor,"
+      },
+      {
+        "n": "999",
+        "text": "        (1 - smooth) * inv_freqs / self.scaling_factor + smooth * inv_freqs,"
+      },
+      {
+        "n": "1000",
+        "text": "    ),"
+      },
+      {
+        "n": "1001",
+        "text": ")"
+      },
+      {
+        "n": "1002",
+        "text": "return new_freqs"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 390,
+    "type": "llama3",
+    "kind": "s8-state",
+    "boundary": "Wavelength thresholds are determined by the original length, with a smooth transition between them. The shared base10000 is a comparison fixture, not actual Llama3.1 model parameters.",
+    "ratios": [
+      {
+        "text": "Pair 01.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 11.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 21.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 31.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 41.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 51.00001.00001.0000Keep high",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "Pair 60.21360.21360.2136Blend",
+        "selected": "true",
+        "bar": "21.3608%"
+      },
+      {
+        "text": "Pair 70.12500.12500.1250Stretch low",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns1.304→0.2791.304\\to0.2791.304→0.279Selected pair dot contribution−0.3316→−0.1781-0.3316\\to-0.1781−0.3316→−0.1781",
+    "cache": "PositionCm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0002121.000000.00043",
+    "config": "{\n  \"rope_type\": \"llama3\",\n  \"factor\": 8,\n  \"low_freq_factor\": 1,\n  \"high_freq_factor\": 4,\n  \"original_max_position_embeddings\": 8192\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(174, 189, 209)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(147, 197, 253)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "134.85970746388503",
+        "y": "46.359271034257105",
+        "color": "rgb(192, 132, 252)"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "llama3",
+    "kind": "identity",
+    "ratios": [
+      "Pair 01.00001.00001.0000Keep high",
+      "Pair 11.00001.00001.0000Keep high",
+      "Pair 21.00001.00001.0000Keep high",
+      "Pair 31.00001.00001.0000Keep high",
+      "Pair 41.00001.00001.0000Keep high",
+      "Pair 51.00001.00001.0000Keep high",
+      "Pair 61.00001.00001.0000Blend",
+      "Pair 71.00001.00001.0000Stretch low"
+    ],
+    "metrics": "Q/K amplitudea=1.0000a=1.0000a=1.0000Accumulated turns0.000→0.0000.000\\to0.0000.000→0.000Selected pair dot contribution1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 390,
+    "kind": "share",
+    "url": "http://127.0.0.1:5174/#rope?section=rope-types&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22RoPE.config%22%3A%7B%22x%22%3A3%2C%22y%22%3A2%2C%22angle%22%3A30%2C%22position%22%3A1%2C%22gap%22%3A2%2C%22shift%22%3A3%2C%22content%22%3A%22aligned%22%2C%22distance%22%3A6%2C%22attentionRoPE%22%3Atrue%2C%22attentionContent%22%3A%22mixed%22%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22base%22%2C%22query%22%3A1%2C%22shift%22%3A0%7D%2C%22RoPE.typesConfig%22%3A%7B%22type%22%3A%22longrope%22%2C%22factor%22%3A8%2C%22pair%22%3A7%2C%22gap%22%3A32768%2C%22table%22%3A%22short%22%7D%7D%7D",
+    "type": "longrope",
+    "factor": "8",
+    "table": "short",
+    "gap": "32768",
+    "pair7": "true"
+  },
+  {
+    "width": 390,
+    "kind": "reset",
+    "type": "linear",
+    "factor": "4",
+    "gap": "8192",
+    "pair6": "true",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "width": 320,
+    "lang": "zh",
+    "theme": "light",
+    "kind": "initial",
+    "catalog": "default标准 RoPE\n每组使用预设频率，角度等于位置乘频率。\nrope_theta、旋转维度\n角度表按公式生成；产生 Q/K/V 的权重仍照常训练。\nlinear线性位置插值\n所有位置统一除以倍数 s，等价于所有频率都除以 s。linear 指位置的线性缩放，不是 Linear Attention。\nfactor\n缩放公式本身无需训练；原始位置插值扩窗方案结合了继续训练。\ndynamicDynamic NTK 缩放（NTK：神经切线核）\n根据长度选择新的频率基数；慢频率通常改变更多。dynamic 不表示根据句子的语义学习角度。\nfactor、原始长度、目标或当前长度\n最初是可不微调的推理扩展技术；具体何时重算，依引擎实现而定。\nyarnYaRN\nYet another RoPE extensioN method。高频保留、低频拉伸、中间混合，并额外调整注意力的幅度尺度。\nfactor、beta_fast、beta_slow、幅度参数\n计算规则是确定的。论文同时讨论了微调和不微调场景，不能仅凭 type 判断是否训练。\nlongropeLongRoPE\n不同分量组使用不同倍率。这里展示 Phi3 推理中的短表/长表参数集；原论文还搜索维度倍率和起始 token 的处理。\nshort_factor、long_factor、原始长度\n系数可以通过离线搜索选择；原方法也结合渐进微调与短窗恢复。搜索系数不等于训练 cos/sin 表。\nllama3Llama 3.1 式缩放\n按原频率的波长分段：短波长保持，长波长拉伸，中间平滑过渡。llama3 是方案标识，不是另一个词表。\nfactor、low_freq_factor、high_freq_factor、原始长度\n推理读取模型配套配置来算表；选择这个名字不能替代模型原有的训练过程。",
+    "sections": [
+      "rope-rotation-code",
+      "rope-rotation",
+      "rope-apply-code",
+      "rope-calculation",
+      "rope-frequency-code",
+      "rope-position",
+      "rope-attention",
+      "rope-frequencies",
+      "rope-types",
+      "rope-sources"
+    ]
+  },
+  {
+    "width": 320,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-init",
+    "lines": [
+      {
+        "n": "111",
+        "text": "cache = self._compute_cos_sin_cache()"
+      },
+      {
+        "n": "112",
+        "text": "# NOTE(ByronHsu): cache needs to be in FP32 for numerical stability"
+      },
+      {
+        "n": "113",
+        "text": "if not _is_cuda:"
+      },
+      {
+        "n": "114",
+        "text": "    cache = cache.to(dtype)"
+      },
+      {
+        "text": "…"
+      },
+      {
+        "n": "129",
+        "text": "self.register_buffer(\"cos_sin_cache\", cache, persistent=False)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 320,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-freq",
+    "lines": [
+      {
+        "n": "149",
+        "text": "inv_freq = 1.0 / ("
+      },
+      {
+        "n": "150",
+        "text": "    base"
+      },
+      {
+        "n": "151",
+        "text": "    ** ("
+      },
+      {
+        "n": "152",
+        "text": "        torch.arange("
+      },
+      {
+        "n": "153",
+        "text": "            0, self.rotary_dim, 2, dtype=torch.float, device=init_device"
+      },
+      {
+        "n": "154",
+        "text": "        )"
+      },
+      {
+        "n": "155",
+        "text": "        / self.rotary_dim"
+      },
+      {
+        "n": "156",
+        "text": "    )"
+      },
+      {
+        "n": "157",
+        "text": ")"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 320,
+    "type": "default",
+    "kind": "source",
+    "fn": "rope-cache",
+    "lines": [
+      {
+        "n": "164",
+        "text": "inv_freq = self._compute_inv_freq(self.base)"
+      },
+      {
+        "n": "165",
+        "text": "t = torch.arange(self.max_position_embeddings, dtype=torch.float)"
+      },
+      {
+        "n": "166",
+        "text": " "
+      },
+      {
+        "n": "167",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "168",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "169",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "170",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 320,
+    "type": "default",
+    "kind": "s8-state",
+    "boundary": "default 不使用扩展倍数；下面仍可用同一组内容观察原始频率。",
+    "ratios": [
+      {
+        "text": "分量组 01.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 11.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 21.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 31.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 41.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 51.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 61.00001.00001.0000不变",
+        "selected": "true",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 71.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数1.304→1.3041.304\\to1.3041.304→1.304所选组的点积贡献−0.3316→−0.3316-0.3316\\to-0.3316−0.3316→−0.3316",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0010021.000000.00200",
+    "config": "{\n  \"rope_type\": \"default\"\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "default",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000不变",
+      "分量组 11.00001.00001.0000不变",
+      "分量组 21.00001.00001.0000不变",
+      "分量组 31.00001.00001.0000不变",
+      "分量组 41.00001.00001.0000不变",
+      "分量组 51.00001.00001.0000不变",
+      "分量组 61.00001.00001.0000不变",
+      "分量组 71.00001.00001.0000不变"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 320,
+    "type": "linear",
+    "kind": "source",
+    "fn": "type-linear",
+    "lines": [
+      {
+        "n": "442",
+        "text": "max_len = self.max_position_embeddings * scaling_factor"
+      },
+      {
+        "n": "443",
+        "text": "t = torch.arange(max_len, dtype=torch.float)"
+      },
+      {
+        "n": "444",
+        "text": "t = t / scaling_factor"
+      },
+      {
+        "n": "445",
+        "text": " "
+      },
+      {
+        "n": "446",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "447",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "448",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "449",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 320,
+    "type": "linear",
+    "kind": "s8-state",
+    "boundary": "统一变慢会压缩各组的位置差异。它改变频率尺度，不改变注意力计算复杂度，也不保证扩窗质量。",
+    "ratios": [
+      {
+        "text": "分量组 00.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 10.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 20.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 30.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 40.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 50.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 60.12500.12500.1250统一拉伸",
+        "selected": "true",
+        "bar": "12.5%"
+      },
+      {
+        "text": "分量组 70.12500.12500.1250统一拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数1.304→0.1631.304\\to0.1631.304→0.163所选组的点积贡献−0.3316→0.5200-0.3316\\to0.5200−0.3316→0.5200",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0001221.000000.00025",
+    "config": "{\n  \"rope_type\": \"linear\",\n  \"factor\": 8\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "194.19603401313242",
+        "y": "57.39345361807902",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "linear",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000统一拉伸",
+      "分量组 11.00001.00001.0000统一拉伸",
+      "分量组 21.00001.00001.0000统一拉伸",
+      "分量组 31.00001.00001.0000统一拉伸",
+      "分量组 41.00001.00001.0000统一拉伸",
+      "分量组 51.00001.00001.0000统一拉伸",
+      "分量组 61.00001.00001.0000统一拉伸",
+      "分量组 71.00001.00001.0000统一拉伸"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 320,
+    "type": "dynamic",
+    "kind": "source",
+    "fn": "type-dynamic",
+    "lines": [
+      {
+        "n": "496",
+        "text": "max_len = self.max_position_embeddings * self.scaling_factor"
+      },
+      {
+        "n": "497",
+        "text": "base = self.base * ("
+      },
+      {
+        "n": "498",
+        "text": "    (self.scaling_factor * max_len / self.max_position_embeddings)"
+      },
+      {
+        "n": "499",
+        "text": "    - (self.scaling_factor - 1)"
+      },
+      {
+        "n": "500",
+        "text": ") ** (self.rotary_dim / (self.rotary_dim - 2))"
+      },
+      {
+        "n": "501",
+        "text": "inv_freq = self._compute_inv_freq(base)"
+      },
+      {
+        "n": "502",
+        "text": "t = torch.arange(max_len, dtype=torch.float)"
+      },
+      {
+        "n": "503",
+        "text": " "
+      },
+      {
+        "n": "504",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "505",
+        "text": "cos = freqs.cos()"
+      },
+      {
+        "n": "506",
+        "text": "sin = freqs.sin()"
+      },
+      {
+        "n": "507",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 320,
+    "type": "dynamic",
+    "kind": "s8-state",
+    "boundary": "本例严格采用 SGLang v0.5.6 的预缓存实现：目标长度固定为 s 倍原长度。Transformers 的另一实现会根据当前 position_ids 更新或恢复频率，两者不能混为同一个运行过程。",
+    "ratios": [
+      {
+        "text": "分量组 01.00001.00001.0000不变",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 10.56130.56130.5613改基数",
+        "selected": "false",
+        "bar": "56.1256%"
+      },
+      {
+        "text": "分量组 20.31500.31500.3150改基数",
+        "selected": "false",
+        "bar": "31.5008%"
+      },
+      {
+        "text": "分量组 30.17680.17680.1768改基数",
+        "selected": "false",
+        "bar": "17.68%"
+      },
+      {
+        "text": "分量组 40.09920.09920.0992改基数",
+        "selected": "false",
+        "bar": "9.923%"
+      },
+      {
+        "text": "分量组 50.05570.05570.0557改基数",
+        "selected": "false",
+        "bar": "5.56934%"
+      },
+      {
+        "text": "分量组 60.03130.03130.0313改基数",
+        "selected": "true",
+        "bar": "3.12582%"
+      },
+      {
+        "text": "分量组 70.01750.01750.0175改基数",
+        "selected": "false",
+        "bar": "1.75439%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数1.304→0.0411.304\\to0.0411.304→0.041所选组的点积贡献−0.3316→0.9674-0.3316\\to0.9674−0.3316→0.9674",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0000321.000000.00006",
+    "config": "{\n  \"rope_type\": \"dynamic\",\n  \"factor\": 8\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "232.22844653110582",
+        "y": "108.47135440671954",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "dynamic",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000不变",
+      "分量组 11.00001.00001.0000改基数",
+      "分量组 21.00001.00001.0000改基数",
+      "分量组 31.00001.00001.0000改基数",
+      "分量组 41.00001.00001.0000改基数",
+      "分量组 51.00001.00001.0000改基数",
+      "分量组 61.00001.00001.0000改基数",
+      "分量组 71.00001.00001.0000改基数"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 320,
+    "type": "yarn",
+    "kind": "source",
+    "fn": "type-yarn",
+    "lines": [
+      {
+        "n": "593",
+        "text": "inv_freq_extrapolation = 1.0 / pos_freqs"
+      },
+      {
+        "n": "594",
+        "text": "inv_freq_interpolation = 1.0 / (scaling_factor * pos_freqs)"
+      },
+      {
+        "text": "…"
+      },
+      {
+        "n": "604",
+        "text": "inv_freq_mask = ("
+      },
+      {
+        "n": "605",
+        "text": "    1"
+      },
+      {
+        "n": "606",
+        "text": "    - _yarn_linear_ramp_mask(low, high, self.rotary_dim // 2, dtype=torch.float)"
+      },
+      {
+        "n": "607",
+        "text": ") * self.extrapolation_factor"
+      },
+      {
+        "n": "608",
+        "text": "inv_freq = ("
+      },
+      {
+        "n": "609",
+        "text": "    inv_freq_interpolation * (1 - inv_freq_mask)"
+      },
+      {
+        "n": "610",
+        "text": "    + inv_freq_extrapolation * inv_freq_mask"
+      },
+      {
+        "n": "611",
+        "text": ")"
+      },
+      {
+        "n": "612",
+        "text": "return inv_freq"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 320,
+    "type": "yarn",
+    "kind": "source",
+    "fn": "type-yarn-cache",
+    "lines": [
+      {
+        "n": "619",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "620",
+        "text": "cos = freqs.cos() * self.mscale"
+      },
+      {
+        "n": "621",
+        "text": "sin = freqs.sin() * self.mscale"
+      },
+      {
+        "n": "622",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      },
+      {
+        "n": "623",
+        "text": "return cache"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 320,
+    "type": "yarn",
+    "kind": "s8-state",
+    "boundary": "本例使用 beta_fast=32、beta_slow=1、extrapolation_factor=attn_factor=1。γ 按组索引从保留逐渐过渡到拉伸。额外幅度也会改变点积的尺度。",
+    "ratios": [
+      {
+        "text": "分量组 01.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 11.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 21.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 31.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 40.78130.78130.7813过渡混合",
+        "selected": "false",
+        "bar": "78.125%"
+      },
+      {
+        "text": "分量组 50.56250.56250.5625过渡混合",
+        "selected": "false",
+        "bar": "56.25%"
+      },
+      {
+        "text": "分量组 60.34380.34380.3438过渡混合",
+        "selected": "true",
+        "bar": "34.375%"
+      },
+      {
+        "text": "分量组 70.12500.12500.1250低频拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.2079a=1.2079a=1.2079累计旋转圈数1.304→0.4481.304\\to0.4481.304→0.448所选组的点积贡献−0.3316→−1.3825-0.3316\\to-1.3825−0.3316→−1.3825",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.207940.0000011.207940.0004221.207940.00083",
+    "config": "{\n  \"rope_type\": \"yarn\",\n  \"factor\": 8,\n  \"beta_fast\": 32,\n  \"beta_slow\": 1\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "252.67525310427862",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "52.719169110932484",
+        "y": "97.15722999562426",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "yarn",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000高频保留",
+      "分量组 11.00001.00001.0000高频保留",
+      "分量组 21.00001.00001.0000高频保留",
+      "分量组 31.00001.00001.0000高频保留",
+      "分量组 41.00001.00001.0000过渡混合",
+      "分量组 51.00001.00001.0000过渡混合",
+      "分量组 61.00001.00001.0000过渡混合",
+      "分量组 71.00001.00001.0000低频拉伸"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 320,
+    "type": "longrope",
+    "kind": "source",
+    "fn": "type-longrope",
+    "lines": [
+      {
+        "n": "695",
+        "text": "def _compute_inv_freq(self, rescale_factors: List[float]) -> torch.Tensor:"
+      },
+      {
+        "n": "696",
+        "text": "    rescale_factors = torch.tensor(rescale_factors, dtype=torch.float32)"
+      },
+      {
+        "n": "697",
+        "text": "    inv_freq = 1.0 / ("
+      },
+      {
+        "n": "698",
+        "text": "        rescale_factors"
+      },
+      {
+        "n": "699",
+        "text": "        * ("
+      },
+      {
+        "n": "700",
+        "text": "            self.base"
+      },
+      {
+        "n": "701",
+        "text": "            ** ("
+      },
+      {
+        "n": "702",
+        "text": "                torch.arange(0, self.rotary_dim, 2, dtype=torch.float)"
+      },
+      {
+        "n": "703",
+        "text": "                / self.rotary_dim"
+      },
+      {
+        "n": "704",
+        "text": "            )"
+      },
+      {
+        "n": "705",
+        "text": "        )"
+      },
+      {
+        "n": "706",
+        "text": "    )"
+      },
+      {
+        "n": "707",
+        "text": "    return inv_freq"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 320,
+    "type": "longrope",
+    "kind": "source",
+    "fn": "type-longrope-cache",
+    "lines": [
+      {
+        "n": "715",
+        "text": "inv_freq = self._compute_inv_freq(rescale_factors)"
+      },
+      {
+        "n": "716",
+        "text": "t = torch.arange(max_position_embeddings, dtype=torch.float)"
+      },
+      {
+        "n": "717",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)"
+      },
+      {
+        "n": "718",
+        "text": "cos = freqs.cos() * mscale"
+      },
+      {
+        "n": "719",
+        "text": "sin = freqs.sin() * mscale"
+      },
+      {
+        "n": "720",
+        "text": "cache = torch.cat((cos, sin), dim=-1)"
+      },
+      {
+        "n": "721",
+        "text": "return cache"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 320,
+    "type": "longrope",
+    "kind": "s8-state",
+    "boundary": "短表倍率全为 1；长表倍率是本例从 1 到 s 选取的示意数组，不是论文搜索结果。切换仅比较参数，不模拟请求路由，也不复现起始 token 的特殊处理。两组默认幅度都按配置的扩展比计算。",
+    "ratios": [
+      {
+        "text": "分量组 01.00001.00001.0000配置倍率",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 10.74300.74300.7430配置倍率",
+        "selected": "false",
+        "bar": "74.2997%"
+      },
+      {
+        "text": "分量组 20.55210.55210.5521配置倍率",
+        "selected": "false",
+        "bar": "55.2059%"
+      },
+      {
+        "text": "分量组 30.41020.41020.4102配置倍率",
+        "selected": "false",
+        "bar": "41.0172%"
+      },
+      {
+        "text": "分量组 40.30480.30480.3048配置倍率",
+        "selected": "false",
+        "bar": "30.4757%"
+      },
+      {
+        "text": "分量组 50.22640.22640.2264配置倍率",
+        "selected": "false",
+        "bar": "22.6429%"
+      },
+      {
+        "text": "分量组 60.16820.16820.1682配置倍率",
+        "selected": "true",
+        "bar": "16.8237%"
+      },
+      {
+        "text": "分量组 70.12500.12500.1250配置倍率",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.1094a=1.1094a=1.1094累计旋转圈数1.304→0.2191.304\\to0.2191.304→0.219所选组的点积贡献−0.3316→0.2356-0.3316\\to0.2356−0.3316→0.2356",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.109400.0000011.109400.0001921.109400.00037",
+    "config": "{\n  \"rope_type\": \"longrope\",\n  \"short_factor\": [1,1,1,1,1,1,1,1],\n  \"long_factor\": [1,1.3459,1.8114,2.438,3.2813,4.4164,5.944,8]\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "244.29903335828897",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "168.04990000800356",
+        "y": "37.44456362801391",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "longrope",
+    "kind": "short",
+    "ratios": [
+      "分量组 01.00001.00001.0000配置倍率",
+      "分量组 11.00001.00001.0000配置倍率",
+      "分量组 21.00001.00001.0000配置倍率",
+      "分量组 31.00001.00001.0000配置倍率",
+      "分量组 41.00001.00001.0000配置倍率",
+      "分量组 51.00001.00001.0000配置倍率",
+      "分量组 61.00001.00001.0000配置倍率",
+      "分量组 71.00001.00001.0000配置倍率"
+    ],
+    "metrics": "Q/K 幅度a=1.1094a=1.1094a=1.1094累计旋转圈数1.304→1.3041.304\\to1.3041.304→1.304所选组的点积贡献−0.3316→−0.4081-0.3316\\to-0.4081−0.3316→−0.4081"
+  },
+  {
+    "width": 320,
+    "type": "longrope",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000配置倍率",
+      "分量组 11.00001.00001.0000配置倍率",
+      "分量组 21.00001.00001.0000配置倍率",
+      "分量组 31.00001.00001.0000配置倍率",
+      "分量组 41.00001.00001.0000配置倍率",
+      "分量组 51.00001.00001.0000配置倍率",
+      "分量组 61.00001.00001.0000配置倍率",
+      "分量组 71.00001.00001.0000配置倍率"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 320,
+    "type": "llama3",
+    "kind": "source",
+    "fn": "type-llama3",
+    "lines": [
+      {
+        "n": "993",
+        "text": "new_freqs = torch.where("
+      },
+      {
+        "n": "994",
+        "text": "    wave_len < high_freq_wavelen,"
+      },
+      {
+        "n": "995",
+        "text": "    inv_freqs,"
+      },
+      {
+        "n": "996",
+        "text": "    torch.where("
+      },
+      {
+        "n": "997",
+        "text": "        wave_len > low_freq_wavelen,"
+      },
+      {
+        "n": "998",
+        "text": "        inv_freqs / self.scaling_factor,"
+      },
+      {
+        "n": "999",
+        "text": "        (1 - smooth) * inv_freqs / self.scaling_factor + smooth * inv_freqs,"
+      },
+      {
+        "n": "1000",
+        "text": "    ),"
+      },
+      {
+        "n": "1001",
+        "text": ")"
+      },
+      {
+        "n": "1002",
+        "text": "return new_freqs"
+      }
+    ],
+    "scopeClosed": true
+  },
+  {
+    "width": 320,
+    "type": "llama3",
+    "kind": "s8-state",
+    "boundary": "本例按原长度对应的两档波长分段，中间平滑过渡。使用统一的基数 10000 作对照，不是 Llama 3.1 的真实模型参数。",
+    "ratios": [
+      {
+        "text": "分量组 01.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 11.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 21.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 31.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 41.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 51.00001.00001.0000高频保留",
+        "selected": "false",
+        "bar": "100%"
+      },
+      {
+        "text": "分量组 60.21360.21360.2136过渡混合",
+        "selected": "true",
+        "bar": "21.3608%"
+      },
+      {
+        "text": "分量组 70.12500.12500.1250低频拉伸",
+        "selected": "false",
+        "bar": "12.5%"
+      }
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数1.304→0.2791.304\\to0.2791.304→0.279所选组的点积贡献−0.3316→−0.1781-0.3316\\to-0.1781−0.3316→−0.1781",
+    "cache": "位置Cm,iC_{m,i}Cm,i​Sm,iS_{m,i}Sm,i​01.000000.0000011.000000.0002121.000000.00043",
+    "config": "{\n  \"rope_type\": \"llama3\",\n  \"factor\": 8,\n  \"low_freq_factor\": 1,\n  \"high_freq_factor\": 4,\n  \"original_max_position_embeddings\": 8192\n}",
+    "svg": [
+      {
+        "tone": "rt-baseline",
+        "x": "121.81244926780765",
+        "y": "49.80983861021302",
+        "color": "rgb(100, 116, 139)"
+      },
+      {
+        "tone": "rt-q",
+        "x": "235",
+        "y": "130",
+        "color": "rgb(37, 99, 235)"
+      },
+      {
+        "tone": "rt-k",
+        "x": "134.85970746388503",
+        "y": "46.359271034257105",
+        "color": "rgb(147, 51, 234)"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "llama3",
+    "kind": "identity",
+    "ratios": [
+      "分量组 01.00001.00001.0000高频保留",
+      "分量组 11.00001.00001.0000高频保留",
+      "分量组 21.00001.00001.0000高频保留",
+      "分量组 31.00001.00001.0000高频保留",
+      "分量组 41.00001.00001.0000高频保留",
+      "分量组 51.00001.00001.0000高频保留",
+      "分量组 61.00001.00001.0000过渡混合",
+      "分量组 71.00001.00001.0000低频拉伸"
+    ],
+    "metrics": "Q/K 幅度a=1.0000a=1.0000a=1.0000累计旋转圈数0.000→0.0000.000\\to0.0000.000→0.000所选组的点积贡献1.0000→1.00001.0000\\to1.00001.0000→1.0000"
+  },
+  {
+    "width": 320,
+    "kind": "share",
+    "url": "http://127.0.0.1:5174/#rope?section=rope-types&setup=%7B%22v%22%3A1%2C%22values%22%3A%7B%22RoPE.config%22%3A%7B%22x%22%3A3%2C%22y%22%3A2%2C%22angle%22%3A30%2C%22position%22%3A1%2C%22gap%22%3A2%2C%22shift%22%3A3%2C%22content%22%3A%22aligned%22%2C%22distance%22%3A6%2C%22attentionRoPE%22%3Atrue%2C%22attentionContent%22%3A%22mixed%22%7D%2C%22RoPE.projectionConfig%22%3A%7B%22input%22%3A%22base%22%2C%22query%22%3A1%2C%22shift%22%3A0%7D%2C%22RoPE.typesConfig%22%3A%7B%22type%22%3A%22longrope%22%2C%22factor%22%3A8%2C%22pair%22%3A7%2C%22gap%22%3A32768%2C%22table%22%3A%22short%22%7D%7D%7D",
+    "type": "longrope",
+    "factor": "8",
+    "table": "short",
+    "gap": "32768",
+    "pair7": "true"
+  },
+  {
+    "width": 320,
+    "kind": "reset",
+    "type": "linear",
+    "factor": "4",
+    "gap": "8192",
+    "pair6": "true",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  }
+]

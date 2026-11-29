@@ -1,0 +1,268 @@
+[
+  {
+    "width": 1440,
+    "lang": "zh",
+    "theme": "light",
+    "errors": [],
+    "defaultQuery": "true",
+    "defaultRoPE": false,
+    "previousDisabled": true,
+    "firstText": "例子的输入与参数矩阵\n\n输入表示经过 Query 投影矩阵后得到 Q。本节把向量按行排列，便于与批量输入矩阵 H 对照；二维图使用相同分量的列向量。\n\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n当前查询的输入行\nℎ\n1\n,\n:\n:\n1\n×\n4\nh\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.00\n1.00\n2\n0.00\n0.00\n3\n1.00\n1.00\n𝑊\n𝑄\n:\n4\n×\n4\nW\nQ\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n投影后完整的 Q 行\n𝑄\n1\n,\n:\n:\n1\n×\n4\nQ\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.50\n1.50\n2\n0.00\n0.00\n3\n1.50\n1.50\n𝑊\n𝐾\n:\n4\n×\n4\nW\nK\n\t​\n\n:4×4\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n投影后完整的 K 行\n𝐾\n1\n,\n:\n:\n1\n×\n4\nK\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.50\n1.50\n2\n0.00\n0.00\n3\n1.50\n1.50\n𝑊\n𝑉\n:\n4\n×\n4\nW\nV\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n投影后完整的 V 行\n𝑉\n1\n,\n:\n:\n1\n×\n4\nV\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.50\n1.50\n2\n0.50\n0.50\n3\n1.00\n1.00\n\n点击参数矩阵的一列，查看这一列与输入行相乘，怎样得到对应的输出分量。\n\n格子显示两位小数，后续运算使用未舍入的数值。",
+    "steps": [
+      {
+        "status": "当前计算步骤 1 / 7 · 输入表示",
+        "selected": "1 · 输入表示\n𝐻\n:\n4\n×\n4\nH:4×4",
+        "inspector": "算子检查 · 输入表示\n查询 token 1 · 被检查的 K 1\n\n每个 token 对应 H 的一行。这里直接给定小尺寸隐藏表示；在真实模型里，它来自嵌入层或上一层。\n\nℎ\n1\n,\n:\n:\n1\n×\n4\nh\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.00\n1.00\n2\n0.00\n0.00\n3\n1.00\n1.00\n\n输入表示经过 Query 投影矩阵后得到 Q。本节把向量按行排列，便于与批量输入矩阵 H 对照；二维图使用相同分量的列向量。"
+      },
+      {
+        "status": "当前计算步骤 2 / 7 · 生成 Q/K/V 并分头",
+        "selected": "2 · 生成 Q/K/V 并分头\n𝑄\n,\n𝐾\n,\n𝑉\n:\n4\n×\n4\nQ,K,V:4×4",
+        "inspector": "算子检查 · 生成 Q/K/V 并分头\n查询 token 1 · 被检查的 K 1\n\n同一份 H 经过三套可训练矩阵，产生不同职责的 Q、K、V，再按列切成两个头；投影并不要求保持长度。矩阵每行存一个 token，二维图将同样的分量竖写成列向量。\n\n𝑄\n=\n𝐻\n𝑊\n𝑄\n,\n𝐾\n=\n𝐻\n𝑊\n𝐾\n,\n𝑉\n=\n𝐻\n𝑊\n𝑉\nQ=HW\nQ\n\t​\n\n,K=HW\nK\n\t​\n\n,V=HW\nV\n\t​\n\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n𝐾\n:\n4\n×\n4\nK:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n𝑉\n:\n4\n×\n4\nV:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n检查输出的哪个分量\n𝑊\n𝑄\nW\nQ\n\t​\n\n𝑊\n𝐾\nW\nK\n\t​\n\n𝑊\n𝑉\nW\nV\n\t​\n\n0\n1\n2\n3\n输入行乘参数矩阵的一列\nℎ\n1\n,\n:\n:\n1\n×\n4\nh\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.00\n1.00\n2\n0.00\n0.00\n3\n1.00\n1.00\n×\n×\n𝑊\n𝑄\n[\n:\n,\n1\n]\n:\n4\n×\n1\nW\nQ\n\t​\n\n[:,1]:4×1\n0\n0.00\n0.00\n1\n1.00\n1.00\n2\n0.00\n0.00\n3\n0.50\n0.50\n=\n=\n𝑄\n1\n,\n1\n:\n1\n×\n1\nQ\n1,1\n\t​\n\n:1×1\n0\n1.50\n1.50\nℎ\n0\n𝑊\n0\n,\n1\nh\n0\n\t​\n\nW\n0,1\n\t​\n\n0.00\n×\n(\n0.00\n)\n0.00×(0.00)\n0.00\n0.00\nℎ\n1\n𝑊\n1\n,\n1\nh\n1\n\t​\n\nW\n1,1\n\t​\n\n1.00\n×\n(\n1.00\n)\n1.00×(1.00)\n1.00\n1.00\nℎ\n2\n𝑊\n2\n,\n1\nh\n2\n\t​\n\nW\n2,1\n\t​\n\n0.00\n×\n(\n0.00\n)\n0.00×(0.00)\n0.00\n0.00\nℎ\n3\n𝑊\n3\n,\n1\nh\n3\n\t​\n\nW\n3,1\n\t​\n\n1.00\n×\n(\n0.50\n)\n1.00×(0.50)\n0.50\n0.50\n(\n0.00\n)\n+\n(\n1.00\n)\n+\n(\n0.00\n)\n+\n(\n0.50\n)\n=\n1.50\n(0.00)+(1.00)+(0.00)+(0.50)=1.50\nQ：当前 token 用来匹配的特征\n𝑞\n1\n,\n0\n:\n1\n×\n2\nq\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\nK：各 token 提供的匹配特征\n𝑘\n1\n,\n0\n:\n1\n×\n2\nk\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\nV：真正被汇总的内容\n𝑣\n1\n,\n0\n:\n1\n×\n2\nv\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50"
+      },
+      {
+        "status": "当前计算步骤 3 / 7 · 使用 RoPE",
+        "selected": "3 · 使用 RoPE\n𝑄\nℎ\n′\n,\n𝐾\nℎ\n′\n:\n4\n×\n2\nQ\nh\n′\n\t​\n\n,K\nh\n′\n\t​\n\n:4×2",
+        "inspector": "算子检查 · 使用 RoPE\n查询 token 1 · 被检查的 K 1\n\nRoPE 位于 Q/K 投影之后、点积之前，只旋转每个头中的 Q、K。关闭它仍是有效的注意力计算；标准 RoPE 不旋转 V。\n\n𝑚\n=\n1\n,\n \n𝑛\n=\n1\n,\n \n𝑠\n=\n0\n,\n \n𝜃\n=\n1\nm=1, n=1, s=0, θ=1\n𝑞\n~\n=\n𝑞\n,\n𝑘\n~\n=\n𝑘\nq\n\t​\n\n=q,\nk\n=k\n位置旋转前\n𝑞\n:\n1\n×\n2\nq:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n𝑘\n:\n1\n×\n2\nk:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n位置旋转后\n𝑞\n′\n:\n1\n×\n2\nq\n′\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n𝑘\n′\n:\n1\n×\n2\nk\n′\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n\n保持原始内容不变时，共同平移会改变旋转后的 Q/K 坐标，却不改变相对位置、权重和最终输出。\n\n查看 RoPE 的旋转推导"
+      },
+      {
+        "status": "当前计算步骤 4 / 7 · 点积打分",
+        "selected": "4 · 点积打分\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4",
+        "inspector": "算子检查 · 点积打分\n查询 token 1 · 被检查的 K 1\n𝑄\nℎ\n:\n4\n×\n2\nQ\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n×\n×\n𝐾\nℎ\n⊤\n:\n2\n×\n4\nK\nh\n⊤\n\t​\n\n:2×4\n1.50\n1.50\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n0.50\n0.50\n≈\n≈\n𝐷\nℎ\n:\n4\n×\n4\nD\nh\n\t​\n\n:4×4\n2.25\n2.25\n0.00\n0.00\n0.75\n0.75\n1.50\n1.50\n0.00\n0.00\n2.25\n2.25\n1.50\n1.50\n0.75\n0.75\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n𝑆\nℎ\n=\n𝐷\nℎ\n2\nS\nh\n\t​\n\n=\n2\n\t​\n\nD\nh\n\t​\n\n\t​\n\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n𝑞\n1\n,\n0\n:\n1\n×\n2\nq\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n𝑘\n1\n,\n0\n:\n1\n×\n2\nk\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n0.00\n×\n(\n0.00\n)\n+\n1.50\n×\n(\n1.50\n)\n≈\n2.250\n0.00×(0.00)+1.50×(1.50)≈2.250\n𝑠\n1\n,\n1\n=\n2.250\n2\n≈\n1.591\ns\n1,1\n\t​\n\n=\n2\n\t​\n\n2.250\n\t​\n\n≈1.591\n点积的几何含义"
+      },
+      {
+        "status": "当前计算步骤 5 / 7 · 掩码与 softmax",
+        "selected": "5 · 掩码与 softmax\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4",
+        "inspector": "算子检查 · 掩码与 softmax\n查询 token 1 · 被检查的 K 1\n\n先屏蔽不可见位置，再在每一行内做 softmax。减去本行最大值可避免指数溢出，不改变归一化后的权重。\n\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n+\n+\n𝑀\n:\n4\n×\n4\nM:4×4\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n=\n=\n𝑆\n^\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n−\n∞\n−∞\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n𝑃\nℎ\n=\nsoftmax\n⁡\nr\no\nw\n(\n𝑆\n^\nℎ\n)\nP\nh\n\t​\n\n=softmax\nrow\n\t​\n\n(\nS\nh\n\t​\n\n)\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n𝑀\n𝑚\n,\n𝑛\n=\n{\n0\n\t\n𝑛\n≤\n𝑚\n\n\n−\n∞\n\t\n𝑛\n>\n𝑚\nM\nm,n\n\t​\n\n={\n0\n−∞\n\t​\n\nn≤m\nn>m\n\t​\n\n𝑎\n𝑚\n,\n𝑛\n=\n𝑒\n𝑠\n^\n𝑚\n,\n𝑛\n−\n𝑐\n𝑚\n∑\n𝑗\n𝑒\n𝑠\n^\n𝑚\n,\n𝑗\n−\n𝑐\n𝑚\n,\n𝑠\n^\n=\n𝑠\n+\n𝑀\n,\n𝑐\n𝑚\n=\nmax\n⁡\n𝑗\n𝑠\n^\n𝑚\n,\n𝑗\na\nm,n\n\t​\n\n=\n∑\nj\n\t​\n\ne\ns\nm,j\n\t​\n\n−c\nm\n\t​\n\ne\ns\nm,n\n\t​\n\n−c\nm\n\t​\n\n\t​\n\n,\ns\n=s+M,c\nm\n\t​\n\n=\nj\nmax\n\t​\n\ns\nm,j\n\t​\n\n\n这个 K 对当前查询可见；权重由它与所有可见 K 的分数一起决定。\n\n𝑠\n^\n1\n,\n1\n=\n1.591\n,\n𝑐\n1\n≈\n1.591\ns\n1,1\n\t​\n\n=1.591,c\n1\n\t​\n\n≈1.591\n𝑎\n1\n,\n1\n=\n1.0000\n1.2037\n≈\n0.8308\na\n1,1\n\t​\n\n=\n1.2037\n1.0000\n\t​\n\n≈0.8308"
+      },
+      {
+        "status": "当前计算步骤 6 / 7 · 加权汇总 V",
+        "selected": "6 · 加权汇总 V\n𝑂\nℎ\n:\n4\n×\n2\nO\nh\n\t​\n\n:4×2",
+        "inspector": "算子检查 · 加权汇总 V\n查询 token 1 · 被检查的 K 1\n\n每个权重乘对应的 V 向量，再按分量相加。注意力权重是标量，V 与每个头的输出都是向量。\n\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n×\n×\n𝑉\nℎ\n:\n4\n×\n2\nV\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n≈\n≈\n𝑂\nℎ\n:\n4\n×\n2\nO\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\n𝑜\n𝑚\n,\nℎ\n=\n∑\n𝑛\n𝑎\n𝑚\n,\n𝑛\n,\nℎ\n𝑣\n𝑛\n,\nℎ\no\nm,h\n\t​\n\n=\nn\n∑\n\t​\n\na\nm,n,h\n\t​\n\nv\nn,h\n\t​\n\n0.8308\n×\n0.8308×\n𝑣\n1\n:\n1\n×\n2\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n≈\n≈\n𝑎\n1\n,\n1\n𝑣\n1\n:\n1\n×\n2\na\n1,1\n\t​\n\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.25\n1.25\n\n这是固定数值的两头样例，不是训练好的模型。选择另一组 V 参数时，Q/K 和权重不变，汇总内容会变。"
+      },
+      {
+        "status": "当前计算步骤 7 / 7 · 合并多头",
+        "selected": "7 · 合并多头\n𝑌\n:\n4\n×\n4\nY:4×4",
+        "inspector": "算子检查 · 合并多头\n查询 token 1 · 被检查的 K 1\n\n两个头使用不同投影分量，独立计算各自的权重和输出；两个结果都参与最终合并，选择哪个头只改变检查视角。\n\n𝑌\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n𝑊\n𝑂\nY=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n)W\nO\n\t​\n\n注意力头 0\n𝑜\n1\n,\n0\n:\n1\n×\n2\no\n1,0\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n1.25\n1.25\n注意力头 1\n𝑜\n1\n,\n1\n:\n1\n×\n2\no\n1,1\n\t​\n\n:1×2\n0\n0.58\n0.58\n1\n0.92\n0.92\n𝑦\n1\n:\n1\n×\n4\ny\n1\n\t​\n\n:1×4\n0\n0.40\n0.40\n1\n1.47\n1.47\n2\n0.65\n0.65\n3\n1.23\n1.23\nMHA 的多头合并"
+      }
+    ],
+    "nextDisabled": true,
+    "returnedFirst": true,
+    "column3": "算子检查 · 生成 Q/K/V 并分头\n查询 token 1 · 被检查的 K 1\n\n同一份 H 经过三套可训练矩阵，产生不同职责的 Q、K、V，再按列切成两个头；投影并不要求保持长度。矩阵每行存一个 token，二维图将同样的分量竖写成列向量。\n\n𝑄\n=\n𝐻\n𝑊\n𝑄\n,\n𝐾\n=\n𝐻\n𝑊\n𝐾\n,\n𝑉\n=\n𝐻\n𝑊\n𝑉\nQ=HW\nQ\n\t​\n\n,K=HW\nK\n\t​\n\n,V=HW\nV\n\t​\n\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n𝐾\n:\n4\n×\n4\nK:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n𝑉\n:\n4\n×\n4\nV:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n检查输出的哪个分量\n𝑊\n𝑄\nW\nQ\n\t​\n\n𝑊\n𝐾\nW\nK\n\t​\n\n𝑊\n𝑉\nW\nV\n\t​\n\n0\n1\n2\n3\n输入行乘参数矩阵的一列\nℎ\n1\n,\n:\n:\n1\n×\n4\nh\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.00\n1.00\n2\n0.00\n0.00\n3\n1.00\n1.00\n×\n×\n𝑊\n𝑄\n[\n:\n,\n3\n]\n:\n4\n×\n1\nW\nQ\n\t​\n\n[:,3]:4×1\n0\n0.00\n0.00\n1\n0.50\n0.50\n2\n0.00\n0.00\n3\n1.00\n1.00\n=\n=\n𝑄\n1\n,\n3\n:\n1\n×\n1\nQ\n1,3\n\t​\n\n:1×1\n0\n1.50\n1.50\nℎ\n0\n𝑊\n0\n,\n3\nh\n0\n\t​\n\nW\n0,3\n\t​\n\n0.00\n×\n(\n0.00\n)\n0.00×(0.00)\n0.00\n0.00\nℎ\n1\n𝑊\n1\n,\n3\nh\n1\n\t​\n\nW\n1,3\n\t​\n\n1.00\n×\n(\n0.50\n)\n1.00×(0.50)\n0.50\n0.50\nℎ\n2\n𝑊\n2\n,\n3\nh\n2\n\t​\n\nW\n2,3\n\t​\n\n0.00\n×\n(\n0.00\n)\n0.00×(0.00)\n0.00\n0.00\nℎ\n3\n𝑊\n3\n,\n3\nh\n3\n\t​\n\nW\n3,3\n\t​\n\n1.00\n×\n(\n1.00\n)\n1.00×(1.00)\n1.00\n1.00\n(\n0.00\n)\n+\n(\n0.50\n)\n+\n(\n0.00\n)\n+\n(\n1.00\n)\n=\n1.50\n(0.00)+(0.50)+(0.00)+(1.00)=1.50\nQ：当前 token 用来匹配的特征\n𝑞\n1\n,\n0\n:\n1\n×\n2\nq\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\nK：各 token 提供的匹配特征\n𝑘\n1\n,\n0\n:\n1\n×\n2\nk\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\nV：真正被汇总的内容\n𝑣\n1\n,\n0\n:\n1\n×\n2\nv\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50",
+    "scoreMatrices": [
+      {
+        "name": "Q_h",
+        "cells": 8,
+        "highlight": 2,
+        "selected": 0
+      },
+      {
+        "name": "K_h^\\top",
+        "cells": 8,
+        "highlight": 2,
+        "selected": 0
+      },
+      {
+        "name": "D_h",
+        "cells": 16,
+        "highlight": 7,
+        "selected": 1
+      },
+      {
+        "name": "S_h",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      }
+    ],
+    "normalizeMatrices": [
+      {
+        "name": "S_h",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      },
+      {
+        "name": "M",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      },
+      {
+        "name": "\\widehat S_h",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      },
+      {
+        "name": "P_h",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      }
+    ],
+    "valueMatrices": [
+      {
+        "name": "P_h",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      },
+      {
+        "name": "V_h",
+        "cells": 8,
+        "highlight": 2,
+        "selected": 0
+      },
+      {
+        "name": "O_h",
+        "cells": 8,
+        "highlight": 2,
+        "selected": 0
+      }
+    ],
+    "outputMatrices": [],
+    "scalingText": "02\n为什么除以维度的平方根\n\n分母要控制点积的波动尺度，不是把各项求平均。本例每个头的 Q/K 有两个分量，所以标准分母是根号 2。\n\n解释这个选择时，先假设所有 Q/K 分量相互独立，均值为零、方差为一。下面的方差分析描述许多输入下的分数波动；固定数值样例用于观察 softmax 怎样变化。\n\n𝐸\n[\n𝑞\n𝑖\n]\n=\n𝐸\n[\n𝑘\n𝑖\n]\n=\n0\n,\nVar\n⁡\n(\n𝑞\n𝑖\n)\n=\nVar\n⁡\n(\n𝑘\n𝑖\n)\n=\n1\nE[q\ni\n\t​\n\n]=E[k\ni\n\t​\n\n]=0,Var(q\ni\n\t​\n\n)=Var(k\ni\n\t​\n\n)=1\n每个乘积项\n𝑥\n0\n=\n𝑞\n0\n𝑘\n0\n,\nVar\n⁡\n(\n𝑥\n0\n)\n=\n1\nx\n0\n\t​\n\n=q\n0\n\t​\n\nk\n0\n\t​\n\n,Var(x\n0\n\t​\n\n)=1\n每个乘积项\n𝑥\n1\n=\n𝑞\n1\n𝑘\n1\n,\nVar\n⁡\n(\n𝑥\n1\n)\n=\n1\nx\n1\n\t​\n\n=q\n1\n\t​\n\nk\n1\n\t​\n\n,Var(x\n1\n\t​\n\n)=1\n相加后\n𝑆\n=\n𝑥\n0\n+\n𝑥\n1\n,\nVar\n⁡\n(\n𝑆\n)\n=\n2\nS=x\n0\n\t​\n\n+x\n1\n\t​\n\n,Var(S)=2\nStd\n⁡\n(\n𝑆\n)\n=\n2\nStd(S)=\n2\n\t​\n\nVar\n⁡\n ⁣\n(\n∑\n𝑖\n=\n1\n𝑑\nℎ\n𝑞\n𝑖\n𝑘\n𝑖\n)\n=\n∑\n𝑖\n=\n1\n𝑑\nℎ\n1\n=\n𝑑\nℎ\n,\nStd\n⁡\n(\n𝑞\n⊤\n𝑘\n)\n=\n𝑑\nℎ\nVar(\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\nq\ni\n\t​\n\nk\ni\n\t​\n\n)=\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\n1=d\nh\n\t​\n\n,Std(q\n⊤\nk)=\nd\nh\n\t​\n\n\t​\n\nStd\n⁡\n ⁣\n(\n𝑞\n⊤\n𝑘\n𝑐\n)\n=\n𝑑\nℎ\n𝑐\nStd(\nc\nq\n⊤\nk\n\t​\n\n)=\nc\nd\nh\n\t​\n\n\t​\n\n\t​\n\n\n相加的是方差：两项各有方差 1，加起来方差为 2，标准差才是根号 2。除以根号 2 后标准差回到 1；直接除以 2 会降到根号 2 分之一。\n\n不缩放\n𝑐\n=\n1\n,\n𝜎\n=\n2\n𝑐\n≈\n1.414\nc=1,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.414\n分析假设下的标准差\n同一行数值经过 softmax\n我\n9.5%\n喜欢\n90.5%\n北京\n0.0%\n秋天\n0.0%\n\n该头的加权输出\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n0.14\n0.14\n1\n1.36\n1.36\n除以平方根\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n1.000\nc=\n2\n\t​\n\n,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.000\n分析假设下的标准差\n同一行数值经过 softmax\n我\n16.9%\n喜欢\n83.1%\n北京\n0.0%\n秋天\n0.0%\n\n该头的加权输出\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n1.25\n1.25\n当前计算采用\n直接除以维度\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n0.707\nc=2,σ=\nc\n2\n\t​\n\n\t​\n\n≈0.707\n分析假设下的标准差\n同一行数值经过 softmax\n我\n24.5%\n喜欢\n75.5%\n北京\n0.0%\n秋天\n0.0%\n\n该头的加权输出\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n0.37\n0.37\n1\n1.13\n1.13\n\n除以维度也可以算出结果，但随着维度增大，标准差会继续缩小，权重更趋于均匀。标准做法除以平方根，是为了让分数尺度不随维度增长。这里的维度指每个头 Q/K 的长度，与头数是两个概念。",
+    "oneKey": "02\n为什么除以维度的平方根\n\n分母要控制点积的波动尺度，不是把各项求平均。本例每个头的 Q/K 有两个分量，所以标准分母是根号 2。\n\n解释这个选择时，先假设所有 Q/K 分量相互独立，均值为零、方差为一。下面的方差分析描述许多输入下的分数波动；固定数值样例用于观察 softmax 怎样变化。\n\n𝐸\n[\n𝑞\n𝑖\n]\n=\n𝐸\n[\n𝑘\n𝑖\n]\n=\n0\n,\nVar\n⁡\n(\n𝑞\n𝑖\n)\n=\nVar\n⁡\n(\n𝑘\n𝑖\n)\n=\n1\nE[q\ni\n\t​\n\n]=E[k\ni\n\t​\n\n]=0,Var(q\ni\n\t​\n\n)=Var(k\ni\n\t​\n\n)=1\n每个乘积项\n𝑥\n0\n=\n𝑞\n0\n𝑘\n0\n,\nVar\n⁡\n(\n𝑥\n0\n)\n=\n1\nx\n0\n\t​\n\n=q\n0\n\t​\n\nk\n0\n\t​\n\n,Var(x\n0\n\t​\n\n)=1\n每个乘积项\n𝑥\n1\n=\n𝑞\n1\n𝑘\n1\n,\nVar\n⁡\n(\n𝑥\n1\n)\n=\n1\nx\n1\n\t​\n\n=q\n1\n\t​\n\nk\n1\n\t​\n\n,Var(x\n1\n\t​\n\n)=1\n相加后\n𝑆\n=\n𝑥\n0\n+\n𝑥\n1\n,\nVar\n⁡\n(\n𝑆\n)\n=\n2\nS=x\n0\n\t​\n\n+x\n1\n\t​\n\n,Var(S)=2\nStd\n⁡\n(\n𝑆\n)\n=\n2\nStd(S)=\n2\n\t​\n\nVar\n⁡\n ⁣\n(\n∑\n𝑖\n=\n1\n𝑑\nℎ\n𝑞\n𝑖\n𝑘\n𝑖\n)\n=\n∑\n𝑖\n=\n1\n𝑑\nℎ\n1\n=\n𝑑\nℎ\n,\nStd\n⁡\n(\n𝑞\n⊤\n𝑘\n)\n=\n𝑑\nℎ\nVar(\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\nq\ni\n\t​\n\nk\ni\n\t​\n\n)=\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\n1=d\nh\n\t​\n\n,Std(q\n⊤\nk)=\nd\nh\n\t​\n\n\t​\n\nStd\n⁡\n ⁣\n(\n𝑞\n⊤\n𝑘\n𝑐\n)\n=\n𝑑\nℎ\n𝑐\nStd(\nc\nq\n⊤\nk\n\t​\n\n)=\nc\nd\nh\n\t​\n\n\t​\n\n\t​\n\n\n相加的是方差：两项各有方差 1，加起来方差为 2，标准差才是根号 2。除以根号 2 后标准差回到 1；直接除以 2 会降到根号 2 分之一。\n\n不缩放\n𝑐\n=\n1\n,\n𝜎\n=\n2\n𝑐\n≈\n1.414\nc=1,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.414\n分析假设下的标准差\n同一行数值经过 softmax\n我\n100.0%\n喜欢\n0.0%\n北京\n0.0%\n秋天\n0.0%\n\n该头的加权输出\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n除以平方根\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n1.000\nc=\n2\n\t​\n\n,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.000\n分析假设下的标准差\n同一行数值经过 softmax\n我\n100.0%\n喜欢\n0.0%\n北京\n0.0%\n秋天\n0.0%\n\n该头的加权输出\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n当前计算采用\n直接除以维度\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n0.707\nc=2,σ=\nc\n2\n\t​\n\n\t​\n\n≈0.707\n分析假设下的标准差\n同一行数值经过 softmax\n我\n100.0%\n喜欢\n0.0%\n北京\n0.0%\n秋天\n0.0%\n\n该头的加权输出\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n\n当前只有一个可见 K，因此三种缩放的权重都为 1；换一个查询 token 就能比较多项权重。\n\n除以维度也可以算出结果，但随着维度增大，标准差会继续缩小，权重更趋于均匀。标准做法除以平方根，是为了让分数尺度不随维度增长。这里的维度指每个头 Q/K 的长度，与头数是两个概念。",
+    "nondefaultScaling": "02\n为什么除以维度的平方根\n\n分母要控制点积的波动尺度，不是把各项求平均。本例每个头的 Q/K 有两个分量，所以标准分母是根号 2。\n\n解释这个选择时，先假设所有 Q/K 分量相互独立，均值为零、方差为一。下面的方差分析描述许多输入下的分数波动；固定数值样例用于观察 softmax 怎样变化。\n\n𝐸\n[\n𝑞\n𝑖\n]\n=\n𝐸\n[\n𝑘\n𝑖\n]\n=\n0\n,\nVar\n⁡\n(\n𝑞\n𝑖\n)\n=\nVar\n⁡\n(\n𝑘\n𝑖\n)\n=\n1\nE[q\ni\n\t​\n\n]=E[k\ni\n\t​\n\n]=0,Var(q\ni\n\t​\n\n)=Var(k\ni\n\t​\n\n)=1\n每个乘积项\n𝑥\n0\n=\n𝑞\n0\n𝑘\n0\n,\nVar\n⁡\n(\n𝑥\n0\n)\n=\n1\nx\n0\n\t​\n\n=q\n0\n\t​\n\nk\n0\n\t​\n\n,Var(x\n0\n\t​\n\n)=1\n每个乘积项\n𝑥\n1\n=\n𝑞\n1\n𝑘\n1\n,\nVar\n⁡\n(\n𝑥\n1\n)\n=\n1\nx\n1\n\t​\n\n=q\n1\n\t​\n\nk\n1\n\t​\n\n,Var(x\n1\n\t​\n\n)=1\n相加后\n𝑆\n=\n𝑥\n0\n+\n𝑥\n1\n,\nVar\n⁡\n(\n𝑆\n)\n=\n2\nS=x\n0\n\t​\n\n+x\n1\n\t​\n\n,Var(S)=2\nStd\n⁡\n(\n𝑆\n)\n=\n2\nStd(S)=\n2\n\t​\n\nVar\n⁡\n ⁣\n(\n∑\n𝑖\n=\n1\n𝑑\nℎ\n𝑞\n𝑖\n𝑘\n𝑖\n)\n=\n∑\n𝑖\n=\n1\n𝑑\nℎ\n1\n=\n𝑑\nℎ\n,\nStd\n⁡\n(\n𝑞\n⊤\n𝑘\n)\n=\n𝑑\nℎ\nVar(\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\nq\ni\n\t​\n\nk\ni\n\t​\n\n)=\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\n1=d\nh\n\t​\n\n,Std(q\n⊤\nk)=\nd\nh\n\t​\n\n\t​\n\nStd\n⁡\n ⁣\n(\n𝑞\n⊤\n𝑘\n𝑐\n)\n=\n𝑑\nℎ\n𝑐\nStd(\nc\nq\n⊤\nk\n\t​\n\n)=\nc\nd\nh\n\t​\n\n\t​\n\n\t​\n\n\n相加的是方差：两项各有方差 1，加起来方差为 2，标准差才是根号 2。除以根号 2 后标准差回到 1；直接除以 2 会降到根号 2 分之一。\n\n不缩放\n𝑐\n=\n1\n,\n𝜎\n=\n2\n𝑐\n≈\n1.414\nc=1,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.414\n分析假设下的标准差\n同一行数值经过 softmax\n我\n29.4%\n喜欢\n21.5%\n北京\n15.7%\n秋天\n33.3%\n\n该头的加权输出\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n−\n0.63\n−0.63\n1\n0.88\n0.88\n除以平方根\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n1.000\nc=\n2\n\t​\n\n,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.000\n分析假设下的标准差\n同一行数值经过 softmax\n我\n28.3%\n喜欢\n22.7%\n北京\n18.2%\n秋天\n30.9%\n\n该头的加权输出\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n−\n0.63\n−0.63\n1\n0.84\n0.84\n当前计算采用\n直接除以维度\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n0.707\nc=2,σ=\nc\n2\n\t​\n\n\t​\n\n≈0.707\n分析假设下的标准差\n同一行数值经过 softmax\n我\n27.4%\n喜欢\n23.4%\n北京\n20.0%\n秋天\n29.2%\n\n该头的加权输出\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n−\n0.63\n−0.63\n1\n0.82\n0.82\n\n除以维度也可以算出结果，但随着维度增大，标准差会继续缩小，权重更趋于均匀。标准做法除以平方根，是为了让分数尺度不随维度增长。这里的维度指每个头 Q/K 的长度，与头数是两个概念。",
+    "katexErrors": 0,
+    "overflow": false,
+    "cellStyles": {
+      "fontSize": "12px",
+      "width": 21.34375,
+      "height": 14
+    }
+  },
+  {
+    "width": 390,
+    "lang": "en",
+    "theme": "dark",
+    "errors": [],
+    "defaultQuery": "true",
+    "defaultRoPE": false,
+    "previousDisabled": true,
+    "firstText": "Input vectors and parameter matrices\n\nThe Query projection transforms an input representation into Q. Vectors are written as rows here to match the batched matrix H. The 2D diagram uses the same components as a column vector.\n\n𝐻\n:\n4\n×\n4\nH:4×4\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n1.00\nInput row of the selected query\nℎ\n1\n,\n:\n:\n1\n×\n4\nh\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.00\n1.00\n2\n0.00\n0.00\n3\n1.00\n1.00\n𝑊\n𝑄\n:\n4\n×\n4\nW\nQ\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\nFull projected Q row\n𝑄\n1\n,\n:\n:\n1\n×\n4\nQ\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.50\n1.50\n2\n0.00\n0.00\n3\n1.50\n1.50\n𝑊\n𝐾\n:\n4\n×\n4\nW\nK\n\t​\n\n:4×4\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\nFull projected K row\n𝐾\n1\n,\n:\n:\n1\n×\n4\nK\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.50\n1.50\n2\n0.00\n0.00\n3\n1.50\n1.50\n𝑊\n𝑉\n:\n4\n×\n4\nW\nV\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.50\n0.50\n0.00\n0.00\n1.00\n1.00\nFull projected V row\n𝑉\n1\n,\n:\n:\n1\n×\n4\nV\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.50\n1.50\n2\n0.50\n0.50\n3\n1.00\n1.00\n\nSelect a column in a parameter matrix to trace its product with the input row into the corresponding output component.\n\nCells show two decimal places; subsequent operations use unrounded values.",
+    "steps": [
+      {
+        "status": "Current calculation step 1 / 7 · Input representation",
+        "selected": "1 · Input representation\n𝐻\n:\n4\n×\n4\nH:4×4",
+        "inspector": "Operator inspection · Input representation\nQuery token 1 · Inspected K 1\n\nEach token occupies one row of H. Small hidden representations are supplied directly here; a real model gets them from embeddings or a preceding layer.\n\nℎ\n1\n,\n:\n:\n1\n×\n4\nh\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.00\n1.00\n2\n0.00\n0.00\n3\n1.00\n1.00\n\nThe Query projection transforms an input representation into Q. Vectors are written as rows here to match the batched matrix H. The 2D diagram uses the same components as a column vector."
+      },
+      {
+        "status": "Current calculation step 2 / 7 · Project and split Q/K/V",
+        "selected": "2 · Project and split Q/K/V\n𝑄\n,\n𝐾\n,\n𝑉\n:\n4\n×\n4\nQ,K,V:4×4",
+        "inspector": "Operator inspection · Project and split Q/K/V\nQuery token 1 · Inspected K 1\n\nThree learned matrices transform the same H into Q, K and V with different roles, then columns are split into two heads. These projections need not preserve length. Tensor rows store tokens; the 2D diagram writes the same components as column vectors.\n\n𝑄\n=\n𝐻\n𝑊\n𝑄\n,\n𝐾\n=\n𝐻\n𝑊\n𝐾\n,\n𝑉\n=\n𝐻\n𝑊\n𝑉\nQ=HW\nQ\n\t​\n\n,K=HW\nK\n\t​\n\n,V=HW\nV\n\t​\n\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n𝐾\n:\n4\n×\n4\nK:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n𝑉\n:\n4\n×\n4\nV:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nInspect an output component\n𝑊\n𝑄\nW\nQ\n\t​\n\n𝑊\n𝐾\nW\nK\n\t​\n\n𝑊\n𝑉\nW\nV\n\t​\n\n0\n1\n2\n3\nMultiply an input row by one parameter column\nℎ\n1\n,\n:\n:\n1\n×\n4\nh\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.00\n1.00\n2\n0.00\n0.00\n3\n1.00\n1.00\n×\n×\n𝑊\n𝑄\n[\n:\n,\n1\n]\n:\n4\n×\n1\nW\nQ\n\t​\n\n[:,1]:4×1\n0\n0.00\n0.00\n1\n1.00\n1.00\n2\n0.00\n0.00\n3\n0.50\n0.50\n=\n=\n𝑄\n1\n,\n1\n:\n1\n×\n1\nQ\n1,1\n\t​\n\n:1×1\n0\n1.50\n1.50\nℎ\n0\n𝑊\n0\n,\n1\nh\n0\n\t​\n\nW\n0,1\n\t​\n\n0.00\n×\n(\n0.00\n)\n0.00×(0.00)\n0.00\n0.00\nℎ\n1\n𝑊\n1\n,\n1\nh\n1\n\t​\n\nW\n1,1\n\t​\n\n1.00\n×\n(\n1.00\n)\n1.00×(1.00)\n1.00\n1.00\nℎ\n2\n𝑊\n2\n,\n1\nh\n2\n\t​\n\nW\n2,1\n\t​\n\n0.00\n×\n(\n0.00\n)\n0.00×(0.00)\n0.00\n0.00\nℎ\n3\n𝑊\n3\n,\n1\nh\n3\n\t​\n\nW\n3,1\n\t​\n\n1.00\n×\n(\n0.50\n)\n1.00×(0.50)\n0.50\n0.50\n(\n0.00\n)\n+\n(\n1.00\n)\n+\n(\n0.00\n)\n+\n(\n0.50\n)\n=\n1.50\n(0.00)+(1.00)+(0.00)+(0.50)=1.50\nQ: matching features of the current query\n𝑞\n1\n,\n0\n:\n1\n×\n2\nq\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\nK: matching features offered by each token\n𝑘\n1\n,\n0\n:\n1\n×\n2\nk\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\nV: content that is actually combined\n𝑣\n1\n,\n0\n:\n1\n×\n2\nv\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50"
+      },
+      {
+        "status": "Current calculation step 3 / 7 · Use RoPE",
+        "selected": "3 · Use RoPE\n𝑄\nℎ\n′\n,\n𝐾\nℎ\n′\n:\n4\n×\n2\nQ\nh\n′\n\t​\n\n,K\nh\n′\n\t​\n\n:4×2",
+        "inspector": "Operator inspection · Use RoPE\nQuery token 1 · Inspected K 1\n\nRoPE sits after projection and before the dot product, rotating Q and K within each head. Attention still works when it is disabled. Standard RoPE does not rotate V.\n\n𝑚\n=\n1\n,\n \n𝑛\n=\n1\n,\n \n𝑠\n=\n0\n,\n \n𝜃\n=\n1\nm=1, n=1, s=0, θ=1\n𝑞\n~\n=\n𝑞\n,\n𝑘\n~\n=\n𝑘\nq\n\t​\n\n=q,\nk\n=k\nBefore positional rotation\n𝑞\n:\n1\n×\n2\nq:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n𝑘\n:\n1\n×\n2\nk:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\nAfter positional rotation\n𝑞\n′\n:\n1\n×\n2\nq\n′\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n𝑘\n′\n:\n1\n×\n2\nk\n′\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n\nWith original content held fixed, a common shift changes rotated Q/K coordinates but preserves relative positions, attention weights and final output.\n\nInspect the RoPE derivation"
+      },
+      {
+        "status": "Current calculation step 4 / 7 · Dot-product scores",
+        "selected": "4 · Dot-product scores\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4",
+        "inspector": "Operator inspection · Dot-product scores\nQuery token 1 · Inspected K 1\n𝑄\nℎ\n:\n4\n×\n2\nQ\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n×\n×\n𝐾\nℎ\n⊤\n:\n2\n×\n4\nK\nh\n⊤\n\t​\n\n:2×4\n1.50\n1.50\n0.00\n0.00\n0.50\n0.50\n1.00\n1.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n0.50\n0.50\n≈\n≈\n𝐷\nℎ\n:\n4\n×\n4\nD\nh\n\t​\n\n:4×4\n2.25\n2.25\n0.00\n0.00\n0.75\n0.75\n1.50\n1.50\n0.00\n0.00\n2.25\n2.25\n1.50\n1.50\n0.75\n0.75\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n1.50\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n0.75\n𝑆\nℎ\n=\n𝐷\nℎ\n2\nS\nh\n\t​\n\n=\n2\n\t​\n\nD\nh\n\t​\n\n\t​\n\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n𝑞\n1\n,\n0\n:\n1\n×\n2\nq\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n𝑘\n1\n,\n0\n:\n1\n×\n2\nk\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n0.00\n×\n(\n0.00\n)\n+\n1.50\n×\n(\n1.50\n)\n≈\n2.250\n0.00×(0.00)+1.50×(1.50)≈2.250\n𝑠\n1\n,\n1\n=\n2.250\n2\n≈\n1.591\ns\n1,1\n\t​\n\n=\n2\n\t​\n\n2.250\n\t​\n\n≈1.591\nGeometric meaning of the dot product"
+      },
+      {
+        "status": "Current calculation step 5 / 7 · Mask and softmax",
+        "selected": "5 · Mask and softmax\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4",
+        "inspector": "Operator inspection · Mask and softmax\nQuery token 1 · Inspected K 1\n\nMask unavailable positions first, then apply softmax separately to each row. Subtracting the row maximum avoids exponential overflow without changing the normalized weights.\n\n𝑆\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n0.00\n0.00\n0.53\n0.53\n1.06\n1.06\n0.00\n0.00\n1.59\n1.59\n1.06\n1.06\n0.53\n0.53\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n+\n+\n𝑀\n:\n4\n×\n4\nM:4×4\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n−\n∞\n−∞\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n=\n=\n𝑆\n^\nℎ\n:\n4\n×\n4\nS\nh\n\t​\n\n:4×4\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n−\n∞\n−∞\n0.00\n0.00\n1.59\n1.59\n−\n∞\n−∞\n−\n∞\n−∞\n1.06\n1.06\n1.06\n1.06\n1.06\n1.06\n−\n∞\n−∞\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n0.53\n𝑃\nℎ\n=\nsoftmax\n⁡\nr\no\nw\n(\n𝑆\n^\nℎ\n)\nP\nh\n\t​\n\n=softmax\nrow\n\t​\n\n(\nS\nh\n\t​\n\n)\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n𝑀\n𝑚\n,\n𝑛\n=\n{\n0\n\t\n𝑛\n≤\n𝑚\n\n\n−\n∞\n\t\n𝑛\n>\n𝑚\nM\nm,n\n\t​\n\n={\n0\n−∞\n\t​\n\nn≤m\nn>m\n\t​\n\n𝑎\n𝑚\n,\n𝑛\n=\n𝑒\n𝑠\n^\n𝑚\n,\n𝑛\n−\n𝑐\n𝑚\n∑\n𝑗\n𝑒\n𝑠\n^\n𝑚\n,\n𝑗\n−\n𝑐\n𝑚\n,\n𝑠\n^\n=\n𝑠\n+\n𝑀\n,\n𝑐\n𝑚\n=\nmax\n⁡\n𝑗\n𝑠\n^\n𝑚\n,\n𝑗\na\nm,n\n\t​\n\n=\n∑\nj\n\t​\n\ne\ns\nm,j\n\t​\n\n−c\nm\n\t​\n\ne\ns\nm,n\n\t​\n\n−c\nm\n\t​\n\n\t​\n\n,\ns\n=s+M,c\nm\n\t​\n\n=\nj\nmax\n\t​\n\ns\nm,j\n\t​\n\n\nThis key is visible to the query. Its weight depends on its score together with every other visible key.\n\n𝑠\n^\n1\n,\n1\n=\n1.591\n,\n𝑐\n1\n≈\n1.591\ns\n1,1\n\t​\n\n=1.591,c\n1\n\t​\n\n≈1.591\n𝑎\n1\n,\n1\n=\n1.0000\n1.2037\n≈\n0.8308\na\n1,1\n\t​\n\n=\n1.2037\n1.0000\n\t​\n\n≈0.8308"
+      },
+      {
+        "status": "Current calculation step 6 / 7 · Weighted V",
+        "selected": "6 · Weighted V\n𝑂\nℎ\n:\n4\n×\n2\nO\nh\n\t​\n\n:4×2",
+        "inspector": "Operator inspection · Weighted V\nQuery token 1 · Inspected K 1\n\nMultiply each weight by its matching V vector, then add component-wise. Weights are scalars; V and each head’s output are vectors.\n\n𝑃\nℎ\n:\n4\n×\n4\nP\nh\n\t​\n\n:4×4\n1.00\n1.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n0.17\n0.17\n0.83\n0.83\n0.00\n0.00\n0.00\n0.00\n0.33\n0.33\n0.33\n0.33\n0.33\n0.33\n0.00\n0.00\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n0.25\n×\n×\n𝑉\nℎ\n:\n4\n×\n2\nV\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n≈\n≈\n𝑂\nℎ\n:\n4\n×\n2\nO\nh\n\t​\n\n:4×2\n1.50\n1.50\n0.00\n0.00\n0.25\n0.25\n1.25\n1.25\n0.83\n0.83\n0.83\n0.83\n0.75\n0.75\n0.75\n0.75\n𝑜\n𝑚\n,\nℎ\n=\n∑\n𝑛\n𝑎\n𝑚\n,\n𝑛\n,\nℎ\n𝑣\n𝑛\n,\nℎ\no\nm,h\n\t​\n\n=\nn\n∑\n\t​\n\na\nm,n,h\n\t​\n\nv\nn,h\n\t​\n\n0.8308\n×\n0.8308×\n𝑣\n1\n:\n1\n×\n2\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\n≈\n≈\n𝑎\n1\n,\n1\n𝑣\n1\n:\n1\n×\n2\na\n1,1\n\t​\n\nv\n1\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.25\n1.25\n\nThese are fixed numerical two-head fixtures, not trained weights. Changing only V parameters leaves Q/K and attention weights unchanged while changing the content being combined."
+      },
+      {
+        "status": "Current calculation step 7 / 7 · Combine heads",
+        "selected": "7 · Combine heads\n𝑌\n:\n4\n×\n4\nY:4×4",
+        "inspector": "Operator inspection · Combine heads\nQuery token 1 · Inspected K 1\n\nBoth heads use different projected components and independently compute weights and outputs. Both outputs contribute to the result; head selection only changes the inspection view.\n\n𝑌\n=\nConcat\n⁡\n(\n𝑂\n0\n,\n𝑂\n1\n)\n𝑊\n𝑂\nY=Concat(O\n0\n\t​\n\n,O\n1\n\t​\n\n)W\nO\n\t​\n\nAttention head 0\n𝑜\n1\n,\n0\n:\n1\n×\n2\no\n1,0\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n1.25\n1.25\nAttention head 1\n𝑜\n1\n,\n1\n:\n1\n×\n2\no\n1,1\n\t​\n\n:1×2\n0\n0.58\n0.58\n1\n0.92\n0.92\n𝑦\n1\n:\n1\n×\n4\ny\n1\n\t​\n\n:1×4\n0\n0.40\n0.40\n1\n1.47\n1.47\n2\n0.65\n0.65\n3\n1.23\n1.23\nCombine multiple heads in MHA"
+      }
+    ],
+    "nextDisabled": true,
+    "returnedFirst": true,
+    "column3": "Operator inspection · Project and split Q/K/V\nQuery token 1 · Inspected K 1\n\nThree learned matrices transform the same H into Q, K and V with different roles, then columns are split into two heads. These projections need not preserve length. Tensor rows store tokens; the 2D diagram writes the same components as column vectors.\n\n𝑄\n=\n𝐻\n𝑊\n𝑄\n,\n𝐾\n=\n𝐻\n𝑊\n𝐾\n,\n𝑉\n=\n𝐻\n𝑊\n𝑉\nQ=HW\nQ\n\t​\n\n,K=HW\nK\n\t​\n\n,V=HW\nV\n\t​\n\n𝑄\n:\n4\n×\n4\nQ:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n𝐾\n:\n4\n×\n4\nK:4×4\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n0.00\n0.00\n1.50\n1.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n𝑉\n:\n4\n×\n4\nV:4×4\n1.50\n1.50\n0.00\n0.00\n1.00\n1.00\n0.50\n0.50\n0.00\n0.00\n1.50\n1.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\n1.00\n1.00\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n0.50\n1.00\n1.00\n1.00\n1.00\nInspect an output component\n𝑊\n𝑄\nW\nQ\n\t​\n\n𝑊\n𝐾\nW\nK\n\t​\n\n𝑊\n𝑉\nW\nV\n\t​\n\n0\n1\n2\n3\nMultiply an input row by one parameter column\nℎ\n1\n,\n:\n:\n1\n×\n4\nh\n1,:\n\t​\n\n:1×4\n0\n0.00\n0.00\n1\n1.00\n1.00\n2\n0.00\n0.00\n3\n1.00\n1.00\n×\n×\n𝑊\n𝑄\n[\n:\n,\n3\n]\n:\n4\n×\n1\nW\nQ\n\t​\n\n[:,3]:4×1\n0\n0.00\n0.00\n1\n0.50\n0.50\n2\n0.00\n0.00\n3\n1.00\n1.00\n=\n=\n𝑄\n1\n,\n3\n:\n1\n×\n1\nQ\n1,3\n\t​\n\n:1×1\n0\n1.50\n1.50\nℎ\n0\n𝑊\n0\n,\n3\nh\n0\n\t​\n\nW\n0,3\n\t​\n\n0.00\n×\n(\n0.00\n)\n0.00×(0.00)\n0.00\n0.00\nℎ\n1\n𝑊\n1\n,\n3\nh\n1\n\t​\n\nW\n1,3\n\t​\n\n1.00\n×\n(\n0.50\n)\n1.00×(0.50)\n0.50\n0.50\nℎ\n2\n𝑊\n2\n,\n3\nh\n2\n\t​\n\nW\n2,3\n\t​\n\n0.00\n×\n(\n0.00\n)\n0.00×(0.00)\n0.00\n0.00\nℎ\n3\n𝑊\n3\n,\n3\nh\n3\n\t​\n\nW\n3,3\n\t​\n\n1.00\n×\n(\n1.00\n)\n1.00×(1.00)\n1.00\n1.00\n(\n0.00\n)\n+\n(\n0.50\n)\n+\n(\n0.00\n)\n+\n(\n1.00\n)\n=\n1.50\n(0.00)+(0.50)+(0.00)+(1.00)=1.50\nQ: matching features of the current query\n𝑞\n1\n,\n0\n:\n1\n×\n2\nq\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\nK: matching features offered by each token\n𝑘\n1\n,\n0\n:\n1\n×\n2\nk\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50\nV: content that is actually combined\n𝑣\n1\n,\n0\n:\n1\n×\n2\nv\n1,0\n\t​\n\n:1×2\n0\n0.00\n0.00\n1\n1.50\n1.50",
+    "scoreMatrices": [
+      {
+        "name": "Q_h",
+        "cells": 8,
+        "highlight": 2,
+        "selected": 0
+      },
+      {
+        "name": "K_h^\\top",
+        "cells": 8,
+        "highlight": 2,
+        "selected": 0
+      },
+      {
+        "name": "D_h",
+        "cells": 16,
+        "highlight": 7,
+        "selected": 1
+      },
+      {
+        "name": "S_h",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      }
+    ],
+    "normalizeMatrices": [
+      {
+        "name": "S_h",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      },
+      {
+        "name": "M",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      },
+      {
+        "name": "\\widehat S_h",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      },
+      {
+        "name": "P_h",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      }
+    ],
+    "valueMatrices": [
+      {
+        "name": "P_h",
+        "cells": 16,
+        "highlight": 4,
+        "selected": 0
+      },
+      {
+        "name": "V_h",
+        "cells": 8,
+        "highlight": 2,
+        "selected": 0
+      },
+      {
+        "name": "O_h",
+        "cells": 8,
+        "highlight": 2,
+        "selected": 0
+      }
+    ],
+    "outputMatrices": [],
+    "scalingText": "02\nWhy divide by the square root of dimension\n\nThe divisor controls the dot product’s fluctuation scale, rather than averaging its terms. Each Q/K head here has two components, so the standard divisor is the square root of two.\n\nFor this analysis, assume all Q and K components are mutually independent, with zero mean and unit variance. The variance calculation describes score fluctuations across inputs; the fixed numerical row below shows the softmax effect.\n\n𝐸\n[\n𝑞\n𝑖\n]\n=\n𝐸\n[\n𝑘\n𝑖\n]\n=\n0\n,\nVar\n⁡\n(\n𝑞\n𝑖\n)\n=\nVar\n⁡\n(\n𝑘\n𝑖\n)\n=\n1\nE[q\ni\n\t​\n\n]=E[k\ni\n\t​\n\n]=0,Var(q\ni\n\t​\n\n)=Var(k\ni\n\t​\n\n)=1\nEach product term\n𝑥\n0\n=\n𝑞\n0\n𝑘\n0\n,\nVar\n⁡\n(\n𝑥\n0\n)\n=\n1\nx\n0\n\t​\n\n=q\n0\n\t​\n\nk\n0\n\t​\n\n,Var(x\n0\n\t​\n\n)=1\nEach product term\n𝑥\n1\n=\n𝑞\n1\n𝑘\n1\n,\nVar\n⁡\n(\n𝑥\n1\n)\n=\n1\nx\n1\n\t​\n\n=q\n1\n\t​\n\nk\n1\n\t​\n\n,Var(x\n1\n\t​\n\n)=1\nAfter summing\n𝑆\n=\n𝑥\n0\n+\n𝑥\n1\n,\nVar\n⁡\n(\n𝑆\n)\n=\n2\nS=x\n0\n\t​\n\n+x\n1\n\t​\n\n,Var(S)=2\nStd\n⁡\n(\n𝑆\n)\n=\n2\nStd(S)=\n2\n\t​\n\nVar\n⁡\n ⁣\n(\n∑\n𝑖\n=\n1\n𝑑\nℎ\n𝑞\n𝑖\n𝑘\n𝑖\n)\n=\n∑\n𝑖\n=\n1\n𝑑\nℎ\n1\n=\n𝑑\nℎ\n,\nStd\n⁡\n(\n𝑞\n⊤\n𝑘\n)\n=\n𝑑\nℎ\nVar(\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\nq\ni\n\t​\n\nk\ni\n\t​\n\n)=\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\n1=d\nh\n\t​\n\n,Std(q\n⊤\nk)=\nd\nh\n\t​\n\n\t​\n\nStd\n⁡\n ⁣\n(\n𝑞\n⊤\n𝑘\n𝑐\n)\n=\n𝑑\nℎ\n𝑐\nStd(\nc\nq\n⊤\nk\n\t​\n\n)=\nc\nd\nh\n\t​\n\n\t​\n\n\t​\n\n\nVariances add: two terms with variance one give variance two and standard deviation square root of two. Dividing by square root of two restores standard deviation one; dividing by two reduces it to one over square root of two.\n\nNo scaling\n𝑐\n=\n1\n,\n𝜎\n=\n2\n𝑐\n≈\n1.414\nc=1,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.414\nStandard deviation under the analysis assumptions\nSoftmax of the same numerical row\nI\n9.5%\nlike\n90.5%\nBeijing\n0.0%\nautumn\n0.0%\n\nWeighted output of this head\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n0.14\n0.14\n1\n1.36\n1.36\nDivide by square root\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n1.000\nc=\n2\n\t​\n\n,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.000\nStandard deviation under the analysis assumptions\nSoftmax of the same numerical row\nI\n16.9%\nlike\n83.1%\nBeijing\n0.0%\nautumn\n0.0%\n\nWeighted output of this head\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n0.25\n0.25\n1\n1.25\n1.25\nUsed in the current calculation\nDivide by dimension\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n0.707\nc=2,σ=\nc\n2\n\t​\n\n\t​\n\n≈0.707\nStandard deviation under the analysis assumptions\nSoftmax of the same numerical row\nI\n24.5%\nlike\n75.5%\nBeijing\n0.0%\nautumn\n0.0%\n\nWeighted output of this head\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n0.37\n0.37\n1\n1.13\n1.13\n\nDividing by dimension is computable, but its standard deviation keeps shrinking as dimension grows, tending toward more uniform weights. The square-root divisor keeps score scale independent of dimension. Dimension here is Q/K length within a head, which is distinct from the number of heads.",
+    "oneKey": "02\nWhy divide by the square root of dimension\n\nThe divisor controls the dot product’s fluctuation scale, rather than averaging its terms. Each Q/K head here has two components, so the standard divisor is the square root of two.\n\nFor this analysis, assume all Q and K components are mutually independent, with zero mean and unit variance. The variance calculation describes score fluctuations across inputs; the fixed numerical row below shows the softmax effect.\n\n𝐸\n[\n𝑞\n𝑖\n]\n=\n𝐸\n[\n𝑘\n𝑖\n]\n=\n0\n,\nVar\n⁡\n(\n𝑞\n𝑖\n)\n=\nVar\n⁡\n(\n𝑘\n𝑖\n)\n=\n1\nE[q\ni\n\t​\n\n]=E[k\ni\n\t​\n\n]=0,Var(q\ni\n\t​\n\n)=Var(k\ni\n\t​\n\n)=1\nEach product term\n𝑥\n0\n=\n𝑞\n0\n𝑘\n0\n,\nVar\n⁡\n(\n𝑥\n0\n)\n=\n1\nx\n0\n\t​\n\n=q\n0\n\t​\n\nk\n0\n\t​\n\n,Var(x\n0\n\t​\n\n)=1\nEach product term\n𝑥\n1\n=\n𝑞\n1\n𝑘\n1\n,\nVar\n⁡\n(\n𝑥\n1\n)\n=\n1\nx\n1\n\t​\n\n=q\n1\n\t​\n\nk\n1\n\t​\n\n,Var(x\n1\n\t​\n\n)=1\nAfter summing\n𝑆\n=\n𝑥\n0\n+\n𝑥\n1\n,\nVar\n⁡\n(\n𝑆\n)\n=\n2\nS=x\n0\n\t​\n\n+x\n1\n\t​\n\n,Var(S)=2\nStd\n⁡\n(\n𝑆\n)\n=\n2\nStd(S)=\n2\n\t​\n\nVar\n⁡\n ⁣\n(\n∑\n𝑖\n=\n1\n𝑑\nℎ\n𝑞\n𝑖\n𝑘\n𝑖\n)\n=\n∑\n𝑖\n=\n1\n𝑑\nℎ\n1\n=\n𝑑\nℎ\n,\nStd\n⁡\n(\n𝑞\n⊤\n𝑘\n)\n=\n𝑑\nℎ\nVar(\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\nq\ni\n\t​\n\nk\ni\n\t​\n\n)=\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\n1=d\nh\n\t​\n\n,Std(q\n⊤\nk)=\nd\nh\n\t​\n\n\t​\n\nStd\n⁡\n ⁣\n(\n𝑞\n⊤\n𝑘\n𝑐\n)\n=\n𝑑\nℎ\n𝑐\nStd(\nc\nq\n⊤\nk\n\t​\n\n)=\nc\nd\nh\n\t​\n\n\t​\n\n\t​\n\n\nVariances add: two terms with variance one give variance two and standard deviation square root of two. Dividing by square root of two restores standard deviation one; dividing by two reduces it to one over square root of two.\n\nNo scaling\n𝑐\n=\n1\n,\n𝜎\n=\n2\n𝑐\n≈\n1.414\nc=1,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.414\nStandard deviation under the analysis assumptions\nSoftmax of the same numerical row\nI\n100.0%\nlike\n0.0%\nBeijing\n0.0%\nautumn\n0.0%\n\nWeighted output of this head\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\nDivide by square root\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n1.000\nc=\n2\n\t​\n\n,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.000\nStandard deviation under the analysis assumptions\nSoftmax of the same numerical row\nI\n100.0%\nlike\n0.0%\nBeijing\n0.0%\nautumn\n0.0%\n\nWeighted output of this head\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\nUsed in the current calculation\nDivide by dimension\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n0.707\nc=2,σ=\nc\n2\n\t​\n\n\t​\n\n≈0.707\nStandard deviation under the analysis assumptions\nSoftmax of the same numerical row\nI\n100.0%\nlike\n0.0%\nBeijing\n0.0%\nautumn\n0.0%\n\nWeighted output of this head\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n1.50\n1.50\n1\n0.00\n0.00\n\nOnly one key is visible, so every scaling gives weight one. Select a different query to compare multiple weights.\n\nDividing by dimension is computable, but its standard deviation keeps shrinking as dimension grows, tending toward more uniform weights. The square-root divisor keeps score scale independent of dimension. Dimension here is Q/K length within a head, which is distinct from the number of heads.",
+    "nondefaultScaling": "02\nWhy divide by the square root of dimension\n\nThe divisor controls the dot product’s fluctuation scale, rather than averaging its terms. Each Q/K head here has two components, so the standard divisor is the square root of two.\n\nFor this analysis, assume all Q and K components are mutually independent, with zero mean and unit variance. The variance calculation describes score fluctuations across inputs; the fixed numerical row below shows the softmax effect.\n\n𝐸\n[\n𝑞\n𝑖\n]\n=\n𝐸\n[\n𝑘\n𝑖\n]\n=\n0\n,\nVar\n⁡\n(\n𝑞\n𝑖\n)\n=\nVar\n⁡\n(\n𝑘\n𝑖\n)\n=\n1\nE[q\ni\n\t​\n\n]=E[k\ni\n\t​\n\n]=0,Var(q\ni\n\t​\n\n)=Var(k\ni\n\t​\n\n)=1\nEach product term\n𝑥\n0\n=\n𝑞\n0\n𝑘\n0\n,\nVar\n⁡\n(\n𝑥\n0\n)\n=\n1\nx\n0\n\t​\n\n=q\n0\n\t​\n\nk\n0\n\t​\n\n,Var(x\n0\n\t​\n\n)=1\nEach product term\n𝑥\n1\n=\n𝑞\n1\n𝑘\n1\n,\nVar\n⁡\n(\n𝑥\n1\n)\n=\n1\nx\n1\n\t​\n\n=q\n1\n\t​\n\nk\n1\n\t​\n\n,Var(x\n1\n\t​\n\n)=1\nAfter summing\n𝑆\n=\n𝑥\n0\n+\n𝑥\n1\n,\nVar\n⁡\n(\n𝑆\n)\n=\n2\nS=x\n0\n\t​\n\n+x\n1\n\t​\n\n,Var(S)=2\nStd\n⁡\n(\n𝑆\n)\n=\n2\nStd(S)=\n2\n\t​\n\nVar\n⁡\n ⁣\n(\n∑\n𝑖\n=\n1\n𝑑\nℎ\n𝑞\n𝑖\n𝑘\n𝑖\n)\n=\n∑\n𝑖\n=\n1\n𝑑\nℎ\n1\n=\n𝑑\nℎ\n,\nStd\n⁡\n(\n𝑞\n⊤\n𝑘\n)\n=\n𝑑\nℎ\nVar(\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\nq\ni\n\t​\n\nk\ni\n\t​\n\n)=\ni=1\n∑\nd\nh\n\t​\n\n\t​\n\n1=d\nh\n\t​\n\n,Std(q\n⊤\nk)=\nd\nh\n\t​\n\n\t​\n\nStd\n⁡\n ⁣\n(\n𝑞\n⊤\n𝑘\n𝑐\n)\n=\n𝑑\nℎ\n𝑐\nStd(\nc\nq\n⊤\nk\n\t​\n\n)=\nc\nd\nh\n\t​\n\n\t​\n\n\t​\n\n\nVariances add: two terms with variance one give variance two and standard deviation square root of two. Dividing by square root of two restores standard deviation one; dividing by two reduces it to one over square root of two.\n\nNo scaling\n𝑐\n=\n1\n,\n𝜎\n=\n2\n𝑐\n≈\n1.414\nc=1,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.414\nStandard deviation under the analysis assumptions\nSoftmax of the same numerical row\nI\n29.4%\nlike\n21.5%\nBeijing\n15.7%\nautumn\n33.3%\n\nWeighted output of this head\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n−\n0.63\n−0.63\n1\n0.88\n0.88\nDivide by square root\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n1.000\nc=\n2\n\t​\n\n,σ=\nc\n2\n\t​\n\n\t​\n\n≈1.000\nStandard deviation under the analysis assumptions\nSoftmax of the same numerical row\nI\n28.3%\nlike\n22.7%\nBeijing\n18.2%\nautumn\n30.9%\n\nWeighted output of this head\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n−\n0.63\n−0.63\n1\n0.84\n0.84\nUsed in the current calculation\nDivide by dimension\n𝑐\n=\n2\n,\n𝜎\n=\n2\n𝑐\n≈\n0.707\nc=2,σ=\nc\n2\n\t​\n\n\t​\n\n≈0.707\nStandard deviation under the analysis assumptions\nSoftmax of the same numerical row\nI\n27.4%\nlike\n23.4%\nBeijing\n20.0%\nautumn\n29.2%\n\nWeighted output of this head\n\n𝑜\nℎ\n:\n1\n×\n2\no\nh\n\t​\n\n:1×2\n0\n−\n0.63\n−0.63\n1\n0.82\n0.82\n\nDividing by dimension is computable, but its standard deviation keeps shrinking as dimension grows, tending toward more uniform weights. The square-root divisor keeps score scale independent of dimension. Dimension here is Q/K length within a head, which is distinct from the number of heads.",
+    "katexErrors": 0,
+    "overflow": false,
+    "cellStyles": {
+      "fontSize": "11.04px",
+      "width": 19.640625,
+      "height": 13
+    }
+  }
+]

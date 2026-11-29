@@ -1,0 +1,359 @@
+{
+  "startedAt": "2026-11-29T06:58:53.956Z",
+  "finishedAt": "2026-11-29T06:59:38.068Z",
+  "errors": [],
+  "observations": [
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        178.375,
+        420
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        470.0625
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        178.375,
+        420
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        470.0625
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        178.375,
+        428.0625
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        492.125
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        178.375,
+        428.0625
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        492.125
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        197.0625,
+        467.6875
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        361.1875,
+        454.625
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        197.0625,
+        467.6875
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        361.1875,
+        454.625
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        215.75,
+        467.6875
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        379.875,
+        473.3125
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        215.75,
+        467.6875
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        379.875,
+        473.3125
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        235.375,
+        490.375
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        383.0625,
+        485.0625
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        235.375,
+        490.375
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        383.0625,
+        485.0625
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        254.0625,
+        527.75
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420.4375,
+        522.4375
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        254.0625,
+        527.75
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420.4375,
+        522.4375
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        252.375,
+        507.375
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        452.75,
+        554.75
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        252.375,
+        507.375
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        452.75,
+        554.75
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        271.0625,
+        544.75
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        471.4375,
+        592.125
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        271.0625,
+        544.75
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        471.4375,
+        592.125
+      ]
+    }
+  ]
+}

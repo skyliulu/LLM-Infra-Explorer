@@ -1,0 +1,144 @@
+vite v5.4.21 building for production...
+transforming...
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 2113 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         1.03 kB │ gzip:  0.55 kB
+dist/assets/KaTeX_Size3-Regular-CTq5MqoE.woff           4.42 kB
+dist/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2          4.93 kB
+dist/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2          5.21 kB
+dist/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2          5.47 kB
+dist/assets/KaTeX_Size4-Regular-BF-4gkZK.woff           5.98 kB
+dist/assets/KaTeX_Size2-Regular-oD1tc_U0.woff           6.19 kB
+dist/assets/KaTeX_Size1-Regular-C195tn64.woff           6.50 kB
+dist/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2    6.91 kB
+dist/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2       6.91 kB
+dist/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf            7.59 kB
+dist/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff     7.66 kB
+dist/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff        7.72 kB
+dist/assets/KaTeX_Script-Regular-D3wIWfF6.woff2         9.64 kB
+dist/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2     10.34 kB
+dist/assets/KaTeX_Size4-Regular-DWFBv043.ttf           10.36 kB
+dist/assets/KaTeX_Script-Regular-D5yQViql.woff         10.59 kB
+dist/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2       11.32 kB
+dist/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2          11.35 kB
+dist/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf           11.51 kB
+dist/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2      12.03 kB
+dist/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2        12.22 kB
+dist/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf           12.23 kB
+dist/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff      12.32 kB
+dist/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf     12.34 kB
+dist/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf        12.37 kB
+dist/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff        13.21 kB
+dist/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff           13.30 kB
+dist/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2    13.57 kB
+dist/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff       14.11 kB
+dist/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff         14.41 kB
+dist/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff     16.03 kB
+dist/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2       16.40 kB
+dist/assets/KaTeX_Math-Italic-t53AETM-.woff2           16.44 kB
+dist/assets/KaTeX_Script-Regular-C5JkGWo-.ttf          16.65 kB
+dist/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2       16.78 kB
+dist/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2           16.99 kB
+dist/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff        18.67 kB
+dist/assets/KaTeX_Math-Italic-DA0__PXp.woff            18.75 kB
+dist/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff        19.41 kB
+dist/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf       19.44 kB
+dist/assets/KaTeX_Fraktur-Regular-CB_wures.ttf         19.57 kB
+dist/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf            19.58 kB
+dist/assets/KaTeX_Main-Italic-BMLOBm91.woff            19.68 kB
+dist/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf        22.36 kB
+dist/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf          24.50 kB
+dist/assets/KaTeX_Main-Bold-Cx986IdX.woff2             25.32 kB
+dist/assets/KaTeX_Main-Regular-B22Nviop.woff2          26.27 kB
+dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf      27.56 kB
+dist/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2           28.08 kB
+dist/assets/KaTeX_Main-Bold-Jm3AIy58.woff              29.91 kB
+dist/assets/KaTeX_Main-Regular-Dr94JaBh.woff           30.77 kB
+dist/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf         31.20 kB
+dist/assets/KaTeX_Math-Italic-flOr_0UB.ttf             31.31 kB
+dist/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf         32.97 kB
+dist/assets/KaTeX_AMS-Regular-DMm9YOAa.woff            33.52 kB
+dist/assets/KaTeX_Main-Italic-3WenGoN9.ttf             33.58 kB
+dist/assets/KaTeX_Main-Bold-waoOVXN0.ttf               51.34 kB
+dist/assets/KaTeX_Main-Regular-ypZvNtVU.ttf            53.58 kB
+dist/assets/KaTeX_AMS-Regular-DRggAlZN.ttf             63.63 kB
+dist/assets/parallel-strategies-BjYVTNPe.png          381.96 kB
+dist/assets/sparse-attention-DtjM-5A9.png             443.06 kB
+dist/assets/llm-inference-2AgCqXsD.png                469.71 kB
+dist/assets/module-header-hJSkFR2r.css                  0.96 kB │ gzip:  0.38 kB
+dist/assets/SpeculativeDecoding-BcMGzKnj.css            2.95 kB │ gzip:  0.84 kB
+dist/assets/LinearAttention-Dto0xAPh.css                4.96 kB │ gzip:  1.40 kB
+dist/assets/HomeLanding-Mm_xKbae.css                    7.72 kB │ gzip:  2.25 kB
+dist/assets/DiffusionDit-rKjWVRdH.css                   8.55 kB │ gzip:  1.77 kB
+dist/assets/LLMInference-DaCbdioh.css                  11.22 kB │ gzip:  2.30 kB
+dist/assets/ServingSchedulerChapter-CpMaqeY2.css       12.17 kB │ gzip:  2.45 kB
+dist/assets/StructuredOutput-BDNF1MWA.css              14.05 kB │ gzip:  2.72 kB
+dist/assets/PagedAttention-X8yfzAKq.css                14.49 kB │ gzip:  2.62 kB
+dist/assets/EpdServing-pKxkYaOZ.css                    14.73 kB │ gzip:  2.69 kB
+dist/assets/VlmVision-C3ExVnGj.css                     15.45 kB │ gzip:  2.70 kB
+dist/assets/CollectiveComm-DPqcLEyt.css                19.08 kB │ gzip:  3.02 kB
+dist/assets/PdDisaggregation-B_G6SAFQ.css              19.56 kB │ gzip:  3.19 kB
+dist/assets/MathFormula-xFcwdaGl.css                   28.88 kB │ gzip:  8.03 kB
+dist/assets/CacheArchitecture-COp0SPRx.css             54.84 kB │ gzip:  7.82 kB
+dist/assets/Quantization-DN2eoIc7.css                  55.98 kB │ gzip:  8.37 kB
+dist/assets/MooncakeL3-DZPUFJwD.css                    57.77 kB │ gzip:  7.15 kB
+dist/assets/RadixCache-DH6As2ji.css                    61.01 kB │ gzip:  8.06 kB
+dist/assets/GpuCudaGraph-BfNo03w4.css                  69.85 kB │ gzip:  8.28 kB
+dist/assets/RoPE-B2191ZkK.css                          76.61 kB │ gzip: 10.09 kB
+dist/assets/DeepInfer-D7uCPQdd.css                     97.85 kB │ gzip: 12.30 kB
+dist/assets/SparseAttention-DSxPGYn7.css              113.71 kB │ gzip: 17.19 kB
+dist/assets/index-BiNSTbPs.css                        175.04 kB │ gzip: 23.69 kB
+dist/assets/play-CGkoz_pn.js                            0.30 kB │ gzip:  0.25 kB
+dist/assets/arrow-up-Bz7aQEiE.js                        0.33 kB │ gzip:  0.26 kB
+dist/assets/arrow-left-B1PwsDfb.js                      0.33 kB │ gzip:  0.27 kB
+dist/assets/arrow-down-CH_s8ubw.js                      0.33 kB │ gzip:  0.26 kB
+dist/assets/arrow-right-DtKFmEMa.js                     0.33 kB │ gzip:  0.27 kB
+dist/assets/circle-check-C5GZxNOj.js                    0.34 kB │ gzip:  0.27 kB
+dist/assets/code-xB5I2yYV.js                            0.35 kB │ gzip:  0.27 kB
+dist/assets/skip-forward-ucTQIo6j.js                    0.37 kB │ gzip:  0.29 kB
+dist/assets/info-tdcTYNpn.js                            0.37 kB │ gzip:  0.28 kB
+dist/assets/pause-9TOIwjwY.js                           0.38 kB │ gzip:  0.27 kB
+dist/assets/activity-BNp88cPI.js                        0.40 kB │ gzip:  0.30 kB
+dist/assets/database-MB2vOizS.js                        0.41 kB │ gzip:  0.30 kB
+dist/assets/align-left-mqCsxfnT.js                      0.42 kB │ gzip:  0.29 kB
+dist/assets/triangle-alert-CVO5xWkO.js                  0.43 kB │ gzip:  0.31 kB
+dist/assets/square-split-horizontal-DGpXs4p0.js         0.45 kB │ gzip:  0.34 kB
+dist/assets/server-DRalfkj5.js                          0.51 kB │ gzip:  0.32 kB
+dist/assets/hard-drive-BCex1VpT.js                      0.56 kB │ gzip:  0.37 kB
+dist/assets/sparkles-Dfx90tal.js                        0.68 kB │ gzip:  0.40 kB
+dist/assets/memory-stick-CZGhwtTz.js                    1.35 kB │ gzip:  0.55 kB
+dist/assets/scheduler-model-Cv2S5Xbe.js                 3.53 kB │ gzip:  1.28 kB
+dist/assets/HomeLanding-CRK0jU1V.js                     6.83 kB │ gzip:  3.24 kB
+dist/assets/EpdServing-BLIW7kaC.js                     37.31 kB │ gzip: 13.51 kB
+dist/assets/ServingSchedulerChapter-CxTBrCc-.js        40.40 kB │ gzip: 15.27 kB
+dist/assets/PdDisaggregation-C0UwucUJ.js               45.04 kB │ gzip: 16.25 kB
+dist/assets/CollectiveComm-Bou27rd2.js                 46.02 kB │ gzip: 15.26 kB
+dist/assets/StructuredOutput-BxiUO3oJ.js               46.70 kB │ gzip: 16.94 kB
+dist/assets/VlmVision-BU01EEBZ.js                      47.82 kB │ gzip: 16.51 kB
+dist/assets/PagedAttention-B5CyHZLE.js                 48.86 kB │ gzip: 17.36 kB
+dist/assets/DpAttention-C9EtDOW0.js                    57.51 kB │ gzip: 17.52 kB
+dist/assets/FlashDecode-s9Epi7XH.js                    60.61 kB │ gzip: 16.95 kB
+dist/assets/Attention-FwJ21Nw_.js                      61.58 kB │ gzip: 22.92 kB
+dist/assets/DiffusionDit-BRtTzKJj.js                   63.94 kB │ gzip: 21.28 kB
+dist/assets/MooncakeL3-Tle8nsrO.js                     64.83 kB │ gzip: 23.15 kB
+dist/assets/RoPE-DGACt-qA.js                           68.87 kB │ gzip: 24.52 kB
+dist/assets/DeepInfer-C9jm3DW0.js                      81.06 kB │ gzip: 36.97 kB
+dist/assets/LLMInference-C73cbQJN.js                   81.53 kB │ gzip: 26.47 kB
+dist/assets/CacheArchitecture-fmip4anj.js              88.04 kB │ gzip: 37.18 kB
+dist/assets/RadixCache-vOUeo8MT.js                     89.02 kB │ gzip: 36.90 kB
+dist/assets/SpeculativeDecoding-BKrSTWs9.js            93.66 kB │ gzip: 31.98 kB
+dist/assets/Engram-DBAg5lXf.js                         93.86 kB │ gzip: 25.09 kB
+dist/assets/FlashAttention-CEbzF0zY.js                 97.23 kB │ gzip: 29.15 kB
+dist/assets/ParallelStrategies-ZH-GkATt.js            103.22 kB │ gzip: 32.23 kB
+dist/assets/proxy-4sCOOICW.js                         111.54 kB │ gzip: 36.66 kB
+dist/assets/LinearAttention-CrzzaVv5.js               121.23 kB │ gzip: 40.44 kB
+dist/assets/Quantization-BKuyyZrO.js                  126.89 kB │ gzip: 51.63 kB
+dist/assets/SparseAttention-hb1ltGiG.js               132.61 kB │ gzip: 50.60 kB
+dist/assets/GpuCudaGraph-D7LgwDwV.js                  138.53 kB │ gzip: 44.93 kB
+dist/assets/index-B-8ypDvQ.js                         246.16 kB │ gzip: 83.14 kB
+dist/assets/MathFormula-CTyz1u6a.js                   257.68 kB │ gzip: 77.76 kB
+✓ built in 3.46s

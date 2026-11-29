@@ -1,0 +1,109 @@
+{
+  "startedAt": "2026-11-29T05:47:38.877Z",
+  "finishedAt": "2026-11-29T05:47:44.642Z",
+  "route": "http://127.0.0.1:5174/#attention",
+  "height": 11776,
+  "steps": [
+    0,
+    950,
+    1900,
+    2850,
+    3800,
+    4750,
+    5700,
+    6650,
+    7600,
+    8550,
+    9500,
+    10450,
+    10676
+  ],
+  "mergeHeight": 469.3125,
+  "narrow": [
+    {
+      "width": 268,
+      "scroll": 268
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 268,
+      "scroll": 268
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 249,
+      "scroll": 249
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 268,
+      "scroll": 268
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 249,
+      "scroll": 249
+    },
+    {
+      "width": 250,
+      "scroll": 250
+    },
+    {
+      "width": 250,
+      "scroll": 250
+    },
+    {
+      "width": 268,
+      "scroll": 268
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    },
+    {
+      "width": 252,
+      "scroll": 252
+    }
+  ],
+  "errors": []
+}

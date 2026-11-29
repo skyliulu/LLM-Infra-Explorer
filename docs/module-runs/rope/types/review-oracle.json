@@ -1,0 +1,6 @@
+{
+  "cases": 192,
+  "checked": 6336,
+  "tolerance": "2e-12 relative or absolute",
+  "scope": "Independent family-specific formulas, hard-coded YaRN piecewise weights and fixture wavelength classification; no SGLang/PyTorch execution."
+}

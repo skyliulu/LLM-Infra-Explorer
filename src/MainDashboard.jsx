@@ -1,5 +1,6 @@
 import {useLanguage} from './lib/LanguageContext';
 import {readSharedSettings} from './lib/experiment-sharing';
+import {normalizeChapterHash} from './lib/chapter-routing';
 import {CHAPTERS as TABS, matchesChapter} from './lib/chapter-registry';
 import {ExperimentContext} from './lib/ExperimentContext';
 import ChapterTools,{RelatedChapters} from './components/ChapterTools';
@@ -26,13 +27,15 @@ function LoadingFallback() {
 }
 
 function readChapterHash() {
+  const normalized = normalizeChapterHash(window.location.hash);
+  if (normalized !== window.location.hash) window.history.replaceState(null, '', normalized);
   const chapter = window.location.hash.slice(1).split('?')[0];
   return TABS.some(tab => tab.id === chapter) ? chapter : 'home';
 }
 
 export default function MainDashboard() {
   const experiments = useRef({});
-  const [navigationHash,setNavigationHash]=useState(()=>location.hash);
+  const [navigationHash,setNavigationHash]=useState(()=>normalizeChapterHash(location.hash));
   const [search,setSearch] = useState('');
   const [activeTab, setActiveTabState] = useState(readChapterHash);
   const setActiveTab = chapter => {
@@ -87,7 +90,7 @@ export default function MainDashboard() {
   const chapter = TABS.find(t=>t.id===activeTab);
   const ActiveComponent = chapter?.component;
   const session = experiments.current[activeTab] ||= {values:{}};
-  if(session.hash!==navigationHash){const shared=readSharedSettings(activeTab,navigationHash);if(shared)session.values={...session.values,...shared};session.hash=navigationHash;}
+  if(session.hash!==navigationHash){const shared=readSharedSettings(activeTab,navigationHash);if(shared){session.values={...session.values,...shared};if(activeTab==='attention'&&shared['RoPE.config']){const target=experiments.current.rope ||= {values:{}};target.values['RoPE.config']=shared['RoPE.config'];}if(activeTab==='rope'){const legacy=readSharedSettings('attention',navigationHash);if(legacy?.['Attention.config']){const target=experiments.current.attention ||= {values:{}};target.values['Attention.config']=legacy['Attention.config'];}}}session.hash=navigationHash;}
 
   return (
     <><SiteHeader onMenu={()=>setSidebarOpen(open=>!open)} menuOpen={sidebarOpen} chapter={getModuleLabel(activeTab)}/><div className="min-h-[calc(100vh-52px)] flex bg-slate-950 text-slate-100">

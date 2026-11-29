@@ -1,0 +1,434 @@
+[
+  {
+    "width": 390,
+    "type": "default",
+    "formulas": [
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\theta'_i=\\theta_i=B^{-2i/d_{\\mathrm{rot}}}"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.001"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "linear",
+    "formulas": [
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\alpha'_i(m)=\\frac{m}{s}\\theta_i=m\\frac{\\theta_i}{s}"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.00025"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "dynamic",
+    "formulas": [
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\begin{aligned}L&=sL_0,\\quad B'=B\\left(s\\frac{L}{L_0}-(s-1)\\right)^{d_{\\mathrm{rot}}/(d_{\\mathrm{rot}}-2)}\\\\\\theta'_i&=(B')^{-2i/d_{\\mathrm{rot}}}\\end{aligned}"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.00011097"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "yarn",
+    "formulas": [
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\theta'_i=\\gamma_i\\theta_i+(1-\\gamma_i)\\frac{\\theta_i}{s},\\quad a=1+0.1\\ln s"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.0004375"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "longrope",
+    "formulas": [
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\theta'_i=\\frac{\\theta_i}{c_i},\\quad a=\\sqrt{1+\\frac{\\ln s}{\\ln L_0}}\\quad(s>1)"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.00030476"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "type": "llama3",
+    "formulas": [
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\begin{aligned}\\lambda_i&=2\\pi/\\theta_i\\\\\\theta'_i&=\\begin{cases}\\theta_i&\\lambda_i<L_0/4\\\\\\theta_i/s&\\lambda_i>L_0\\\\\\gamma_i\\theta_i+(1-\\gamma_i)\\theta_i/s&L_0/4\\le\\lambda_i\\le L_0\\end{cases}\\end{aligned}"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 340,
+        "sw": 340,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 314,
+        "sw": 314,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.00032595"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "default",
+    "formulas": [
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\theta'_i=\\theta_i=B^{-2i/d_{\\mathrm{rot}}}"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.001"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "linear",
+    "formulas": [
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\alpha'_i(m)=\\frac{m}{s}\\theta_i=m\\frac{\\theta_i}{s}"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.00025"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "dynamic",
+    "formulas": [
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\begin{aligned}L&=sL_0,\\quad B'=B\\left(s\\frac{L}{L_0}-(s-1)\\right)^{d_{\\mathrm{rot}}/(d_{\\mathrm{rot}}-2)}\\\\\\theta'_i&=(B')^{-2i/d_{\\mathrm{rot}}}\\end{aligned}"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.00011097"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "yarn",
+    "formulas": [
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\theta'_i=\\gamma_i\\theta_i+(1-\\gamma_i)\\frac{\\theta_i}{s},\\quad a=1+0.1\\ln s"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.0004375"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "longrope",
+    "formulas": [
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\theta'_i=\\frac{\\theta_i}{c_i},\\quad a=\\sqrt{1+\\frac{\\ln s}{\\ln L_0}}\\quad(s>1)"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.00030476"
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "type": "llama3",
+    "formulas": [
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\text{config}\\ \\longrightarrow\\ \\theta'_i,a\\ \\longrightarrow\\ \\bigl(a\\cos(m\\theta'_i),a\\sin(m\\theta'_i)\\bigr)"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\begin{aligned}\\lambda_i&=2\\pi/\\theta_i\\\\\\theta'_i&=\\begin{cases}\\theta_i&\\lambda_i<L_0/4\\\\\\theta_i/s&\\lambda_i>L_0\\\\\\gamma_i\\theta_i+(1-\\gamma_i)\\theta_i/s&L_0/4\\le\\lambda_i\\le L_0\\end{cases}\\end{aligned}"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "\\rho_i=\\theta'_i/\\theta_i"
+      },
+      {
+        "cw": 270,
+        "sw": 270,
+        "tex": "q_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad k_i=\\begin{bmatrix}1\\\\0\\end{bmatrix},\\quad q'_i{}^{\\!\\top}k'_i=a^2\\cos(\\Delta m\\,\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "C_{m,i}=a\\cos(m\\theta'_i),\\quad S_{m,i}=a\\sin(m\\theta'_i)"
+      },
+      {
+        "cw": 244,
+        "sw": 244,
+        "tex": "i=6,\\quad\\theta_i=0.001,\\quad\\theta'_i=0.00032595"
+      }
+    ]
+  }
+]

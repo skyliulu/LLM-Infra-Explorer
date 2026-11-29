@@ -1,0 +1,58 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: 1440-zh-light component overflow
++ actual - expected
+
++ [
++   {
++     class: '',
++     scroll: 165,
++     width: 150
++   },
++   {
++     class: '',
++     scroll: 165,
++     width: 150
++   },
++   {
++     class: '',
++     scroll: 165,
++     width: 150
++   },
++   {
++     class: '',
++     scroll: 165,
++     width: 150
++   },
++   {
++     class: '',
++     scroll: 165,
++     width: 150
++   },
++   {
++     class: '',
++     scroll: 165,
++     width: 150
++   }
++ ]
+- []
+
+    at file:///Users/carintimber/LLM-Infra-Explorer/docs/module-runs/attention/browser-qa.mjs:55:456 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    { class: '', width: 150, scroll: 165 },
+    { class: '', width: 150, scroll: 165 },
+    { class: '', width: 150, scroll: 165 },
+    { class: '', width: 150, scroll: 165 },
+    { class: '', width: 150, scroll: 165 },
+    { class: '', width: 150, scroll: 165 }
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

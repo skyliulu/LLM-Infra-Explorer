@@ -1,0 +1,471 @@
+{
+  "startedAt": "2026-11-27T23:29:17.965Z",
+  "finishedAt": "2026-11-27T23:29:44.327Z",
+  "origin": "http://127.0.0.1:5174/",
+  "errors": [],
+  "results": [
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "light",
+      "options": [
+        "概览",
+        "从向量分解到旋转矩阵",
+        "把 token 位置写进旋转角度",
+        "位置怎样影响注意力分数",
+        "让不同分量转得快慢不同",
+        "来源与实验范围"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(255, 255, 255)",
+        "text": "rgb(51, 65, 85)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "dark",
+      "options": [
+        "概览",
+        "从向量分解到旋转矩阵",
+        "把 token 位置写进旋转角度",
+        "位置怎样影响注意力分数",
+        "让不同分量转得快慢不同",
+        "来源与实验范围"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(19, 29, 46)",
+        "text": "rgb(226, 232, 240)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "light",
+      "options": [
+        "Overview",
+        "From vector components to a rotation matrix",
+        "Turn token position into a rotation angle",
+        "Trace position into attention scores",
+        "Rotate different pairs at different speeds",
+        "Sources and experiment scope"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(255, 255, 255)",
+        "text": "rgb(51, 65, 85)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "dark",
+      "options": [
+        "Overview",
+        "From vector components to a rotation matrix",
+        "Turn token position into a rotation angle",
+        "Trace position into attention scores",
+        "Rotate different pairs at different speeds",
+        "Sources and experiment scope"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(19, 29, 46)",
+        "text": "rgb(226, 232, 240)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "light",
+      "options": [
+        "概览",
+        "从向量分解到旋转矩阵",
+        "把 token 位置写进旋转角度",
+        "位置怎样影响注意力分数",
+        "让不同分量转得快慢不同",
+        "来源与实验范围"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(255, 255, 255)",
+        "text": "rgb(51, 65, 85)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "dark",
+      "options": [
+        "概览",
+        "从向量分解到旋转矩阵",
+        "把 token 位置写进旋转角度",
+        "位置怎样影响注意力分数",
+        "让不同分量转得快慢不同",
+        "来源与实验范围"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(19, 29, 46)",
+        "text": "rgb(226, 232, 240)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "light",
+      "options": [
+        "Overview",
+        "From vector components to a rotation matrix",
+        "Turn token position into a rotation angle",
+        "Trace position into attention scores",
+        "Rotate different pairs at different speeds",
+        "Sources and experiment scope"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(255, 255, 255)",
+        "text": "rgb(51, 65, 85)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "dark",
+      "options": [
+        "Overview",
+        "From vector components to a rotation matrix",
+        "Turn token position into a rotation angle",
+        "Trace position into attention scores",
+        "Rotate different pairs at different speeds",
+        "Sources and experiment scope"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(19, 29, 46)",
+        "text": "rgb(226, 232, 240)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "light",
+      "options": [
+        "概览",
+        "从向量分解到旋转矩阵",
+        "把 token 位置写进旋转角度",
+        "位置怎样影响注意力分数",
+        "让不同分量转得快慢不同",
+        "来源与实验范围"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(255, 255, 255)",
+        "text": "rgb(51, 65, 85)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "dark",
+      "options": [
+        "概览",
+        "从向量分解到旋转矩阵",
+        "把 token 位置写进旋转角度",
+        "位置怎样影响注意力分数",
+        "让不同分量转得快慢不同",
+        "来源与实验范围"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(19, 29, 46)",
+        "text": "rgb(226, 232, 240)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "light",
+      "options": [
+        "Overview",
+        "From vector components to a rotation matrix",
+        "Turn token position into a rotation angle",
+        "Trace position into attention scores",
+        "Rotate different pairs at different speeds",
+        "Sources and experiment scope"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(255, 255, 255)",
+        "text": "rgb(51, 65, 85)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "dark",
+      "options": [
+        "Overview",
+        "From vector components to a rotation matrix",
+        "Turn token position into a rotation angle",
+        "Trace position into attention scores",
+        "Rotate different pairs at different speeds",
+        "Sources and experiment scope"
+      ],
+      "overflow": 0,
+      "colors": {
+        "surface": "rgb(19, 29, 46)",
+        "text": "rgb(226, 232, 240)",
+        "axis": "rgb(203, 213, 225)"
+      },
+      "control": {
+        "height": 36,
+        "centerDeltaY": 0
+      },
+      "journeys": [
+        "negative-vector-quarter-turn",
+        "component-select",
+        "position-content-pair",
+        "common-shift",
+        "transpose-open",
+        "uniform-baseline",
+        "rope-score-change",
+        "key-and-pair-select",
+        "near-cycle-opposite-content",
+        "math",
+        "section-menu",
+        "active-nav"
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "dark",
+      "system": [
+        "dark",
+        "light",
+        "explicit-dark"
+      ],
+      "journeys": [
+        "zero-vector",
+        "system-two-OS-branches",
+        "explicit-override",
+        "home-return",
+        "share-fresh-page",
+        "section-restoration",
+        "selection-reset"
+      ]
+    }
+  ]
+}

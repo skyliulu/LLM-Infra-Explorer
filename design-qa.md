@@ -1,4 +1,102 @@
+# RoPE: scaling types, computed caches and training — 2026-11-29
+
+Added default/linear/dynamic/yarn/longrope/llama3 catalog and an interactive16D common-input comparison after the existing frequency explanation. The page distinguishes vocabulary, learned embeddings, configured rules, parameter search, computed cos/sin caches and model training. Frequency ratios, rotation arrows, turns, extra amplitude, dot contribution, cache rows and illustrative fields stay synchronized; each type selects its pinned SGLang stage-opening excerpt. YaRN/Phi3 extra magnitudes and their squared-dot effect are included. Dynamic uses pinned SGLang fixed target-cache semantics; Long short/long illustrative factors are not model-search results or runtime routing. The existing primary path and navigation are preserved.
+
+Passed1920 pure-model configurations and48 extracted SGLang method/cache cases through a NumPy adapter;22 exact complete source functions retained.16 actual1440/768/390/320×zh/en×Light/Dark journeys each cover six types, all source tabs/scope, displayed numerical binding and reset. Chapter visits/share restoration,4 production cases×6 types, System resolution, retained Attention head selection, route/sharing/learning/theme/conventions and build pass. Owner continuously read actual RoPE from opening to footer in11 overlapping viewports and all important branches; independently reviewed numerics/source/rendered outcomes have no remaining P0–P2. Fixed duplicate margins, a tablet catalog that split field names, and ambiguous amplitude wording. Owner opened final desktop/tablet/narrow and System screenshots. Evidence: docs/module-runs/rope/types/{qa.json,reader-review.md,independent-review.md,browser-results.json,production-results.json}. No PyTorch/GPU execution, model training, search, quality measurement or deployment.
+
+# Attention/RoPE: all code at stage openings — 2026-11-29
+
+Every stage now uses source first, then full-width actual diagrams inside the same card. Removed source/diagram side columns, fixed source heights and stale left/right copy. Desktop std intuition and hand calculation use their existing aligned two-column layout. All models, controls, excerpts and distinct icons remain intact.
+
+32 responsive bilingual/theme chapter cases and8 production cases pass, including all source tabs/scope toggles and source-before-diagram/full-width geometry. Pinned-source and both convention checks/build pass. Owner read both current pages continuously to footer (10+8 viewports), explored non-default branches and opened final desktop/narrow production stages. Focused self-review; no new independent-review verdict is claimed. Evidence: docs/module-runs/attention/stage-opening/. No deployment.
+
+# Attention/RoPE: source and actual diagrams in one stage; distinct icons — 2026-11-29
+
+Wrapped the actual graphical sections inside each source stage, removing the source-group jump indexes. Short QKV/output snippets sit at the top of their calculation; longer source sits beside the first diagram, and later derivations use the same card's whole width. SDPA still appears once for its five operations. RoPE retains full basis, numeric Q/K, relative-position, attention and frequency explanations. Attention now uses Combine and RoPE RotateCw through the shared icon registry.
+
+Model/source/navigation/sharing/learning/conventions/build pass, plus32 responsive bilingual/theme chapter journeys and8 production cases. Independent review checked70 tab/scope states and the nested graph/layout/icon output with no remaining observed P0–P2. Owner read both complete rendered pages through their footers and important branches, then opened final desktop/narrow production stages. Evidence: docs/module-runs/attention/unified-stage/reader-review.md, independent-review.md, results.json, production-results.json and logs. No engine/GPU execution or deployment.
+
+
+# Attention/RoPE: source groups introduce their knowledge points — 2026-11-29
+
+Replaced13 repeated per-step readers with three implementation groups in each chapter. Each group introduces one source excerpt and related knowledge links, followed by the existing full graphical explanation. The single SDPA group owns dot, scaling, M, softmax and PV. Complete Attention equation still leads; RoPE remains standalone. Original line numbers, explicit omitted gaps and pinned full-source links preserve source identity. Fixed desktop480px defaults, wrapped code, concise tabs and document-flow positioning remove code scrolling/sticky following; explicit scope expands naturally.
+
+Fresh source/model/sharing/learning/conventions/build checks pass.32 responsive bilingual/theme chapter cases and8 production cases pass with actual tab/scope/link interactions and no code/page horizontal overflow. Owner read both complete final explanations (11+9 overlapping viewports), explored important branches, and opened native desktop/tablet/mobile production screenshots. Independent outcome review repaired/rechecked two P2s: same-chapter links silently remounting selected experiments, and a scope popup blocking its own close control. Final links retain local selection and scope opens/closes inline. Evidence and limits: docs/module-runs/attention/compact-ide/reader-review.md, independent-review.md, results.json, production-results.json and logs. No deployment or engine/GPU execution.
+
+
+# Algorithm Basics: Attention/RoPE and IDE source layout — 2026-11-29
+
+Created the Algorithm Basics group between Foundations and Attention techniques, containing Attention then standalone RoPE. Attention starts with the full equation and follows its dependencies. Detailed numeric Q/K RoPE, relative rotation and multiple frequencies remain in the separate chapter. Fixed standard-deviation formula width without hiding overflow.
+
+Each computational block now has an always-visible IDE source module on its right (stacked below on narrow screens): function tabs, complete pinned SGLang functions, real source line numbers and operation highlighting. Eight Attention and five RoPE readers use14 exact complete functions. Dot/scale/mask/softmax/PV honestly share the same upstream SDPA call. Packed QKV split versus head views, stored weight transpose, native versus CUDA RoPE, and flat output versus conceptual concat are explained. Checkout remains clean at v0.5.6/7ae368ef. Source licenses are served locally.
+
+Fresh checks pass: Attention384 configs plus pair oracles, RoPE2437 cases plus192 moved-QK cases, source completeness/line fidelity,32 extracted pair-function NumPy-adapter cases, sharing/learning/navigation25 chapters, themes, both convention checks, production build. Browser QA passes24 chapter journeys across1440/768/390×zh/en×Light/Dark plus320/System, tabs/focus, masks/values/heads, frequencies, shares and legacy migration. Production routes/assets/interactions pass. Independent review's two P2s—stacked code focus and near-parallel Q/K label ambiguity—were fixed and rechecked. Owner personally reread both final pages to footer and branch/narrow/production screenshots, repaired a stale next-chapter caption and reread after that final change. Evidence: docs/module-runs/attention/ide-source/, reader-review.md, and both run.json records. No SGLang/PyTorch/GPU execution; no push/deployment.
+
+
+# Attention: one combined MHA canvas and SGLang source companion — 2026-11-29
+
+Replaced the scattered four output cards with one continuous canvas: two selectable head regions show their own P/O, followed by complete C×WO=Y. Removed duplicate selected vectors; desktop canvas803.91→469.31px (41.6% shorter). Added four local source disclosures beside QKV, RoPE, PV/KV-attention and output projection, preserving default formula order. User-authorized checkout: /Users/carintimber/sglang, v0.5.6 at7ae368efde14f0b2abe769a5fbb99b8154b2a9b7. Eight exact excerpts, pinned links, source guide, attribution and static Apache-2.0 assets are integrated; no frontend engine dependency.
+
+Verified caller/callee source path: packed QKV and stored-weight transpose, cosine/sine cache and native pair arithmetic, separate CUDA dispatch and NeoX layout, KV write/read and SDPA scale/causal call, flat concatenated output→o_proj. Fixed source-state versus numerical-ablation ambiguity and incomplete excerpt context. Scope explicitly TP1/equal Q-KV heads/unquantized/non-AMX/standard full RoPE/causal no-prefix torch_native extend; native RoPE is readable reference, not asserted CUDA dispatch.
+
+Fresh model192-key/KaTeX,2437 retained RoPE, exact-excerpt/packed-weight checks,32 extracted pair-function NumPy-adapter cases, route/share/learning/theme/conventions/build pass. Twelve responsive/language/theme browser cases now open every source block, compare exact excerpts and check compact MHA matrices;320/System/share/legacy pass. Production source/notice assets and interactions pass. Owner personally read13 current viewports to footer plus source/branch/narrow/production details; current independent review found no remaining P0–P2 and checked12 configs/384 values. Evidence in docs/module-runs/attention/sglang-source/ and reader-review.md. SGLang/PyTorch/GPU execution was not reproduced. No push/deployment.
+
+
+# Attention: multi-head training and intuitive scaling — 2026-11-29
+
+Added independent Q/K/V + per-head softmax versus merged projection distinction, modeling purpose versus GPU parallelism, and preconfigured heads trained jointly through the final loss. Simplified the std section to observed-score averaging (T) versus head dimension (d_h), positive/negative cancellation, variance growth and square-root fluctuation scale; retained exact two-dimensional hand and growth tables. Removed the long product-variance derivation ladder. Paired std cards now389.94/389.94px versus514.69/410.58px before. Bilingual and existing formula/interaction flow preserved.
+
+Fresh model,2437 retained RoPE,170-key/KaTeX, routing/share/learning/theme/conventions/build and twelve responsive language/theme browser cases pass, plus320/System/share/legacy boundaries. Production checks pass. Owner personally read13 continuous current viewports from top to footer, inspected K/head1 and RoPE branches and returned/reset, and opened native320px and current production details plus three changed-region responsive sheets. Focused self-review; prior independent review was not reused as a new verdict. Evidence: docs/module-runs/attention/head-training/ and current reader-review.md. No deployment.
+
+
+# Attention: concrete RoPE, standard deviation and GPU-aligned workbench — 2026-11-29
+
+Delivered locally at #attention under Attention → Fundamentals. Added RoPE full name/E/purpose above R, actual selected Q/K position→angle→numerical matrix×vector→component substitutions/results, and explicit preview-versus-applied scores. Expanded scaling with mean/variance/std definitions, independent-product/sum derivation, complete four-outcome hand example and dimension growth comparison. Compact16px workbench surfaces,18px headings,12px gaps and indigo notes match actual GPU & CUDA computed styles; the established formula order and compact QKV/head splitting survive.
+
+Fresh final-snapshot validation:384 complete Attention configurations plus384 RoPE pair inspections, independent variance enumeration,164 matching bilingual keys/strict KaTeX; retained2437 RoPE checks; share/navigation/learning/theme/conventions/build pass. Browser matrix covers1440/768/390×ZH/EN×Light/Dark,320px, System, local rotation controls/application, std/growth, all retained branches and share/legacy routes. Production assets and numeric interactions also pass. Owner personally read13 overlapping current viewports to footer, explored/reset branches and inspected six responsive contact sheets plus native narrow and production details. Current independent outcome review reports no remaining P0–P2.
+
+Fixed a real320px P2: implicit grid track clipped prose while page overflow stayed0. Constrained tracks, wrapped derivations and added a regression checking internal track fit. See docs/module-runs/attention/reader-review.md and rope-std/independent-review.md for reading evidence and limits. No push or deployment.
+
+
 # 全章节交互模块设计与正确性 QA
+
+### 2026-11-29 — QKV 生成压缩与分头含义补全
+
+- **修改**：Q/K/V首节仅保留三条完整H×W=结果网格，移除每行向量、逐项计算和相关点击提示；1440px下该区域由1296.1px降至695.7px，缩短46.3%。后续公式顺序保留。
+- **分头解释／可见机制**：补齐什么是头、为何多头、怎么拆；蓝／紫列组对应0/1和2/3列，Q/K/V均可切换观察完整4×4→两个4×2，两个头都保留全部token行。头卡片联动后续计算。说明各头参数从完整H投影，大W按列拼接等价于分别投影；没有预设头的语义职责。
+- **验证**：23输入快照后重跑384组Attention、2437组RoPE、141双语键、约定／主题／路由／分享／学习／生产构建；12组宽度×语言×主题实际操作Q/K/V×双头，并逐格对照输出，验证源区无向量／逐项按钮。另测320px／System／配置恢复／旧链接；生产预览验证新分头与重置。无异常／溢出。
+- **Owner阅读**：当前版14视口连续读至页脚，走完三类拆分、头1、替代输入/V、下游掩码/RoPE与返回；打开六张两区域的12组合对照图、原尺寸手机分头和生产截图。专门检查列而非行拆分、完整H连接与下游头身份，无实质阅读缺口。此轮为focused owner复核，未冒充新增独立agent复核。
+- **证据**：[阅读记录](docs/module-runs/attention/reader-review.md)、[原尺寸分头图](docs/module-runs/attention/head-split/split.png)、[当前首屏](docs/module-runs/attention/head-split/final-preview.png)、[run.json](docs/module-runs/attention/run.json)。仅本地交付。
+
+### 2026-11-29 — Attention 正文按公式完整重排，并解释各矩阵的实际含义
+
+- **修复用户指出的教学问题**：前版虽然数值和检查器通过，但默认页面先展示孤立参数／向量与注意力权重，需要切换检查器才能拼出计算过程，未满足按公式阅读。该顺序问题按P2修复，旧验收结论由本条取代。
+- **当前默认顺序**：三条完整数字网格 `H×W_Q=Q`、`H×W_K=K`、`H×W_V=V` → 分头 → QK转置点积 → 平方根缩放 → 加掩码M → 行softmax得到P → PV得到O → 多头合并 → 保留RoPE。所有必要矩阵和解释默认可见；选参数列的逐项计算在该条乘法旁展开。末尾可选检查器供逐格核对。
+- **含义与条件**：H来自词嵌入／上一层，W为可训练参数，Q/K负责匹配，V提供被汇总内容；转置只换行列；d是每头分量数，平方根控制点积波动尺度，按明确独立性／方差假设解释而非距离；M规定读取可见性，softmax产生每查询行的读取比例，O是混合后的隐藏表示。三分母的最终softmax／输出比较移至PV之后，避免先使用尚未解释的结果。
+- **验证**：最终23输入快照后，384组Attention数值、2437组RoPE、132双语键、分享／路由／学习／主题／约定与生产构建重跑通过。12组1440／768／390×中英×浅深色实际检查11节默认顺序、三条H/W/结果拓扑、局部乘法转义、所有原检查器和RoPE分支；另验320px／System／分享／旧链接。生产预览另验新章节与资源。异常和页面／组件溢出为0。
+- **阅读与修复**：Owner在当前最终版连续阅读14个重叠视口至页脚，再走局部行列乘法、不同查询／键、未来掩码、单键三分母、转置／频率／返回。打开6张跨主题／语言／宽度的6区域对照图和原尺寸桌面／手机细节。修复舍入数字展开式使用精确等号、本地乘法模板转义、O向量标签与数值被CSS拆开、手机乘号／等号未居中。独立review复核，无遗留P0–P2。
+- **证据**：[当前阅读记录](docs/module-runs/attention/reader-review.md)、[独立复核](docs/module-runs/attention/projection-order/independent-review.md)、[run.json](docs/module-runs/attention/run.json)、[浏览器结果](docs/module-runs/attention/browser-results.json)、[当前首屏](docs/module-runs/attention/projection-order/final-preview.png)。本地交付。
+
+### 2026-11-29 — Attention → Fundamentals：按公式逐步计算的矩阵图解，内含 RoPE
+
+- **当前归属与范围**：将前一条记录的独立 RoPE 扩展为 Attention 组首项 **Fundamentals**（侧栏保持英文），主路由 `#attention`。示例明确为 MHA：先检查单头，再展示两个头合并；RoPE 是投影之后、点积之前的可选位置机制。旧 `#rope`、旧节锚点和分享配置保留重定向。下方历史记录描述当时版本，不代表当前导航。
+- **用户要求的图形化计算**：首屏列出 H、W_Q/W_K/W_V 的完整4×4数字格子及输入／投影后向量格子。点击参数矩阵一列，联动输入行、逐分量乘积、求和和输出格。七步前进／后退依次检查输入、QKV分头、RoPE、QK转置点积与缩放、掩码softmax、PV、合头；每一步都展示实际形状和矩阵。单头O、拼接C、W_O、最终Y也用格子呈现。二维箭头保留为辅助几何解释。
+- **平方根解释**：独立一节先说明全部Q/K分量相互独立、零均值、单位方差的分析假设，从乘积方差1推到总方差d、标准差√d；同一实际样例并排计算分母1／√2／2的分数格、权重和输出。默认两键行自身权重为90.5%／83.1%／75.5%；单键边界均为100%。分析假设下的标准差与固定样例数值分开标注；维度是每个头的长度。
+- **来源与边界**：Attention Is All You Need §3.2.1–3.2.3及缩放脚注；RoFormer §3.2–3.4。确定性小矩阵用于手算，没有训练质量、真实模型预测或性能宣称。保留RoPE基向量旋转、转置、共同平移不变性、多频率及远距离仍可高分的反例；明确上方每头2维与下方8维显微实验的转换。
+- **验证**：Attention独立标量／极坐标／直接softmax参考通过384组完整配置及192个投影行列检查、三分母比较，104个双语键与严格LaTeX检查通过；RoPE2437组检查、24章分享／导航／学习路径／主题／章节约定和生产构建通过。宿主npm不在PATH，使用已有可用Node运行同一检查与Vite入口，未修改依赖。生产预览4184另验静态资源、矩阵列检查、步进、重置和旧路由，异常／资源失败为0。
+- **渲染与阅读**：1440／768／390 × 中英 × 浅深色12组实际运行全部7算子和非默认分支，另验320px、System两分支、显式覆盖、Home往返、双配置分享恢复与旧RoPE链接；真实主题、公式、控件和页面／组件溢出检查通过，浏览器异常0。Owner逐一打开12张七区域对照图，另以原尺寸检查桌面和390／320投影。最终版从首屏到页脚连续阅读10个重叠视口，打开全部算子和重要边界／返回。独立reviewer补充验证，无遗留P0–P2。
+- **修复**：未来键公式的负无穷转义、头数与H符号冲突、英文独立性假设、查询与被检查K不同时下方K/V向量错行均已修复并回归。所有最终检查在23个输入快照后执行。仅完成本地交付。
+- **证据**：[run.json](docs/module-runs/attention/run.json)、[reader-review.md](docs/module-runs/attention/reader-review.md)、[independent-review.md](docs/module-runs/attention/independent-review.md)、[browser-results.json](docs/module-runs/attention/browser-results.json)、[production-results.json](docs/module-runs/attention/production-results.json)、[最终首屏](docs/module-runs/attention/evidence/production-preview.png)。
+
+### 2026-11-28 — Foundations 新增 RoPE 独立章节
+
+- **交付范围**：新增 `#rope`，入口为 **Foundations → GPU & CUDA → LLM Inference → RoPE**；同步首页、搜索、图标、学习路径、双语 README 与严格分享配置。按本次对话的学习顺序讲解列向量/单位方向、分解后共同旋转、矩阵两列、相对位置与转置、注意力分数和多频率。配置保留，检查器选择不进入分享链接。
+- **可见机制**：角度与分量滑块驱动两个旋转平面及数值矩阵；Q/K 共同平移驱动两套箭头与独立计算的夹角/点积；六个可见 K 的真实点积、缩放、softmax 分母/权重与 V 加权输出联动；四个频率同屏显示圈数、相对方向及有符号贡献之和。6283 位置近似联合回归仍可高分，页面明确说明没有单调距离惩罚。
+- **技术依据**：RoFormer arXiv:2104.09864v5，§2.1、§3.2–3.4。示例为确定性 2D / 8D 数值，省略现代长上下文缩放与多模态变体；没有真实权重、质量或性能测量。来源和这些范围在页面末尾可见。
+- **数值与集成验证**：`check-rope.mjs` 通过 2,437 组独立极坐标/三角恒等式检查及额外频率、因果 softmax/V、配置和严格 LaTeX 检查；24 章分享 round-trip、学习顺序、导航、主题与章节约定检查通过；Vite 生产构建通过。此宿主 npm 不在 PATH，使用已有独立 Node 运行相同 Vite/检查入口，没有变更依赖或全局环境。
+- **实际渲染**：1440/768/390 × 中英 × 浅深色，12 组均执行四节的非默认交互。检查真实 `data-theme`、全部定位菜单文字、实际画布颜色、公式、控制居中、移动导航、页面及组件溢出；另测 320px 零向量、System 的 OS 浅/深分支、显式深色覆盖、Home 往返、全新页面分享恢复及选择复位。浏览器异常为0。48 张画布截图经12张对照图逐一打开检查。重置按钮36px高，图标纵向中心误差0px。
+- **修复与阅读验收**：首轮修复动态列向量换行、总和公式模板泄漏、Q/K 标签重合、所选二维组与八维总分混淆，并明确弧度转换；最终快照后重跑全部受影响检查。Owner 从首屏到页脚连续阅读6个重叠视口，打开转置并走完重要分支/返回；独立 reviewer 亦复核代表性桌面/手机和反例，无遗留P0–P2。对照已有 Flash/Linear 章节检查首屏机制与内部计算深度。
+- **记录**：[run.json](docs/module-runs/rope/run.json)、[reader-review.md](docs/module-runs/rope/reader-review.md)、[independent-review.md](docs/module-runs/rope/independent-review.md)、[browser-results.json](docs/module-runs/rope/browser-results.json)、[最终首屏](docs/module-runs/rope/evidence/final-preview.png)。仅完成本地实现与渲染。
 
 ### 2026-11-26 — Wave 4 前沿推理架构收尾与 GPU 样板精度微调（5 章：`Engram` / `Spec Decode` / `DeepInfer` / `DeepSeek CED` / `GPU & CUDA`）
 

@@ -12,12 +12,14 @@ React · Vite · Interactive matrices · Step-by-step execution · AGPL-3.0
 
 ## 带着问题选择章节
 
-23 个工作台覆盖 7 大方向，按首页与侧边栏的阅读顺序排列。可以顺序探索，也可以选择分支；顶部“建议先了解”直达所需基础，章末区分“继续学习”和“相关分支”。
+25 个工作台覆盖 8 大方向，按首页与侧边栏的阅读顺序排列。可以顺序探索，也可以选择分支；顶部“建议先了解”直达所需基础，章末区分“继续学习”和“相关分支”。
 
 | 方向 | 工作台 | 可以探索什么 |
 | :--- | :--- | :--- |
 | Foundations | [**GPU & CUDA ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#gpucudagraph) | 整卡与 SM 整体架构蓝图、动态 Warp 调度与占用率、访存合并与 Tensor Core 分块数据流、CUDA Graph / Piecewise Graph 切分、算子融合、A100–B200 Dense Roofline 模型，以及 Volta–Rubin 代际演进。 |
 | Foundations | [**LLM Inference ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#llm) | Prefill/Decode、Roofline 算术强度、逐层 KV、Dense/MoE 与温度/Top-K/Top-P 采样。 |
+| Algorithm Basics | [**Attention ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#attention) | 从 Q/K/V 投影到缩放、掩码、softmax、V 汇总和多头合并；RoPE 的详细推导在下一章独立展开。 |
+| Algorithm Basics | [**RoPE ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#rope) | Q/K 旋转、相对位置、多频率与六类缩放方案；区分计算缓存和模型训练，并配固定版本 SGLang 代码。 |
 | Attention | [**Flash Attention ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#flash) | Standard 与 V1–V4、分块与 HBM IO、FA3/FA4 FP8 非相干处理与 Causal 持久化调度。 |
 | Attention | [**Flash Decode ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#flashdecode) | Split-K、分页 KV、GQA Tensor Core 打包、SM 占用拐点与 FlashMLA 潜向量解码。 |
 | Attention | [**Sparse Attention ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#sparseattn) | DSA、CSA、HCA、局部窗口、记录来源、NSA/MoBA 块稀疏与 Attention Sink。 |
@@ -145,3 +147,7 @@ node scripts/capture-readme-motion.cjs
 ## 许可证
 
 [GNU Affero General Public License v3.0](./LICENSE)。商业使用和网络部署须遵守该许可证条款。
+
+## 源码对照
+
+[SGLang 源码对照](docs/sources/sglang.md)：Attention 和 RoPE 章节按固定版本的 QKV、RoPE、KV/注意力与输出投影代码分组，先展示关键片段与同阶段的实际图解。旁边的本地 SGLang 仓库可供逐行阅读，使用 `npm run check:attention-source` 核对摘录。

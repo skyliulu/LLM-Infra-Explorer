@@ -1,0 +1,34 @@
+# Current extension — RoPE scaling types (2026-11-29)
+
+Extended the existing standalone chapter after multiple frequencies with an always-visible six-type catalog and a shared16D numerical comparison. Vocabulary, learned token embeddings, configuration/search, derived cos/sin caches and model weight training are distinguished. Linear, Dynamic NTK, YaRN, Phi3 LongRoPE and Llama3.1-style scaling each have original pinned source, a rule, configuration and training relationship. Frequency ratios, selected-pair geometry, turn count, extra magnitude, dot contribution, cache values and JSON all follow one pure model.
+
+This supersedes only older claims that the chapter omits scaling variants. The primary rotation/relative-position/score path, source-at-stage-opening layout and route/group/icons remain intact. SGLang Dynamic is the fixed target-cache path; Long factors are illustrative manual parameter sets, not searched coefficients or request routing. YaRN/Phi3 magnitudes are included. No training/search/engine/GPU or quality benchmark is claimed.
+
+Fresh evidence lives in types/: brief.md, research.md, qa.json, reader-review.md and independent-review.md.1920 pure-model configurations,48 extracted-source/NumPy cache cases,16 responsive language/theme journeys×6 types,4 production cases×6 types, System-light/dark, source/sharing/learning/navigation/theme/conventions/build pass. Owner personally read the final full RoPE path through footer and important branches; independent review found no remaining P0–P2. Tablet catalog readability was repaired and rechecked. Previous run snapshots and layout reviews below are historical. No deployment.
+
+# Current delivery — Algorithm Basics, standalone Attention/RoPE and IDE source readers (2026-11-29)
+
+This entry supersedes earlier combined-chapter placement/source-disclosure designs below. Algorithm Basics is a major navigation group between Foundations and the existing Attention techniques group. Its English entries are Attention then RoPE. There are 25 chapters in 8 groups. No deployment is requested.
+
+Attention begins with the complete per-head equation and variable roles, then unfolds H×W_Q/W_K/W_V, head feature-column grouping, QK transpose, square-root scaling, M, row softmax, PV/O, and both-head C×W_O=Y. Detailed RoPE belongs to the next standalone chapter. Its argument remains basis rotation → actual projected Q/K matrices and scalar substitutions → relative position and transpose proof → attention weights/V effect → simultaneous multiple frequencies. The moved two-dimensional fixture links back to its H projection; the separate eight-dimensional frequency experiment is explicitly labeled.
+
+Every major computational block now has a permanently visible IDE reader: eight in Attention and five in RoPE. Complete function tabs, pinned file paths/links, original line gutters, highlighted source and local explanations sit to the right above1150px and below the explanation on narrow screens. Tabs/scroll/focus are local presentation, not experiment configuration. Native DOM tensors/SVG/KaTeX and React remain appropriate; no renderer migration is needed. The complete function reader is preferred to collapsed excerpts because source matching is explicitly requested, while the formula path stays continuous on the left.
+
+Fourteen complete functions are verbatim/dedented from SGLang v0.5.6 commit7ae368efde14f0b2abe769a5fbb99b8154b2a9b7. The selected path is TP1, equal Q/KV heads, unquantized, no bias/non-AMX, full ordinary RoPE, single causal no-prefix torch_native extend. QKV split separates projection kinds; actual head views have separate tabs. F.linear uses stored[out,in] weights, the transpose of the page's[in,out] matrices. Dot/scale/mask/softmax/PV share one real SDPA call; separate formula stages do not imply five SGLang functions or materialized global P. Backend flat head-ordered output corresponds to mathematical Concat. Native RoPE is a readable arithmetic reference; CUDA dispatch and higher-dimensional pairing layouts are named separately. The fixed-source versus page-ablation boundary is always visible. No SGLang/PyTorch/GPU runtime was executed.
+
+Independent source/outcome review: ../attention/ide-source/independent-review.md. Fresh implementation snapshot and executed command/browser/production evidence are indexed by run.json. Owner read-through is recorded in reader-review.md. These replace the old 24-chapter/embedded-RoPE acceptance.
+
+
+# Sources and claim ledger
+
+Primary basis: Su et al., **RoFormer**, arXiv:2104.09864v5 (2023-11-08), https://arxiv.org/html/2104.09864v5 . Read sections 2.1, 3.1–3.4 during this conversation, including equation 15 and its frequency definition. Pin this chapter to the original algorithm, not a particular inference engine or newer long-context scaling method.
+
+1. §3.2.1 eq13: rotate each Q/K pair by position times fixed frequency. Model rotate/applyRoPE; diagram arrows and actual matrices. Simplification: head dimension eight, deterministic synthetic vectors, adjacent pairing notation; real equivalent implementations can pair channels differently.
+2. §3.2.2 eq15–16: four independent blocks, θ_i=10000^(-2i/8) with zero-based i; shifted Q/K inner products depend on n-m. Model positions; common-shift input changes both arrows but preserves computed dot product. Original Q/K held fixed: no claim that hidden states are invariant under real prompt edits.
+3. §2.1 eq2: scaled dot product, softmax weights and weighted V. Six synthetic tokens, last-position query, all six visible keys causally allowed; V uses one output channel for readability. No real tokenizer outputs, weights, inference quality or speed measurements.
+4. §3.3 and §3.4.3: multi-frequency organization. Show per-group contributions; does not assert a monotonic score-distance law for arbitrary Q/K. Single-pair periodicity is not full-vector periodicity; all-frequency approximate recurrences can still occur, and long-distance scores may be high. Integer near-return presets are rounded, not exact cycles.
+5. Fixed frequency schedule versus learned W_Q/W_K: §3.2 formula and preset Θ. No claim of a universal 10000 base for modern models or a learned explicit frequency selector.
+
+Mathematical bridge: column vectors are a notation for ordered components, (1,0) and (0,1) are basis directions rather than sequence positions. Columns of R are their rotated coordinates. Transpose equality follows cos(-a)=cos(a), sin(-a)=-sin(a); explicit multiplication gives identity. These identities are checked by independent polar/complex oracles.
+
+Independent numerical examples: (3,2) rotated 90 degrees is (-2,3); unit right Q/K at θ=30 degrees have inner products 1,-1,1 at gaps 0,6,12. For d=8 and B=10000 frequencies are exactly 1,.1,.01,.001 radians/position, periods approximately 6.283,62.832,628.319,6283.185. No single common position cycle is asserted.

@@ -1,0 +1,724 @@
+{
+  "schemaVersion": 1,
+  "chapterId": "rope",
+  "topic": "Algorithm Basics: independent Attention and RoPE chapters with formula-first explanations and complete pinned SGLang IDE panels",
+  "kind": "redesign",
+  "status": "complete",
+  "nextAction": "Locally delivered and verified; development preview remains available. No commit/push/deployment requested.",
+  "capabilities": [
+    "math",
+    "dense-layout",
+    "structural-comparison",
+    "multiple-modes"
+  ],
+  "assumptions": [
+    "Algorithm Basics is a separate group between Foundations and Attention techniques; it contains Attention then RoPE.",
+    "Attention uses a synthetic four-token, two-head model; RoPE retains a 2D primer, moved actual-QK fixture and explicitly8D microscope.",
+    "Variance analysis assumes mutually independent zero-mean/unit-variance components, distinct from averaging observed scores.",
+    "SGLang v0.5.6 fixed SHA, TP1/equal Q-KV heads/no bias/quantization/non-AMX, ordinary full RoPE and readable torch_native extend; no real checkpoint/server/GPU execution.",
+    "Source functions are complete and original; numeric ablations do not rewrite this fixed source. Native RoPE arithmetic and CUDA dispatch are explicitly distinct."
+  ],
+  "inputs": {
+    "../../../src/components/Attention.jsx": "41e93605c002bb6a5cc8534797e5de783450841a46371e15d995bee8e014a2e9",
+    "../../../src/components/attention/model.js": "5592d1acf42d83861d1c6e3495a333f4f3f1e3f7494e98bfff8d9ce3ff6d45d9",
+    "../../../src/components/attention/attention.css": "77bcd88228f9be16dbf1938d38e182642e408c5309303a566b08666f1e7e0c24",
+    "../../../src/components/RoPE.jsx": "e41cb4a78f7f0cb99a3e726257af6836e7a2186869b89c1f84d9a0e2e2ac70d7",
+    "../../../src/components/rope/model.js": "0404aec6bbc3026b3bd0578cd35a71c845a3ef815371ea6c18e7a6a3c285f1dd",
+    "../../../src/components/rope/rope.css": "1a55f0248169c4101be5784a4c14bc51e6ba43c28474e2fbf802979db334a9d1",
+    "../../../src/MainDashboard.jsx": "ac2690223f448762abbcbce51f107c788588006eb88a1681ca0d4a27013e3c33",
+    "../../../src/lib/chapter-routing.js": "9c074e0b39eeea1b8f7e923fc8e54f0f6a4a9abc1fec88cb3c7e39aea0e9612c",
+    "../../../src/lib/chapter-registry.js": "6bb35157829e8a9309c0a1ab95123ce84d5de953ee3e8dfd0ed49da17a6097f6",
+    "../../../src/lib/chapter-icons.js": "af3984233dc237cf34aa85699e4ba0cfd00934d2e51e65d76016d2d62f3ea81f",
+    "../../../src/lib/module-titles.js": "0824026c0570bdf071b384a113b76be2d9d7d1d24efabb4186e113f3e486b61a",
+    "../../../src/lib/module-groups.js": "547cb331cb0b70aed559dfb5ae25bfddd5768b99881da69bc69fde13b6eeb200",
+    "../../../src/lib/chapter-learning.js": "59d93821e164e9ae7e8405285bc6ea953e40fae9fdfe23f0c9012f0e17af9061",
+    "../../../src/lib/experiment-sharing.js": "9fc75abd045d36ab903a95de110437fd136b8d2c04c732b25802db9c1e75cc35",
+    "../../../scripts/check-attention.mjs": "758758a4a80083b5783d63e77d4d0d4519374a443ea03d4049d722b0612593dd",
+    "../../../scripts/check-rope.mjs": "eb5cd364c55d450a2585a05f0ff013237db121d46f41f53d30a320220482df67",
+    "../../../scripts/check-navigation.mjs": "33d461272bf3a4750d79975cf7c4de081b47eb6c6545e60decef64c61d679e31",
+    "../../../scripts/check-workbench-sharing.mjs": "04f3a4f1e0c79c8c2d9efd11b08f94502f0f80a68cca1b25bb67caf664e9fe50",
+    "../../../scripts/check-learning-paths.mjs": "8a9ead469ad615f0e5fb17b61098e8764740c3fdf71410d54c3aa4c911522aee",
+    "../../../package.json": "232bd20efdb8bf4c128fc93ff6998c64b4cfa70c63728b505c289255b8b6dae0",
+    "../../../README.md": "97f42d7ba1de8734930345cf18ffde89be6d4839457040353a86c96c3a5f2a1b",
+    "../../../README.zh-CN.md": "fee00284cbc8fe0e0f8ffdb13b1d20be2e2a9f84e5404ef5416b476d18887cdd",
+    "../attention/browser-qa.mjs": "7c95800531511df4f56423b816bbb30d9c52aad06897d13a13443b8543c34a48",
+    "../../../src/components/attention/sglang-source.js": "97170c36a7cc1277bb26f6393dd9c01f725101a9557041d61bc164b9a655773f",
+    "../../../scripts/check-attention-source.mjs": "47cf0b104345969c95a24b773832c337f6e95577ede06897b90a70fd17eb81b5",
+    "../../../public/licenses/sglang-NOTICE.txt": "e8f0633fe7255908556b8c2d35e3bca461225962e6abf3acb0169c4b4e7f6c93",
+    "../../../public/licenses/sglang-APACHE-2.0.txt": "1495e1e757ef4d0925a2350563cf5754bb23c51701a8ec4fb3c5cdcbedae6747",
+    "../../sources/sglang.md": "1e463f752c64a015a34c93e435c1136f2c573f82624e48a5090b0da5d10b0531",
+    "../attention/sglang-source/check-native-reference.py": "0584bc40396411a69d7d018913baf1a750727d294465d91737cc68490f96ff2d",
+    "../../../src/components/attention/AttentionPrimitives.jsx": "5d5e57d86b4557ea3f7c5ac9fcdd7d9930f5a523e5153fdfee040edef63ec968",
+    "../../../src/components/attention/SGLangIDE.jsx": "cfbf58d45e9273780825e2b20a5af2fb3cc94efddbf325ab5cfdbc8d428529a6",
+    "../../../src/components/attention/sglang-ide.css": "769a0c8aeb9fb06bce368ef0a390ebbe88b5c9bba4682c9451ea8359524058e9",
+    "../../../src/components/attention/sglang-functions.js": "6f97c753507ab44a8d60e71f4c1b4ca98077ac797d4fd39fa35ef050e76c53fa",
+    "../../../src/components/rope/RoPECalculation.jsx": "cf02f495b6495e51e808e58b2c51f2437f4d639c1975429ae111e94191850410",
+    "../../../src/components/rope/calculation-model.js": "83ac7404f286325d135fd31ba3b2cd55a6f2552c6c3e370287b002a878c16b67"
+  },
+  "snapshotAt": "2026-11-29T06:28:56.745Z",
+  "artifacts": [
+    {
+      "id": "brief",
+      "kind": "note",
+      "path": "brief.md"
+    },
+    {
+      "id": "research",
+      "kind": "note",
+      "path": "research.md"
+    },
+    {
+      "id": "reader-review",
+      "kind": "note",
+      "path": "reader-review.md"
+    },
+    {
+      "id": "qa",
+      "kind": "note",
+      "path": "../../../design-qa.md"
+    },
+    {
+      "id": "matrix",
+      "kind": "note",
+      "path": "qa-matrix.json"
+    },
+    {
+      "id": "independent",
+      "kind": "note",
+      "path": "../attention/ide-source/independent-review.md"
+    },
+    {
+      "id": "model-log",
+      "kind": "log",
+      "path": "../attention/ide-source/model.log"
+    },
+    {
+      "id": "rope-log",
+      "kind": "log",
+      "path": "../attention/ide-source/rope.log"
+    },
+    {
+      "id": "source-model-log",
+      "kind": "log",
+      "path": "../attention/ide-source/source-model.log"
+    },
+    {
+      "id": "native-model-log",
+      "kind": "log",
+      "path": "../attention/ide-source/native-model.log"
+    },
+    {
+      "id": "sharing-log",
+      "kind": "log",
+      "path": "../attention/ide-source/sharing.log"
+    },
+    {
+      "id": "learning-log",
+      "kind": "log",
+      "path": "../attention/ide-source/learning.log"
+    },
+    {
+      "id": "navigation-log",
+      "kind": "log",
+      "path": "../attention/ide-source/navigation.log"
+    },
+    {
+      "id": "theme-log",
+      "kind": "log",
+      "path": "../attention/ide-source/theme.log"
+    },
+    {
+      "id": "conventions-log",
+      "kind": "log",
+      "path": "../attention/ide-source/conventions.log"
+    },
+    {
+      "id": "rope-conventions-log",
+      "kind": "log",
+      "path": "../attention/ide-source/rope-conventions.log"
+    },
+    {
+      "id": "build-log",
+      "kind": "log",
+      "path": "../attention/ide-source/build.log"
+    },
+    {
+      "id": "browser-log",
+      "kind": "log",
+      "path": "../attention/ide-source/browser.log"
+    },
+    {
+      "id": "browser-results",
+      "kind": "note",
+      "path": "../attention/browser-results.json"
+    },
+    {
+      "id": "production-log",
+      "kind": "log",
+      "path": "../attention/ide-source/production.log"
+    },
+    {
+      "id": "production-results",
+      "kind": "note",
+      "path": "../attention/production-results.json"
+    },
+    {
+      "id": "owner-json",
+      "kind": "note",
+      "path": "../attention/ide-source/owner-reading.json"
+    },
+    {
+      "id": "owner-rope-1",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/owner-rope-1.png"
+    },
+    {
+      "id": "owner-rope-7",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/owner-rope-7.png"
+    },
+    {
+      "id": "production-rope",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/production-rope.png"
+    },
+    {
+      "id": "responsive-1440",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/responsive-1440.png"
+    },
+    {
+      "id": "responsive-768",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/responsive-768.png"
+    },
+    {
+      "id": "responsive-390",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/responsive-390.png"
+    },
+    {
+      "id": "owner-320-formula",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/owner-320-formula.png"
+    },
+    {
+      "id": "owner-320-std-top",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/owner-320-std-top.png"
+    },
+    {
+      "id": "owner-320-rope-top",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/owner-320-rope-top.png"
+    },
+    {
+      "id": "owner-negative-calculation",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/owner-negative-calculation.png"
+    },
+    {
+      "id": "owner-scale-sdpa",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/owner-scale-sdpa.png"
+    },
+    {
+      "id": "owner-cuda-reference",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/owner-cuda-reference.png"
+    },
+    {
+      "id": "owner-labels-63",
+      "kind": "screenshot",
+      "path": "../attention/ide-source/owner-labels-63.png"
+    },
+    {
+      "id": "matrix-log",
+      "kind": "log",
+      "path": "../attention/ide-source/matrix-rope.log"
+    }
+  ],
+  "claims": [
+    {
+      "id": "rotation",
+      "statement": "Rotating components and summing equals direct rotation; rotated basis directions form the matrix columns.",
+      "source": "https://arxiv.org/html/2104.09864v5",
+      "locator": "3.2.1 eq13",
+      "boundary": "Synthetic mathematical fixtures. Pinned SGLang v0.5.6 TP1/equal Q-KV heads/unquantized/non-AMX/full plain RoPE/causal no-prefix torch_native extend reference; native RoPE does not imply CUDA dispatch. NumPy adapter source arithmetic, no actual PyTorch/GPU execution.",
+      "model": "rotate and rotation snapshot",
+      "trigger": "Change angle/components and select either component.",
+      "expected": "Both planes, matrix coefficients and numeric resultant agree; norm preserved.",
+      "checkIds": [
+        "model",
+        "rope",
+        "source-model",
+        "native-model",
+        "browser"
+      ]
+    },
+    {
+      "id": "relative",
+      "statement": "Holding original content fixed, a common position shift preserves the dot product; the position operator depends on n-m.",
+      "source": "https://arxiv.org/html/2104.09864v5",
+      "locator": "3.2.2 eq15–16;3.4.1",
+      "boundary": "Synthetic mathematical fixtures. Pinned SGLang v0.5.6 TP1/equal Q-KV heads/unquantized/non-AMX/full plain RoPE/causal no-prefix torch_native extend reference; native RoPE does not imply CUDA dispatch. NumPy adapter source arithmetic, no actual PyTorch/GPU execution.",
+      "model": "positions and positionPairs",
+      "trigger": "Change common shift, pair and content.",
+      "expected": "Two directions change while independent angles and pair/full-head dots remain equal.",
+      "checkIds": [
+        "model",
+        "rope",
+        "source-model",
+        "native-model",
+        "browser"
+      ]
+    },
+    {
+      "id": "attention",
+      "statement": "Scaled QK scores normalize across visible keys and weights combine unchanged V.",
+      "source": "https://arxiv.org/html/2104.09864v5",
+      "locator": "2.1 eq2",
+      "boundary": "Synthetic mathematical fixtures. Pinned SGLang v0.5.6 TP1/equal Q-KV heads/unquantized/non-AMX/full plain RoPE/causal no-prefix torch_native extend reference; native RoPE does not imply CUDA dispatch. NumPy adapter source arithmetic, no actual PyTorch/GPU execution.",
+      "model": "attention rows/denominator/output",
+      "trigger": "Aligned content with RoPE off/on; select key and pair.",
+      "expected": "Uniform baseline becomes position-dependent; products, weights and V output remain synchronized.",
+      "checkIds": [
+        "model",
+        "rope",
+        "source-model",
+        "native-model",
+        "browser"
+      ]
+    },
+    {
+      "id": "frequencies",
+      "statement": "Dimension pairs use preset geometrically spaced frequencies and their signed contributions add; no arbitrary-content monotonic score guarantee.",
+      "source": "https://arxiv.org/html/2104.09864v5",
+      "locator": "3.2.2 frequency definition;3.4.3 eq35",
+      "boundary": "Synthetic mathematical fixtures. Pinned SGLang v0.5.6 TP1/equal Q-KV heads/unquantized/non-AMX/full plain RoPE/causal no-prefix torch_native extend reference; native RoPE does not imply CUDA dispatch. NumPy adapter source arithmetic, no actual PyTorch/GPU execution.",
+      "model": "frequencies and frequencyRaw",
+      "trigger": "Select offset6/63/6283 and change original content.",
+      "expected": "Different phases coexist; one near-return need not return total; far near-joint recurrence can score highly.",
+      "checkIds": [
+        "model",
+        "rope",
+        "source-model",
+        "native-model",
+        "browser"
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "formula-and-code",
+      "action": "Read the full formula then each dependency; switch complete source tabs.",
+      "expected": "Eight/five permanent IDE panels expose real whole functions with relevant original lines.",
+      "checkIds": [
+        "browser",
+        "production",
+        "model",
+        "rope"
+      ]
+    },
+    {
+      "id": "head-and-values",
+      "action": "Change head,input,V,mask,scale and inspect a future key; reset.",
+      "expected": "Head identity and grids stay coupled; V-only changes preserve weights; excluded key contributes zero.",
+      "checkIds": [
+        "browser",
+        "production",
+        "model",
+        "rope"
+      ]
+    },
+    {
+      "id": "rope-mechanisms",
+      "action": "Rotate basis90 degrees; change projected query/key/head/shift; explore transpose,score toggle and four frequencies.",
+      "expected": "Rotated coordinates, substitutions and dots agree; common shifts preserve scores; distance need not decrease score.",
+      "checkIds": [
+        "browser",
+        "production",
+        "model",
+        "rope"
+      ]
+    },
+    {
+      "id": "separate-navigation-share",
+      "action": "Visit Home, Attention and RoPE, reload independent shares and historical embedded section/combined links.",
+      "expected": "Algorithm Basics order and independent experiment state survive; legacy links migrate without losing settings.",
+      "checkIds": [
+        "browser",
+        "production",
+        "model",
+        "rope"
+      ]
+    },
+    {
+      "id": "responsive",
+      "action": "Execute12 combinations for each route plus320/System and breakpoint highlights.",
+      "expected": "Themes/languages resolve, std formula fits, code stacks and selected highlighted lines are visible.",
+      "checkIds": [
+        "browser",
+        "production",
+        "model",
+        "rope"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "model",
+      "startedAt": "2026-11-29T06:28:56.750668Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-attention.mjs",
+      "exitCode": 0,
+      "kind": "model",
+      "status": "passed",
+      "artifactIds": [
+        "model-log"
+      ]
+    },
+    {
+      "id": "rope",
+      "startedAt": "2026-11-29T06:28:56.846581Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-rope.mjs",
+      "exitCode": 0,
+      "kind": "model",
+      "status": "passed",
+      "artifactIds": [
+        "rope-log"
+      ]
+    },
+    {
+      "id": "source-model",
+      "startedAt": "2026-11-29T06:28:56.953250Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-attention-source.mjs",
+      "exitCode": 0,
+      "kind": "model",
+      "status": "passed",
+      "artifactIds": [
+        "source-model-log"
+      ]
+    },
+    {
+      "id": "native-model",
+      "startedAt": "2026-11-29T06:28:57.003010Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 docs/module-runs/attention/sglang-source/check-native-reference.py",
+      "exitCode": 0,
+      "kind": "model",
+      "status": "passed",
+      "artifactIds": [
+        "native-model-log"
+      ]
+    },
+    {
+      "id": "sharing",
+      "startedAt": "2026-11-29T06:28:57.125769Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-workbench-sharing.mjs",
+      "exitCode": 0,
+      "kind": "integration",
+      "status": "passed",
+      "artifactIds": [
+        "sharing-log"
+      ]
+    },
+    {
+      "id": "learning",
+      "startedAt": "2026-11-29T06:28:57.164643Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-learning-paths.mjs",
+      "exitCode": 0,
+      "kind": "integration",
+      "status": "passed",
+      "artifactIds": [
+        "learning-log"
+      ]
+    },
+    {
+      "id": "navigation",
+      "startedAt": "2026-11-29T06:28:57.201243Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-navigation.mjs",
+      "exitCode": 0,
+      "kind": "integration",
+      "status": "passed",
+      "artifactIds": [
+        "navigation-log"
+      ]
+    },
+    {
+      "id": "theme",
+      "startedAt": "2026-11-29T06:28:57.240737Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/check-theme.mjs",
+      "exitCode": 0,
+      "kind": "integration",
+      "status": "passed",
+      "artifactIds": [
+        "theme-log"
+      ]
+    },
+    {
+      "id": "conventions",
+      "startedAt": "2026-11-29T06:28:57.288292Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node .agents/skills/develop-interactive-module/scripts/check-module-conventions.mjs src/components/Attention.jsx --capabilities math,dense-layout,structural-comparison,multiple-modes",
+      "exitCode": 0,
+      "kind": "conventions",
+      "status": "passed",
+      "artifactIds": [
+        "conventions-log"
+      ]
+    },
+    {
+      "id": "rope-conventions",
+      "startedAt": "2026-11-29T06:28:57.323790Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node .agents/skills/develop-interactive-module/scripts/check-module-conventions.mjs src/components/RoPE.jsx --capabilities math,dense-layout,multiple-modes",
+      "exitCode": 0,
+      "kind": "conventions",
+      "status": "passed",
+      "artifactIds": [
+        "rope-conventions-log"
+      ]
+    },
+    {
+      "id": "build",
+      "startedAt": "2026-11-29T06:28:57.357651Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node node_modules/vite/bin/vite.js build",
+      "exitCode": 0,
+      "kind": "build",
+      "status": "passed",
+      "artifactIds": [
+        "build-log"
+      ]
+    },
+    {
+      "id": "research",
+      "kind": "research",
+      "status": "passed",
+      "startedAt": "2026-11-29T06:35:56.024702Z",
+      "artifactIds": [
+        "research",
+        "independent"
+      ]
+    },
+    {
+      "id": "browser",
+      "kind": "browser",
+      "status": "passed",
+      "startedAt": "2026-11-29T06:28:58.347Z",
+      "artifactIds": [
+        "browser-log",
+        "browser-results",
+        "owner-rope-1"
+      ]
+    },
+    {
+      "id": "production",
+      "kind": "browser",
+      "status": "passed",
+      "startedAt": "2026-11-29T06:29:25.482Z",
+      "artifactIds": [
+        "production-log",
+        "production-results",
+        "production-rope"
+      ]
+    },
+    {
+      "id": "visual",
+      "kind": "visual",
+      "status": "passed",
+      "startedAt": "2026-11-29T06:35:56.024702Z",
+      "artifactIds": [
+        "reader-review",
+        "owner-json",
+        "owner-rope-1",
+        "owner-rope-7",
+        "production-rope",
+        "responsive-1440",
+        "responsive-768",
+        "responsive-390",
+        "owner-320-formula",
+        "owner-320-std-top",
+        "owner-320-rope-top",
+        "owner-negative-calculation",
+        "owner-scale-sdpa",
+        "owner-cuda-reference",
+        "owner-labels-63"
+      ]
+    },
+    {
+      "id": "reader",
+      "kind": "reader",
+      "status": "passed",
+      "startedAt": "2026-11-29T06:35:56.024702Z",
+      "reviewer": "owner",
+      "route": "http://127.0.0.1:5174/#rope",
+      "readingPath": [
+        "E and purpose",
+        "basis/components/matrix",
+        "actual projected Q/K substitutions",
+        "relative rotation/transpose",
+        "worked attention/V",
+        "frequencies/boundary",
+        "sources/footer"
+      ],
+      "retelling": "Preset per-pair frequency times position determines a rotation; common rotation cancels in the dot product, preserving relative position and content. All frequency contributions participate, without monotonic-distance guarantees.",
+      "frictions": [
+        "Repaired below-breakpoint code focus and near-parallel vector-label association.",
+        "Repaired stale Attention footer promise and reread the final page."
+      ],
+      "artifactIds": [
+        "reader-review",
+        "owner-json",
+        "owner-rope-1",
+        "owner-rope-7"
+      ]
+    },
+    {
+      "id": "matrix",
+      "kind": "integration",
+      "status": "passed",
+      "startedAt": "2026-11-29T06:35:56.065608Z",
+      "command": "/Users/carintimber/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node .agents/skills/develop-interactive-module/scripts/check-qa-matrix.mjs docs/module-runs/rope/qa-matrix.json",
+      "exitCode": 0,
+      "artifactIds": [
+        "matrix",
+        "matrix-log"
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "area": "technical",
+      "verdict": "pass",
+      "observation": "Pinned14 complete functions and exact source line ranges, independent packed projection/pair arithmetic, and both pure numerical models pass. Fixed SDPA/native/CUDA/weight/head-view boundaries remain visible.",
+      "artifactIds": [
+        "reader-review",
+        "independent",
+        "browser-log",
+        "owner-rope-1",
+        "production-rope"
+      ]
+    },
+    {
+      "area": "teaching",
+      "verdict": "pass",
+      "observation": "Owner continuously read both final chapters to footer and important branches; full equation governs Attention order, and all required rotation/relative/frequency mechanisms remain in standalone RoPE. Independent outcome review completed before final copy-only footer repair, which owner reread.",
+      "artifactIds": [
+        "reader-review",
+        "independent",
+        "browser-log",
+        "owner-rope-1",
+        "production-rope"
+      ]
+    },
+    {
+      "area": "interaction",
+      "verdict": "pass",
+      "observation": "24 executed chapter journeys, function tabs/focus, non-default head/value/mask/scale/QK/frequency branches, reset, independent shares and legacy redirects pass.",
+      "artifactIds": [
+        "reader-review",
+        "independent",
+        "browser-log",
+        "owner-rope-1",
+        "production-rope"
+      ]
+    },
+    {
+      "area": "visual",
+      "verdict": "pass",
+      "observation": "Owner opened current full-page viewports, desktop branch sources, native320 EN Dark details, responsive1440/768/390 twelve-case sheets and production screenshots. Actual theme and overflow checks pass; code scrolling is local.",
+      "artifactIds": [
+        "reader-review",
+        "independent",
+        "browser-log",
+        "owner-rope-1",
+        "production-rope"
+      ]
+    },
+    {
+      "area": "integration",
+      "verdict": "pass",
+      "observation": "25 chapters/8 groups; Foundations then Algorithm Basics(Attention,RoPE) then Attention techniques. Routing/sharing/learning/theme/conventions/build and production asset checks pass. No runtime import/deployment.",
+      "artifactIds": [
+        "reader-review",
+        "independent",
+        "browser-log",
+        "owner-rope-1",
+        "production-rope"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "numeric-latex",
+      "severity": "P2",
+      "status": "fixed",
+      "description": "Numeric column-vector separators and leaked aggregate template helper were corrected explicitly; all rendered formulas parse strictly.",
+      "checkIds": [
+        "model",
+        "rope",
+        "browser",
+        "reader"
+      ]
+    },
+    {
+      "id": "pair-head-clarity",
+      "severity": "P2",
+      "status": "fixed",
+      "description": "Added separately computed pair angle/dot values, full8D dot labels and independently computed translated score; clarified radians/fixture transition.",
+      "checkIds": [
+        "model",
+        "rope",
+        "browser",
+        "reader"
+      ]
+    },
+    {
+      "id": "label-overlap",
+      "severity": "P2",
+      "status": "fixed",
+      "description": "Near-overlapping Q/K labels now resolve collisions; both themes and all widths inspected.",
+      "checkIds": [
+        "model",
+        "rope",
+        "browser",
+        "reader"
+      ]
+    },
+    {
+      "id": "ide-focus",
+      "severity": "P2",
+      "status": "fixed",
+      "description": "Mixed offset coordinate systems hid highlighted code below stacked-layout breakpoint; bounding rectangles now position actual lines149/102 in view.",
+      "checkIds": [
+        "browser",
+        "reader",
+        "visual"
+      ]
+    },
+    {
+      "id": "rope-label-association",
+      "severity": "P2",
+      "status": "fixed",
+      "description": "Near-parallel labels could suggest opposite arrow identity; semantic colors/exterior placement/thin endpoint leaders now preserve association0/6/63.",
+      "checkIds": [
+        "browser",
+        "reader",
+        "visual"
+      ]
+    },
+    {
+      "id": "standalone-footer",
+      "severity": "P2",
+      "status": "fixed",
+      "description": "Old Attention footer promised detailed RoPE below; now explicitly points to next chapter and owner reread after repair.",
+      "checkIds": [
+        "browser",
+        "reader",
+        "visual"
+      ]
+    }
+  ],
+  "updatedAt": "2026-11-29T06:35:56.024702Z",
+  "latestRepair": {
+    "record": "types/qa.json",
+    "note": "RoPE six-type extension; current focused evidence supersedes old model/source snapshots for affected files. Existing Attention path preserved."
+  }
+}

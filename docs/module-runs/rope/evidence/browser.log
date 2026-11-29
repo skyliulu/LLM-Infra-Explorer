@@ -1,0 +1,13 @@
+PASS 1440-zh-light
+PASS 1440-zh-dark
+PASS 1440-en-light
+PASS 1440-en-dark
+PASS 768-zh-light
+PASS 768-zh-dark
+PASS 768-en-light
+PASS 768-en-dark
+PASS 390-zh-light
+PASS 390-zh-dark
+PASS 390-en-light
+PASS 390-en-dark
+PASS 13 rendered configurations; 12 full interaction journeys, System light/dark, 320px boundary and share/reentry.

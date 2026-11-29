@@ -1,0 +1,103 @@
+{
+  "catalog": {
+    "client": 486,
+    "scroll": 486,
+    "rowDisplay": "block",
+    "cells": [
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "Preset frequencies; each angle is position times frequency."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "rope_theta, rotary dimension"
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "Angles are computed. The weights producing Q/K/V are still trained normally."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "Divide all positions by s, equivalently all frequencies by s. Linear refers to position scaling, not Linear Attention."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "factor"
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "The scaling formula is deterministic; the original position-interpolation extension recipe included continued training."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "Choose a new frequency base using length, typically changing slow frequencies more. Dynamic does not mean learning angles from sentence meaning."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "factor, original length, target or current length"
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "Proposed as an inference extension that can avoid fine-tuning; the engine determines when to recompute."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "Yet another RoPE extensioN method. Keep high frequencies, stretch low frequencies, blend the middle, and adjust attention magnitude."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "factor, beta_fast, beta_slow, magnitude parameters"
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "The runtime rule is deterministic. The paper discusses both fine-tuned and non-fine-tuned settings; the type alone does not identify a training recipe."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "Use different factors for different pairs. This shows Phi3 inference parameter sets; the original paper also searches dimension factors and initial-token handling."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "short_factor, long_factor, original length"
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "Factors can come from offline search; the recipe also uses progressive fine-tuning and short-window recovery. Factor search is distinct from learning a cos/sin table."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "Use wavelength bands: retain short wavelengths, stretch long wavelengths and smoothly blend the middle. llama3 names a rule, not another vocabulary."
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "factor, low_freq_factor, high_freq_factor, original length"
+      },
+      {
+        "client": 486,
+        "scroll": 486,
+        "text": "Inference reads the model configuration to compute the cache. Selecting this name does not replace the model’s training process."
+      }
+    ]
+  },
+  "en": "Standard RoPE above only rotates, preserving norms. This YaRN/Phi3 LongRoPE implementation additionally multiplies by amplitude a, making unit Q/K norms a and multiplying the dot product by the square of that amplitude. This comes from the extra scaling.",
+  "zh": "前面的标准 RoPE 只做旋转，因此长度不变。YaRN、Phi3 LongRoPE 的这条实现还额外乘幅度 a；单位 Q/K 的长度变成 a，点积额外乘以幅度的平方。这是额外缩放的效果。",
+  "theme": "dark",
+  "overflow": false
+}

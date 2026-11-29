@@ -8,8 +8,10 @@ const kv = topic('llm','llminference-2','KV Cache 的生命周期','KV cache lif
 const flash = topic('flash','flashattention-1','注意力的数据搬运','Attention data movement');
 export const LEARNING_PATHS = {
   gpucudagraph:{before:[],next:'llm'},
-  llm:{before:[gpuArch],next:'flash'},
-  flash:{before:[inference,kv],next:'flashdecode'},
+  llm:{before:[gpuArch],next:'attention'},
+  attention:{before:[inference],next:'rope'},
+  rope:{before:[topic('attention','attention-formula','Attention 公式与 Q/K/V','Attention equation and Q/K/V')],next:'flash'},
+  flash:{before:[topic('attention','attention-workbench','Q/K/V 与注意力算法','Q/K/V and the attention algorithm'),inference,kv],next:'flashdecode'},
   flashdecode:{before:[inference,flash],next:'sparseattn'},
   sparseattn:{before:[kv,flash],next:'quantization'},
   linearattn:{before:[kv,flash],next:'quantization'},

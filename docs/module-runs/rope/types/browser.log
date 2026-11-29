@@ -1,0 +1,17 @@
+PASS 1440 zh light six types
+PASS 1440 zh dark six types
+PASS 1440 en light six types
+PASS 1440 en dark six types
+PASS 768 zh light six types
+PASS 768 zh dark six types
+PASS 768 en light six types
+PASS 768 en dark six types
+PASS 390 zh light six types
+PASS 390 zh dark six types
+PASS 390 en light six types
+PASS 390 en dark six types
+PASS 320 zh light six types
+PASS 320 zh dark six types
+PASS 320 en light six types
+PASS 320 en dark six types
+PASS16 rendered cases×6 types, all source tabs/scope, numerical binding, reset/navigation/share.

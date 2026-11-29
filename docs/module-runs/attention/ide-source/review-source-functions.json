@@ -1,0 +1,114 @@
+[
+  {
+    "id": "llama-forward",
+    "file": "python/sglang/srt/models/llama.py",
+    "symbol": "LlamaAttention.forward",
+    "start": 188,
+    "end": 199,
+    "lines": 12
+  },
+  {
+    "id": "llama-init",
+    "file": "python/sglang/srt/models/llama.py",
+    "symbol": "LlamaAttention.__init__",
+    "start": 110,
+    "end": 186,
+    "lines": 77
+  },
+  {
+    "id": "qkv-init",
+    "file": "python/sglang/srt/layers/linear.py",
+    "symbol": "QKVParallelLinear.__init__",
+    "start": 790,
+    "end": 850,
+    "lines": 61
+  },
+  {
+    "id": "linear-forward",
+    "file": "python/sglang/srt/layers/linear.py",
+    "symbol": "ColumnParallelLinear.forward",
+    "start": 424,
+    "end": 436,
+    "lines": 13
+  },
+  {
+    "id": "linear-apply",
+    "file": "python/sglang/srt/layers/quantization/unquant.py",
+    "symbol": "UnquantizedLinearMethod.apply",
+    "start": 123,
+    "end": 143,
+    "lines": 21
+  },
+  {
+    "id": "output-forward",
+    "file": "python/sglang/srt/layers/linear.py",
+    "symbol": "RowParallelLinear.forward",
+    "start": 1365,
+    "end": 1391,
+    "lines": 27
+  },
+  {
+    "id": "rope-pair",
+    "file": "python/sglang/srt/layers/rotary_embedding.py",
+    "symbol": "_apply_rotary_emb",
+    "start": 62,
+    "end": 88,
+    "lines": 27
+  },
+  {
+    "id": "rope-freq",
+    "file": "python/sglang/srt/layers/rotary_embedding.py",
+    "symbol": "RotaryEmbedding._compute_inv_freq",
+    "start": 140,
+    "end": 160,
+    "lines": 21
+  },
+  {
+    "id": "rope-cache",
+    "file": "python/sglang/srt/layers/rotary_embedding.py",
+    "symbol": "RotaryEmbedding._compute_cos_sin_cache",
+    "start": 162,
+    "end": 171,
+    "lines": 10
+  },
+  {
+    "id": "rope-native",
+    "file": "python/sglang/srt/layers/rotary_embedding.py",
+    "symbol": "RotaryEmbedding.forward_native",
+    "start": 218,
+    "end": 253,
+    "lines": 36
+  },
+  {
+    "id": "rope-cuda",
+    "file": "python/sglang/srt/layers/rotary_embedding.py",
+    "symbol": "RotaryEmbedding.forward_cuda",
+    "start": 317,
+    "end": 353,
+    "lines": 37
+  },
+  {
+    "id": "radix-forward",
+    "file": "python/sglang/srt/layers/radix_attention.py",
+    "symbol": "RadixAttention.forward",
+    "start": 95,
+    "end": 131,
+    "lines": 37
+  },
+  {
+    "id": "sdpa-extend",
+    "file": "python/sglang/srt/layers/attention/torch_native_backend.py",
+    "symbol": "TorchNativeAttnBackend._run_sdpa_forward_extend",
+    "start": 27,
+    "end": 110,
+    "lines": 84
+  },
+  {
+    "id": "cache-extend",
+    "file": "python/sglang/srt/layers/attention/torch_native_backend.py",
+    "symbol": "TorchNativeAttnBackend.forward_extend",
+    "start": 182,
+    "end": 227,
+    "lines": 46
+  }
+]

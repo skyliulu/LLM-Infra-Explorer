@@ -1,0 +1,554 @@
+[
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-workbench",
+      "text": "1同一份输入生成 Q、K、V"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 72.109375,
+    "hash": "#attention"
+  },
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-workbench",
+      "text": "2split 拆出 Q/K/V，按特征列组织注意力头"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 72.109375,
+    "hash": "#attention"
+  },
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-dot-product",
+      "text": "1点积：为什么用 Q 乘 K 的转置"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 72.171875,
+    "hash": "#attention"
+  },
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-scaling",
+      "text": "2缩放：为什么除以每头维度的平方根"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 72.265625,
+    "hash": "#attention"
+  },
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-mask",
+      "text": "3掩码：M 如何限制可读取的位置"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 72.015625,
+    "hash": "#attention"
+  },
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-softmax",
+      "text": "4softmax：分数如何变成每行的权重"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 71.71875,
+    "hash": "#attention"
+  },
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-aggregate",
+      "text": "5汇总：权重乘 V，得到输出 O"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 71.546875,
+    "hash": "#attention"
+  },
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-heads",
+      "text": "1各头独立计算权重与输出，并一起训练"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 71.671875,
+    "hash": "#attention"
+  },
+  {
+    "width": 1440,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-heads",
+      "text": "2拼接保留每个头的结果，再由输出矩阵混合"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 71.671875,
+    "hash": "#attention"
+  },
+  {
+    "width": 1440,
+    "branch": "cross-chapter",
+    "hash": "#rope?section=rope-calculation",
+    "top": 72.359375
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-rotation",
+      "text": "1为什么可以把向量拆开、旋转后再相加"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 72.078125,
+    "hash": "#rope"
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-rotation",
+      "text": "2旋转后的两个单位方向为什么组成矩阵的两列"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 72.078125,
+    "hash": "#rope"
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-calculation",
+      "text": "1位置怎样取出对应的 cos/sin"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 72.359375,
+    "hash": "#rope"
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-calculation",
+      "text": "2Q 与 K 分别旋转，V 保持原样"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 72.359375,
+    "hash": "#rope"
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-calculation",
+      "text": "3旋转矩阵、分量代入与最终点积"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 72.359375,
+    "hash": "#rope"
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-position",
+      "text": "1位置乘频率得到角度，再缓存 cos/sin"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.53125,
+    "hash": "#rope"
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-position",
+      "text": "2共同平移后，点积为什么保持不变"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.53125,
+    "hash": "#rope"
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-attention",
+      "text": "3旋转怎样影响注意力分数和 V 的汇总"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.671875,
+    "hash": "#rope"
+  },
+  {
+    "width": 1440,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-frequencies",
+      "text": "4多组频率同时参与，远处仍可能得到高分"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.796875,
+    "hash": "#rope"
+  },
+  {
+    "width": 390,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-workbench",
+      "text": "1同一份输入生成 Q、K、V"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 71.953125,
+    "hash": "#attention"
+  },
+  {
+    "width": 390,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-workbench",
+      "text": "2split 拆出 Q/K/V，按特征列组织注意力头"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 71.953125,
+    "hash": "#attention"
+  },
+  {
+    "width": 390,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-dot-product",
+      "text": "1点积：为什么用 Q 乘 K 的转置"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 72.015625,
+    "hash": "#attention"
+  },
+  {
+    "width": 390,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-scaling",
+      "text": "2缩放：为什么除以每头维度的平方根"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 72.328125,
+    "hash": "#attention"
+  },
+  {
+    "width": 390,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-mask",
+      "text": "3掩码：M 如何限制可读取的位置"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 72.21875,
+    "hash": "#attention"
+  },
+  {
+    "width": 390,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-softmax",
+      "text": "4softmax：分数如何变成每行的权重"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 72.015625,
+    "hash": "#attention"
+  },
+  {
+    "width": 390,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-aggregate",
+      "text": "5汇总：权重乘 V，得到输出 O"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 72.046875,
+    "hash": "#attention"
+  },
+  {
+    "width": 390,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-heads",
+      "text": "1各头独立计算权重与输出，并一起训练"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 71.5,
+    "hash": "#attention"
+  },
+  {
+    "width": 390,
+    "chapter": "attention",
+    "link": {
+      "href": "#attention?section=attention-heads",
+      "text": "2拼接保留每个头的结果，再由输出矩阵混合"
+    },
+    "state": {
+      "head": "true",
+      "key": "true"
+    },
+    "targetTop": 71.5,
+    "hash": "#attention"
+  },
+  {
+    "width": 390,
+    "branch": "cross-chapter",
+    "hash": "#rope?section=rope-calculation",
+    "top": 71.9375
+  },
+  {
+    "width": 390,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-rotation",
+      "text": "1为什么可以把向量拆开、旋转后再相加"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.8125,
+    "hash": "#rope"
+  },
+  {
+    "width": 390,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-rotation",
+      "text": "2旋转后的两个单位方向为什么组成矩阵的两列"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.8125,
+    "hash": "#rope"
+  },
+  {
+    "width": 390,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-calculation",
+      "text": "1位置怎样取出对应的 cos/sin"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.9375,
+    "hash": "#rope"
+  },
+  {
+    "width": 390,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-calculation",
+      "text": "2Q 与 K 分别旋转，V 保持原样"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.9375,
+    "hash": "#rope"
+  },
+  {
+    "width": 390,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-calculation",
+      "text": "3旋转矩阵、分量代入与最终点积"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.9375,
+    "hash": "#rope"
+  },
+  {
+    "width": 390,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-position",
+      "text": "1位置乘频率得到角度，再缓存 cos/sin"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.890625,
+    "hash": "#rope"
+  },
+  {
+    "width": 390,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-position",
+      "text": "2共同平移后，点积为什么保持不变"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.890625,
+    "hash": "#rope"
+  },
+  {
+    "width": 390,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-attention",
+      "text": "3旋转怎样影响注意力分数和 V 的汇总"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.84375,
+    "hash": "#rope"
+  },
+  {
+    "width": 390,
+    "chapter": "rope",
+    "link": {
+      "href": "#rope?section=rope-frequencies",
+      "text": "4多组频率同时参与，远处仍可能得到高分"
+    },
+    "state": {
+      "pair": "true",
+      "head": "1",
+      "key": "3",
+      "part": "true"
+    },
+    "targetTop": 71.96875,
+    "hash": "#rope"
+  }
+]

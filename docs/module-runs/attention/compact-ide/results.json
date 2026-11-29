@@ -1,0 +1,359 @@
+{
+  "startedAt": "2026-11-29T06:47:27.576Z",
+  "finishedAt": "2026-11-29T06:48:07.654Z",
+  "errors": [],
+  "observations": [
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        480,
+        480
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        480,
+        480
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        480,
+        480
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        480,
+        480
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        480,
+        480
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        480,
+        480
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        480,
+        480
+      ]
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        480,
+        480
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        442.0625
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        450.609375
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        442.0625
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        450.609375
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        442.0625
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        469.296875
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        442.0625
+      ]
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        469.296875
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        486.375
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        480.0625
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        486.375
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        480.0625
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        523.75
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        517.4375
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        523.75
+      ]
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        420,
+        517.4375
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        502.875
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        449.25,
+        548.25
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        502.875
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        449.25,
+        548.25
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        540.25
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "theme": "light",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        467.9375,
+        585.625
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "attention",
+      "panels": 3,
+      "heights": [
+        420,
+        540.25
+      ]
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "theme": "dark",
+      "chapter": "rope",
+      "panels": 3,
+      "heights": [
+        467.9375,
+        585.625
+      ]
+    }
+  ]
+}

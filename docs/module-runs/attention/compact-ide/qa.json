@@ -1,0 +1,35 @@
+{
+  "kind": "focused chapter repair/teaching regrouping",
+  "status": "complete",
+  "recordedAt": "2026-11-29T06:48:59.775374+00:00",
+  "inputs": {
+    "src/components/Attention.jsx": "2db629335cae5f03c44ba05aa50a28155d65970d46927651ba7623184df9197e",
+    "src/components/RoPE.jsx": "66e7570dd5a08cceb690dcb4d95b09023e1747f9390df02baac6ef7586bca1c6",
+    "src/components/rope/RoPECalculation.jsx": "384cd773cd1ab89f3a7584d709bb1d52af56178bd385eeb795f53863d57a9b0a",
+    "src/components/attention/SGLangIDE.jsx": "08217db611ae0f7b759937857d430390a0ab4bba080f019c3b493fadf1612c95",
+    "src/components/attention/SGLangKnowledgeGroup.jsx": "baedb636a37161b998bf1156adc09518ef60e516aa9f2a123d52d0bf7e0685d5",
+    "src/components/attention/sglang-excerpts.js": "d8bdccd9f77b24c50193343bb29961e18091750fa60fe845e44409be1c7aa2a0",
+    "src/components/attention/sglang-ide.css": "a8759ba08d63b3ffd945d539fb8a5ef00de6b491560615feb6a9e8ec56e964e3",
+    "scripts/check-attention-source.mjs": "4792fee5298d2076fad3ea435af24826f0d189497c3fd8536742ac4bf516ede7"
+  },
+  "browser": "results.json",
+  "production": "production-results.json",
+  "reader": "reader-review.md",
+  "independent": "independent-review.md",
+  "checks": [
+    "source.log",
+    "attention.log",
+    "rope.log",
+    "sharing.log",
+    "learning.log",
+    "conventions.log",
+    "rope-conventions.log",
+    "build.log",
+    "browser.log",
+    "production.log"
+  ],
+  "limitations": [
+    "Pinned source/reference fixtures; no real engine or GPU execution.",
+    "Historical whole-function-per-step QA is not claimed as current layout acceptance."
+  ]
+}

@@ -32,7 +32,11 @@
     "check:dit": "node scripts/check-diffusion-dit.mjs",
     "check:visual": "node scripts/visual-check.js",
     "check:visual:module": "node scripts/visual-check.js --module",
-    "check:workbench": "node scripts/check-workbench-sharing.mjs && node scripts/check-learning-paths.mjs"
+    "check:workbench": "node scripts/check-workbench-sharing.mjs && node scripts/check-learning-paths.mjs",
+    "check:rope": "node scripts/check-rope.mjs",
+    "check:attention": "node scripts/check-attention.mjs",
+    "check:attention-source": "node scripts/check-attention-source.mjs",
+    "check:rope-types": "node scripts/check-rope-types.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

@@ -1,7 +1,9 @@
-import {Cpu,Network,Zap,Filter,Layers,BrainCircuit,Merge,ListChecks,GitBranch,Repeat2,Binary,Split,CircuitBoard,Boxes,Gauge,Waypoints,ArrowLeftRight,LayoutGrid,Braces,ScanEye,Workflow,Clapperboard,CalendarClock} from 'lucide-react';
+import {Cpu,Network,Zap,Filter,Layers,BrainCircuit,Merge,ListChecks,GitBranch,Repeat2,Binary,Split,CircuitBoard,Boxes,Gauge,Waypoints,ArrowLeftRight,LayoutGrid,Braces,ScanEye,Workflow,Clapperboard,CalendarClock,RotateCw,Combine} from 'lucide-react';
 
 export const CHAPTER_ICONS = {
   llm: Cpu,
+  rope: RotateCw,
+  attention: Combine,
   gpucudagraph: Gauge,
   parallel: Network,
   flash: Zap,

@@ -1,0 +1,24 @@
+{
+  "kind": "focused source-placement repair",
+  "status": "complete",
+  "recordedAt": "2026-11-29T07:10:44.972296+00:00",
+  "inputs": {
+    "src/components/attention/SGLangKnowledgeGroup.jsx": "cd4061b8a8ce4eb44e3e97047de1554e0238dca28dbfec06cd1bc742e2e60e04",
+    "src/components/attention/sglang-ide.css": "1db87606394ec04c93cff09797f6a00d619088980cf815eef1f64bae96390cb9"
+  },
+  "reader": "reader-review.md",
+  "browser": "results.json",
+  "production": "production-results.json",
+  "checks": [
+    "source.log",
+    "conventions.log",
+    "rope-conventions.log",
+    "build.log",
+    "browser.log",
+    "production.log"
+  ],
+  "limits": [
+    "Focused owner review; mathematical model unchanged.",
+    "Reference/source mapping only, no engine or GPU execution."
+  ]
+}

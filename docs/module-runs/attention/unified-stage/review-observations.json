@@ -1,0 +1,5002 @@
+[
+  {
+    "type": "chapter",
+    "width": 1440,
+    "lang": "zh",
+    "chapter": "attention",
+    "theme": "light",
+    "icons": {
+      "chapter": "lucide lucide-combine chapter-title-icon",
+      "sidebar": "lucide lucide-combine shrink-0"
+    },
+    "groups": [
+      {
+        "id": "knowledge-group-projection",
+        "children": [
+          "attention-workbench"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-attention",
+        "children": [
+          "attention-dot-product",
+          "attention-scaling",
+          "attention-mask",
+          "attention-softmax",
+          "attention-aggregate"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-output",
+        "children": [
+          "attention-heads"
+        ],
+        "jumpLinks": 0
+      }
+    ]
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "llama-forward",
+    "height": 204,
+    "ch": 72,
+    "sh": 72,
+    "cw": 728,
+    "sw": 728,
+    "position": "relative",
+    "codeTop": 217.109375,
+    "codeBottom": 291.171875,
+    "codeRight": 973.84375,
+    "explanationLeft": 973.84375,
+    "explanationTop": 183.109375,
+    "lines": [
+      {
+        "n": "194",
+        "text": "qkv, _ = self.qkv_proj(hidden_states)",
+        "bottom": 244.796875
+      },
+      {
+        "n": "195",
+        "text": "q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)",
+        "bottom": 263.484375
+      },
+      {
+        "n": "196",
+        "text": "q, k = self.rotary_emb(positions, q, k)",
+        "bottom": 282.171875
+      }
+    ],
+    "notes": [
+      {
+        "text": "split 拆出 Q/K/V；分头另用 view 完成。F.linear 存储的权重，是讲解中参数矩阵的转置。",
+        "bottom": 230.484375
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 253.484375
+      }
+    ],
+    "footerTop": 291.171875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "linear-apply",
+    "height": 176,
+    "ch": 44,
+    "sh": 44,
+    "cw": 728,
+    "sw": 728,
+    "position": "relative",
+    "codeTop": 217.109375,
+    "codeBottom": 263.484375,
+    "codeRight": 973.84375,
+    "explanationLeft": 973.84375,
+    "explanationTop": 183.109375,
+    "lines": [
+      {
+        "n": "143",
+        "text": "return F.linear(x, layer.weight, bias)",
+        "bottom": 244.796875
+      }
+    ],
+    "notes": [
+      {
+        "text": "split 拆出 Q/K/V；分头另用 view 完成。F.linear 存储的权重，是讲解中参数矩阵的转置。",
+        "bottom": 230.484375
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 253.484375
+      }
+    ],
+    "footerTop": 263.484375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "radix-forward",
+    "height": 185,
+    "ch": 53,
+    "sh": 53,
+    "cw": 728,
+    "sw": 728,
+    "position": "relative",
+    "codeTop": 217.109375,
+    "codeBottom": 272.484375,
+    "codeRight": 973.84375,
+    "explanationLeft": 973.84375,
+    "explanationTop": 183.109375,
+    "lines": [
+      {
+        "n": "108",
+        "text": "k = k.view(-1, self.tp_k_head_num, self.qk_head_dim)",
+        "bottom": 244.796875
+      },
+      {
+        "n": "109",
+        "text": "v = v.view(-1, self.tp_v_head_num, self.v_head_dim)",
+        "bottom": 263.484375
+      }
+    ],
+    "notes": [
+      {
+        "text": "split 拆出 Q/K/V；分头另用 view 完成。F.linear 存储的权重，是讲解中参数矩阵的转置。",
+        "bottom": 230.484375
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 253.484375
+      }
+    ],
+    "footerTop": 272.484375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "sdpa-extend",
+    "height": 418,
+    "ch": 167,
+    "sh": 167,
+    "cw": 371,
+    "sw": 371,
+    "position": "relative",
+    "codeTop": 573.046875,
+    "codeBottom": 742.453125,
+    "codeRight": 616.6875,
+    "explanationLeft": 246,
+    "explanationTop": 742.453125,
+    "lines": [
+      {
+        "n": "97",
+        "text": "scaled_dot_product_attention(",
+        "bottom": 599.046875
+      },
+      {
+        "n": "98",
+        "text": "    per_req_query_redudant.unsqueeze(0),",
+        "bottom": 616.046875
+      },
+      {
+        "n": "99",
+        "text": "    per_req_key.unsqueeze(0),",
+        "bottom": 633.046875
+      },
+      {
+        "n": "100",
+        "text": "    per_req_value.unsqueeze(0),",
+        "bottom": 650.046875
+      },
+      {
+        "n": "101",
+        "text": "    enable_gqa=enable_gqa,",
+        "bottom": 667.046875
+      },
+      {
+        "n": "102",
+        "text": "    scale=scaling,",
+        "bottom": 684.046875
+      },
+      {
+        "n": "103",
+        "text": "    is_causal=causal,",
+        "bottom": 701.046875
+      },
+      {
+        "n": "104",
+        "text": ")",
+        "bottom": 718.046875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA 同时完成权重与 V 的汇总。cache 包装函数先写旋转后的 K 和原始 V，再按请求索引读取历史。",
+        "bottom": 789.828125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 812.828125
+      }
+    ],
+    "footerTop": 838.234375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "cache-extend",
+    "height": 418,
+    "ch": 206,
+    "sh": 206,
+    "cw": 371,
+    "sw": 371,
+    "position": "relative",
+    "codeTop": 547.546875,
+    "codeBottom": 755.203125,
+    "codeRight": 616.6875,
+    "explanationLeft": 246,
+    "explanationTop": 755.203125,
+    "lines": [
+      {
+        "n": "201",
+        "text": "if save_kv_cache:",
+        "bottom": 573.546875
+      },
+      {
+        "n": "202",
+        "text": "    forward_batch.token_to_kv_pool.set_kv_buffer(layer, cache_loc, k, v)",
+        "bottom": 624.546875
+      },
+      {
+        "n": "203",
+        "text": " ",
+        "bottom": 641.546875
+      },
+      {
+        "n": "204",
+        "text": "use_gqa = layer.tp_q_head_num != layer.tp_k_head_num",
+        "bottom": 658.546875
+      },
+      {
+        "n": "205",
+        "text": " ",
+        "bottom": 675.546875
+      },
+      {
+        "n": "206",
+        "text": "q_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)",
+        "bottom": 709.546875
+      },
+      {
+        "n": "207",
+        "text": "o_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)",
+        "bottom": 743.546875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA 同时完成权重与 V 的汇总。cache 包装函数先写旋转后的 K 和原始 V，再按请求索引读取历史。",
+        "bottom": 802.578125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 825.578125
+      }
+    ],
+    "footerTop": 838.234375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "radix-forward",
+    "height": 418,
+    "ch": 91,
+    "sh": 91,
+    "cw": 371,
+    "sw": 371,
+    "position": "relative",
+    "codeTop": 624.046875,
+    "codeBottom": 716.953125,
+    "codeRight": 616.6875,
+    "explanationLeft": 246,
+    "explanationTop": 716.953125,
+    "lines": [
+      {
+        "n": "108",
+        "text": "k = k.view(-1, self.tp_k_head_num, self.qk_head_dim)",
+        "bottom": 650.046875
+      },
+      {
+        "n": "109",
+        "text": "v = v.view(-1, self.tp_v_head_num, self.v_head_dim)",
+        "bottom": 667.046875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA 同时完成权重与 V 的汇总。cache 包装函数先写旋转后的 K 和原始 V，再按请求索引读取历史。",
+        "bottom": 764.328125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 787.328125
+      }
+    ],
+    "footerTop": 838.234375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "llama-forward",
+    "height": 185,
+    "ch": 53,
+    "sh": 53,
+    "cw": 728,
+    "sw": 728,
+    "position": "relative",
+    "codeTop": 106.90625,
+    "codeBottom": 162.28125,
+    "codeRight": 973.84375,
+    "explanationLeft": 973.84375,
+    "explanationTop": 72.90625,
+    "lines": [
+      {
+        "n": "197",
+        "text": "attn_output = self.attn(q, k, v, forward_batch)",
+        "bottom": 134.59375
+      },
+      {
+        "n": "198",
+        "text": "output, _ = self.o_proj(attn_output)",
+        "bottom": 153.28125
+      }
+    ],
+    "notes": [
+      {
+        "text": "backend 返回的扁平输出已按头排列，相当于 C；o_proj 再做输出投影。单卡不需要模拟跨卡归约。",
+        "bottom": 120.28125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 143.28125
+      }
+    ],
+    "footerTop": 162.28125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "output-forward",
+    "height": 335,
+    "ch": 203,
+    "sh": 203,
+    "cw": 728,
+    "sw": 728,
+    "position": "relative",
+    "codeTop": 106.90625,
+    "codeBottom": 311.78125,
+    "codeRight": 973.84375,
+    "explanationLeft": 973.84375,
+    "explanationTop": 72.90625,
+    "lines": [
+      {
+        "n": "1382",
+        "text": "    output_parallel = self.quant_method.apply(self, input_parallel, bias=bias_)",
+        "bottom": 134.59375
+      },
+      {
+        "n": "1383",
+        "text": " ",
+        "bottom": 153.28125
+      },
+      {
+        "n": "1384",
+        "text": "if self.reduce_results and self.tp_size > 1 and not skip_all_reduce:",
+        "bottom": 171.96875
+      },
+      {
+        "n": "1385",
+        "text": "    output = tensor_model_parallel_all_reduce(output_parallel)",
+        "bottom": 190.65625
+      },
+      {
+        "n": "1386",
+        "text": "else:",
+        "bottom": 209.34375
+      },
+      {
+        "n": "1387",
+        "text": "    output = output_parallel",
+        "bottom": 228.03125
+      },
+      {
+        "n": "1388",
+        "text": " ",
+        "bottom": 246.71875
+      },
+      {
+        "n": "1389",
+        "text": "output_bias = self.bias if self.skip_bias_add else None",
+        "bottom": 265.40625
+      },
+      {
+        "n": "1390",
+        "text": " ",
+        "bottom": 284.09375
+      },
+      {
+        "n": "1391",
+        "text": "return output, output_bias",
+        "bottom": 302.78125
+      }
+    ],
+    "notes": [
+      {
+        "text": "backend 返回的扁平输出已按头排列，相当于 C；o_proj 再做输出投影。单卡不需要模拟跨卡归约。",
+        "bottom": 120.28125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 143.28125
+      }
+    ],
+    "footerTop": 311.78125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "cache-extend",
+    "height": 185,
+    "ch": 53,
+    "sh": 53,
+    "cw": 728,
+    "sw": 728,
+    "position": "relative",
+    "codeTop": 106.90625,
+    "codeBottom": 162.28125,
+    "codeRight": 973.84375,
+    "explanationLeft": 973.84375,
+    "explanationTop": 72.90625,
+    "lines": [
+      {
+        "n": "206",
+        "text": "q_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)",
+        "bottom": 134.59375
+      },
+      {
+        "n": "207",
+        "text": "o_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)",
+        "bottom": 153.28125
+      }
+    ],
+    "notes": [
+      {
+        "text": "backend 返回的扁平输出已按头排列，相当于 C；o_proj 再做输出投影。单卡不需要模拟跨卡归约。",
+        "bottom": 120.28125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 143.28125
+      }
+    ],
+    "footerTop": 162.28125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "end",
+    "width": 1440,
+    "chapter": "attention",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "type": "chapter",
+    "width": 1440,
+    "lang": "zh",
+    "chapter": "rope",
+    "theme": "light",
+    "icons": {
+      "chapter": "lucide lucide-rotate-cw chapter-title-icon",
+      "sidebar": "lucide lucide-rotate-cw shrink-0"
+    },
+    "groups": [
+      {
+        "id": "knowledge-group-rotation",
+        "children": [
+          "rope-rotation"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-apply",
+        "children": [
+          "rope-calculation"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-frequency",
+        "children": [
+          "rope-position",
+          "rope-attention",
+          "rope-frequencies"
+        ],
+        "jumpLinks": 0
+      }
+    ]
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "rope",
+    "id": "knowledge-group-rotation",
+    "fn": "rope-pair",
+    "height": 434,
+    "ch": 203,
+    "sh": 203,
+    "cw": 371,
+    "sw": 371,
+    "position": "relative",
+    "codeTop": 207.078125,
+    "codeBottom": 412.078125,
+    "codeRight": 616.6875,
+    "explanationLeft": 246,
+    "explanationTop": 412.078125,
+    "lines": [
+      {
+        "n": "78",
+        "text": "if is_neox_style:",
+        "bottom": 233.078125
+      },
+      {
+        "n": "79",
+        "text": "    x1, x2 = torch.chunk(x, 2, dim=-1)",
+        "bottom": 250.078125
+      },
+      {
+        "n": "80",
+        "text": "else:",
+        "bottom": 267.078125
+      },
+      {
+        "n": "81",
+        "text": "    x1 = x[..., ::2]",
+        "bottom": 284.078125
+      },
+      {
+        "n": "82",
+        "text": "    x2 = x[..., 1::2]",
+        "bottom": 301.078125
+      },
+      {
+        "n": "83",
+        "text": "o1 = x1 * cos - x2 * sin",
+        "bottom": 318.078125
+      },
+      {
+        "n": "84",
+        "text": "o2 = x2 * cos + x1 * sin",
+        "bottom": 335.078125
+      },
+      {
+        "n": "85",
+        "text": "if is_neox_style:",
+        "bottom": 352.078125
+      },
+      {
+        "n": "86",
+        "text": "    return torch.cat((o1, o2), dim=-1)",
+        "bottom": 369.078125
+      },
+      {
+        "n": "87",
+        "text": "else:",
+        "bottom": 386.078125
+      },
+      {
+        "n": "88",
+        "text": "    return torch.stack((o1, o2), dim=-1).flatten(-2)",
+        "bottom": 403.078125
+      }
+    ],
+    "notes": [
+      {
+        "text": "native 通过两组逐元素乘加旋转分量；NeoX 配对前后两半，另一个分支配对相邻分量。二维时两种布局一致。",
+        "bottom": 459.453125
+      },
+      {
+        "text": "native 是数学参考；普通 CUDA 通常走融合旋转入口。",
+        "bottom": 486.140625
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 509.140625
+      }
+    ],
+    "footerTop": 519.140625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "rope",
+    "id": "knowledge-group-apply",
+    "fn": "rope-native",
+    "height": 468,
+    "ch": 237,
+    "sh": 237,
+    "cw": 371,
+    "sw": 371,
+    "position": "relative",
+    "codeTop": 190.796875,
+    "codeBottom": 429.796875,
+    "codeRight": 616.6875,
+    "explanationLeft": 246,
+    "explanationTop": 429.796875,
+    "lines": [
+      {
+        "n": "235",
+        "text": "cos_sin = self.cos_sin_cache.index_select(0, positions)",
+        "bottom": 233.796875
+      },
+      {
+        "n": "236",
+        "text": "cos, sin = cos_sin.chunk(2, dim=-1)",
+        "bottom": 250.796875
+      },
+      {
+        "text": "…",
+        "bottom": 267.796875
+      },
+      {
+        "n": "242",
+        "text": "query_rot = self._apply_rotary_emb_wrapped(",
+        "bottom": 284.796875
+      },
+      {
+        "n": "243",
+        "text": "    query_rot, cos, sin, self.is_neox_style",
+        "bottom": 301.796875
+      },
+      {
+        "n": "244",
+        "text": ")",
+        "bottom": 318.796875
+      },
+      {
+        "text": "…",
+        "bottom": 335.796875
+      },
+      {
+        "n": "251",
+        "text": "key_rot = self._apply_rotary_emb_wrapped(key_rot, cos, sin, self.is_neox_style)",
+        "bottom": 369.796875
+      },
+      {
+        "n": "252",
+        "text": "key = torch.cat((key_rot, key_pass), dim=-1).reshape(key_shape)",
+        "bottom": 403.796875
+      },
+      {
+        "n": "253",
+        "text": "return query, key",
+        "bottom": 420.796875
+      }
+    ],
+    "notes": [
+      {
+        "text": "positions 查表得到 cos/sin，Q 与 K 各自 reshape、旋转并恢复形状；V 不进入这个函数。",
+        "bottom": 477.171875
+      },
+      {
+        "text": "native 是数学参考；普通 CUDA 通常走融合旋转入口。",
+        "bottom": 503.859375
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 526.859375
+      }
+    ],
+    "footerTop": 536.859375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "rope",
+    "id": "knowledge-group-apply",
+    "fn": "rope-cuda",
+    "height": 418,
+    "ch": 173,
+    "sh": 173,
+    "cw": 371,
+    "sw": 371,
+    "position": "relative",
+    "codeTop": 199.765625,
+    "codeBottom": 375.25,
+    "codeRight": 616.6875,
+    "explanationLeft": 246,
+    "explanationTop": 375.25,
+    "lines": [
+      {
+        "n": "326",
+        "text": "apply_rope_with_cos_sin_cache_inplace(",
+        "bottom": 225.765625
+      },
+      {
+        "n": "327",
+        "text": "    positions=positions,",
+        "bottom": 242.765625
+      },
+      {
+        "n": "328",
+        "text": "    query=query,",
+        "bottom": 259.765625
+      },
+      {
+        "n": "329",
+        "text": "    key=key,",
+        "bottom": 276.765625
+      },
+      {
+        "n": "330",
+        "text": "    head_size=self.head_size,",
+        "bottom": 293.765625
+      },
+      {
+        "n": "331",
+        "text": "    cos_sin_cache=self.cos_sin_cache,",
+        "bottom": 310.765625
+      },
+      {
+        "n": "332",
+        "text": "    is_neox=self.is_neox_style,",
+        "bottom": 327.765625
+      },
+      {
+        "text": "…",
+        "bottom": 344.765625
+      },
+      {
+        "n": "338",
+        "text": "    ),",
+        "bottom": 361.765625
+      }
+    ],
+    "notes": [
+      {
+        "text": "positions 查表得到 cos/sin，Q 与 K 各自 reshape、旋转并恢复形状；V 不进入这个函数。",
+        "bottom": 422.625
+      },
+      {
+        "text": "native 是数学参考；普通 CUDA 通常走融合旋转入口。",
+        "bottom": 449.3125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 472.3125
+      }
+    ],
+    "footerTop": 486.796875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "rope",
+    "id": "knowledge-group-frequency",
+    "fn": "rope-freq",
+    "height": 418,
+    "ch": 186,
+    "sh": 186,
+    "cw": 371,
+    "sw": 371,
+    "position": "relative",
+    "codeTop": 542.234375,
+    "codeBottom": 730.46875,
+    "codeRight": 616.6875,
+    "explanationLeft": 246,
+    "explanationTop": 730.46875,
+    "lines": [
+      {
+        "n": "149",
+        "text": "inv_freq = 1.0 / (",
+        "bottom": 568.234375
+      },
+      {
+        "n": "150",
+        "text": "    base",
+        "bottom": 585.234375
+      },
+      {
+        "n": "151",
+        "text": "    ** (",
+        "bottom": 602.234375
+      },
+      {
+        "n": "152",
+        "text": "        torch.arange(",
+        "bottom": 619.234375
+      },
+      {
+        "n": "153",
+        "text": "            0, self.rotary_dim, 2, dtype=torch.float, device=init_device",
+        "bottom": 653.234375
+      },
+      {
+        "n": "154",
+        "text": "        )",
+        "bottom": 670.234375
+      },
+      {
+        "n": "155",
+        "text": "        / self.rotary_dim",
+        "bottom": 687.234375
+      },
+      {
+        "n": "156",
+        "text": "    )",
+        "bottom": 704.234375
+      },
+      {
+        "n": "157",
+        "text": ")",
+        "bottom": 721.234375
+      }
+    ],
+    "notes": [
+      {
+        "text": "这里预设每组的频率。模型训练生成 Q/K 的参数，频率不是每次临时挑选的一种。",
+        "bottom": 777.84375
+      },
+      {
+        "text": "native 是数学参考；普通 CUDA 通常走融合旋转入口。",
+        "bottom": 804.53125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 827.53125
+      }
+    ],
+    "footerTop": 837.765625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1440,
+    "chapter": "rope",
+    "id": "knowledge-group-frequency",
+    "fn": "rope-cache",
+    "height": 418,
+    "ch": 161,
+    "sh": 161,
+    "cw": 371,
+    "sw": 371,
+    "position": "relative",
+    "codeTop": 559.234375,
+    "codeBottom": 721.96875,
+    "codeRight": 616.6875,
+    "explanationLeft": 246,
+    "explanationTop": 721.96875,
+    "lines": [
+      {
+        "n": "164",
+        "text": "inv_freq = self._compute_inv_freq(self.base)",
+        "bottom": 585.234375
+      },
+      {
+        "n": "165",
+        "text": "t = torch.arange(self.max_position_embeddings, dtype=torch.float)",
+        "bottom": 619.234375
+      },
+      {
+        "n": "166",
+        "text": " ",
+        "bottom": 636.234375
+      },
+      {
+        "n": "167",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)",
+        "bottom": 653.234375
+      },
+      {
+        "n": "168",
+        "text": "cos = freqs.cos()",
+        "bottom": 670.234375
+      },
+      {
+        "n": "169",
+        "text": "sin = freqs.sin()",
+        "bottom": 687.234375
+      },
+      {
+        "n": "170",
+        "text": "cache = torch.cat((cos, sin), dim=-1)",
+        "bottom": 704.234375
+      }
+    ],
+    "notes": [
+      {
+        "text": "这里预设每组的频率。模型训练生成 Q/K 的参数，频率不是每次临时挑选的一种。",
+        "bottom": 769.34375
+      },
+      {
+        "text": "native 是数学参考；普通 CUDA 通常走融合旋转入口。",
+        "bottom": 796.03125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 819.03125
+      }
+    ],
+    "footerTop": 837.765625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "end",
+    "width": 1440,
+    "chapter": "rope",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "type": "chapter",
+    "width": 1280,
+    "lang": "en",
+    "chapter": "attention",
+    "theme": "dark",
+    "icons": {
+      "chapter": "lucide lucide-combine chapter-title-icon",
+      "sidebar": "lucide lucide-combine shrink-0"
+    },
+    "groups": [
+      {
+        "id": "knowledge-group-projection",
+        "children": [
+          "attention-workbench"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-attention",
+        "children": [
+          "attention-dot-product",
+          "attention-scaling",
+          "attention-mask",
+          "attention-softmax",
+          "attention-aggregate"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-output",
+        "children": [
+          "attention-heads"
+        ],
+        "jumpLinks": 0
+      }
+    ]
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "llama-forward",
+    "height": 204,
+    "ch": 72,
+    "sh": 72,
+    "cw": 627,
+    "sw": 627,
+    "position": "relative",
+    "codeTop": 216.90625,
+    "codeBottom": 290.96875,
+    "codeRight": 873.109375,
+    "explanationLeft": 873.109375,
+    "explanationTop": 182.90625,
+    "lines": [
+      {
+        "n": "194",
+        "text": "qkv, _ = self.qkv_proj(hidden_states)",
+        "bottom": 244.59375
+      },
+      {
+        "n": "195",
+        "text": "q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)",
+        "bottom": 263.28125
+      },
+      {
+        "n": "196",
+        "text": "q, k = self.rotary_emb(positions, q, k)",
+        "bottom": 281.96875
+      }
+    ],
+    "notes": [
+      {
+        "text": "split separates Q/K/V; a separate view organizes heads. F.linear stores the transpose of the parameter matrices used below.",
+        "bottom": 230.28125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 253.28125
+      }
+    ],
+    "footerTop": 290.96875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "linear-apply",
+    "height": 176,
+    "ch": 44,
+    "sh": 44,
+    "cw": 627,
+    "sw": 627,
+    "position": "relative",
+    "codeTop": 216.90625,
+    "codeBottom": 263.28125,
+    "codeRight": 873.109375,
+    "explanationLeft": 873.109375,
+    "explanationTop": 182.90625,
+    "lines": [
+      {
+        "n": "143",
+        "text": "return F.linear(x, layer.weight, bias)",
+        "bottom": 244.59375
+      }
+    ],
+    "notes": [
+      {
+        "text": "split separates Q/K/V; a separate view organizes heads. F.linear stores the transpose of the parameter matrices used below.",
+        "bottom": 230.28125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 253.28125
+      }
+    ],
+    "footerTop": 263.28125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "radix-forward",
+    "height": 185,
+    "ch": 53,
+    "sh": 53,
+    "cw": 627,
+    "sw": 627,
+    "position": "relative",
+    "codeTop": 216.90625,
+    "codeBottom": 272.28125,
+    "codeRight": 873.109375,
+    "explanationLeft": 873.109375,
+    "explanationTop": 182.90625,
+    "lines": [
+      {
+        "n": "108",
+        "text": "k = k.view(-1, self.tp_k_head_num, self.qk_head_dim)",
+        "bottom": 244.59375
+      },
+      {
+        "n": "109",
+        "text": "v = v.view(-1, self.tp_v_head_num, self.v_head_dim)",
+        "bottom": 263.28125
+      }
+    ],
+    "notes": [
+      {
+        "text": "split separates Q/K/V; a separate view organizes heads. F.linear stores the transpose of the parameter matrices used below.",
+        "bottom": 230.28125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 253.28125
+      }
+    ],
+    "footerTop": 272.28125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "sdpa-extend",
+    "height": 418,
+    "ch": 163,
+    "sh": 163,
+    "cw": 318,
+    "sw": 318,
+    "position": "relative",
+    "codeTop": 563.6875,
+    "codeBottom": 728.421875,
+    "codeRight": 564.375,
+    "explanationLeft": 246,
+    "explanationTop": 728.421875,
+    "lines": [
+      {
+        "n": "97",
+        "text": "scaled_dot_product_attention(",
+        "bottom": 589.6875
+      },
+      {
+        "n": "98",
+        "text": "    per_req_query_redudant.unsqueeze(0),",
+        "bottom": 606.6875
+      },
+      {
+        "n": "99",
+        "text": "    per_req_key.unsqueeze(0),",
+        "bottom": 623.6875
+      },
+      {
+        "n": "100",
+        "text": "    per_req_value.unsqueeze(0),",
+        "bottom": 640.6875
+      },
+      {
+        "n": "101",
+        "text": "    enable_gqa=enable_gqa,",
+        "bottom": 657.6875
+      },
+      {
+        "n": "102",
+        "text": "    scale=scaling,",
+        "bottom": 674.6875
+      },
+      {
+        "n": "103",
+        "text": "    is_causal=causal,",
+        "bottom": 691.6875
+      },
+      {
+        "n": "104",
+        "text": ")",
+        "bottom": 708.6875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA also combines V using the weights. The cache wrapper first writes rotated K and original V, then retrieves history using request indices.",
+        "bottom": 794.484375
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 817.484375
+      }
+    ],
+    "footerTop": 838.21875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "cache-extend",
+    "height": 443,
+    "ch": 220,
+    "sh": 220,
+    "cw": 318,
+    "sw": 318,
+    "position": "relative",
+    "codeTop": 542.21875,
+    "codeBottom": 764.21875,
+    "codeRight": 564.375,
+    "explanationLeft": 246,
+    "explanationTop": 764.21875,
+    "lines": [
+      {
+        "n": "201",
+        "text": "if save_kv_cache:",
+        "bottom": 568.21875
+      },
+      {
+        "n": "202",
+        "text": "    forward_batch.token_to_kv_pool.set_kv_buffer(layer, cache_loc, k, v)",
+        "bottom": 619.21875
+      },
+      {
+        "n": "203",
+        "text": " ",
+        "bottom": 636.21875
+      },
+      {
+        "n": "204",
+        "text": "use_gqa = layer.tp_q_head_num != layer.tp_k_head_num",
+        "bottom": 670.21875
+      },
+      {
+        "n": "205",
+        "text": " ",
+        "bottom": 687.21875
+      },
+      {
+        "n": "206",
+        "text": "q_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)",
+        "bottom": 721.21875
+      },
+      {
+        "n": "207",
+        "text": "o_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)",
+        "bottom": 755.21875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA also combines V using the weights. The cache wrapper first writes rotated K and original V, then retrieves history using request indices.",
+        "bottom": 830.28125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 853.28125
+      }
+    ],
+    "footerTop": 863.28125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "radix-forward",
+    "height": 418,
+    "ch": 112,
+    "sh": 112,
+    "cw": 318,
+    "sw": 318,
+    "position": "relative",
+    "codeTop": 597.6875,
+    "codeBottom": 711.421875,
+    "codeRight": 564.375,
+    "explanationLeft": 246,
+    "explanationTop": 711.421875,
+    "lines": [
+      {
+        "n": "108",
+        "text": "k = k.view(-1, self.tp_k_head_num, self.qk_head_dim)",
+        "bottom": 640.6875
+      },
+      {
+        "n": "109",
+        "text": "v = v.view(-1, self.tp_v_head_num, self.v_head_dim)",
+        "bottom": 674.6875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA also combines V using the weights. The cache wrapper first writes rotated K and original V, then retrieves history using request indices.",
+        "bottom": 777.484375
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 800.484375
+      }
+    ],
+    "footerTop": 838.21875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "llama-forward",
+    "height": 195,
+    "ch": 63,
+    "sh": 63,
+    "cw": 627,
+    "sw": 627,
+    "position": "relative",
+    "codeTop": 1036.046875,
+    "codeBottom": 1101.109375,
+    "codeRight": 873.109375,
+    "explanationLeft": 873.109375,
+    "explanationTop": 1002.046875,
+    "lines": [
+      {
+        "n": "197",
+        "text": "attn_output = self.attn(q, k, v, forward_batch)",
+        "bottom": 1063.734375
+      },
+      {
+        "n": "198",
+        "text": "output, _ = self.o_proj(attn_output)",
+        "bottom": 1082.421875
+      }
+    ],
+    "notes": [
+      {
+        "text": "The backend’s flat output is already head-ordered, corresponding to C; o_proj applies the output projection. This single-rank example does not simulate a collective reduction.",
+        "bottom": 1068.109375
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 1091.109375
+      }
+    ],
+    "footerTop": 1101.109375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "output-forward",
+    "height": 335,
+    "ch": 203,
+    "sh": 203,
+    "cw": 627,
+    "sw": 627,
+    "position": "relative",
+    "codeTop": 452.046875,
+    "codeBottom": 656.921875,
+    "codeRight": 873.109375,
+    "explanationLeft": 873.109375,
+    "explanationTop": 418.046875,
+    "lines": [
+      {
+        "n": "1382",
+        "text": "    output_parallel = self.quant_method.apply(self, input_parallel, bias=bias_)",
+        "bottom": 479.734375
+      },
+      {
+        "n": "1383",
+        "text": " ",
+        "bottom": 498.421875
+      },
+      {
+        "n": "1384",
+        "text": "if self.reduce_results and self.tp_size > 1 and not skip_all_reduce:",
+        "bottom": 517.109375
+      },
+      {
+        "n": "1385",
+        "text": "    output = tensor_model_parallel_all_reduce(output_parallel)",
+        "bottom": 535.796875
+      },
+      {
+        "n": "1386",
+        "text": "else:",
+        "bottom": 554.484375
+      },
+      {
+        "n": "1387",
+        "text": "    output = output_parallel",
+        "bottom": 573.171875
+      },
+      {
+        "n": "1388",
+        "text": " ",
+        "bottom": 591.859375
+      },
+      {
+        "n": "1389",
+        "text": "output_bias = self.bias if self.skip_bias_add else None",
+        "bottom": 610.546875
+      },
+      {
+        "n": "1390",
+        "text": " ",
+        "bottom": 629.234375
+      },
+      {
+        "n": "1391",
+        "text": "return output, output_bias",
+        "bottom": 647.921875
+      }
+    ],
+    "notes": [
+      {
+        "text": "The backend’s flat output is already head-ordered, corresponding to C; o_proj applies the output projection. This single-rank example does not simulate a collective reduction.",
+        "bottom": 484.109375
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 507.109375
+      }
+    ],
+    "footerTop": 656.921875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "cache-extend",
+    "height": 195,
+    "ch": 63,
+    "sh": 63,
+    "cw": 627,
+    "sw": 627,
+    "position": "relative",
+    "codeTop": 452.046875,
+    "codeBottom": 517.109375,
+    "codeRight": 873.109375,
+    "explanationLeft": 873.109375,
+    "explanationTop": 418.046875,
+    "lines": [
+      {
+        "n": "206",
+        "text": "q_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)",
+        "bottom": 479.734375
+      },
+      {
+        "n": "207",
+        "text": "o_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)",
+        "bottom": 498.421875
+      }
+    ],
+    "notes": [
+      {
+        "text": "The backend’s flat output is already head-ordered, corresponding to C; o_proj applies the output projection. This single-rank example does not simulate a collective reduction.",
+        "bottom": 484.109375
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 507.109375
+      }
+    ],
+    "footerTop": 517.109375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "end",
+    "width": 1280,
+    "chapter": "attention",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "type": "chapter",
+    "width": 1280,
+    "lang": "en",
+    "chapter": "rope",
+    "theme": "dark",
+    "icons": {
+      "chapter": "lucide lucide-rotate-cw chapter-title-icon",
+      "sidebar": "lucide lucide-rotate-cw shrink-0"
+    },
+    "groups": [
+      {
+        "id": "knowledge-group-rotation",
+        "children": [
+          "rope-rotation"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-apply",
+        "children": [
+          "rope-calculation"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-frequency",
+        "children": [
+          "rope-position",
+          "rope-attention",
+          "rope-frequencies"
+        ],
+        "jumpLinks": 0
+      }
+    ]
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "rope",
+    "id": "knowledge-group-rotation",
+    "fn": "rope-pair",
+    "height": 507,
+    "ch": 220,
+    "sh": 220,
+    "cw": 318,
+    "sw": 318,
+    "position": "relative",
+    "codeTop": 206.875,
+    "codeBottom": 428.875,
+    "codeRight": 564.375,
+    "explanationLeft": 246,
+    "explanationTop": 428.875,
+    "lines": [
+      {
+        "n": "78",
+        "text": "if is_neox_style:",
+        "bottom": 232.875
+      },
+      {
+        "n": "79",
+        "text": "    x1, x2 = torch.chunk(x, 2, dim=-1)",
+        "bottom": 249.875
+      },
+      {
+        "n": "80",
+        "text": "else:",
+        "bottom": 266.875
+      },
+      {
+        "n": "81",
+        "text": "    x1 = x[..., ::2]",
+        "bottom": 283.875
+      },
+      {
+        "n": "82",
+        "text": "    x2 = x[..., 1::2]",
+        "bottom": 300.875
+      },
+      {
+        "n": "83",
+        "text": "o1 = x1 * cos - x2 * sin",
+        "bottom": 317.875
+      },
+      {
+        "n": "84",
+        "text": "o2 = x2 * cos + x1 * sin",
+        "bottom": 334.875
+      },
+      {
+        "n": "85",
+        "text": "if is_neox_style:",
+        "bottom": 351.875
+      },
+      {
+        "n": "86",
+        "text": "    return torch.cat((o1, o2), dim=-1)",
+        "bottom": 368.875
+      },
+      {
+        "n": "87",
+        "text": "else:",
+        "bottom": 385.875
+      },
+      {
+        "n": "88",
+        "text": "    return torch.stack((o1, o2), dim=-1).flatten(-2)",
+        "bottom": 419.875
+      }
+    ],
+    "notes": [
+      {
+        "text": "The native helper rotates components with two elementwise multiply-add expressions. NeoX pairs matching halves; the other branch pairs adjacent components. Both layouts coincide in two dimensions.",
+        "bottom": 513.625
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 559
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 582
+      }
+    ],
+    "footerTop": 592,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "rope",
+    "id": "knowledge-group-apply",
+    "fn": "rope-native",
+    "height": 522,
+    "ch": 254,
+    "sh": 254,
+    "cw": 318,
+    "sw": 318,
+    "position": "relative",
+    "codeTop": 179.171875,
+    "codeBottom": 435.171875,
+    "codeRight": 564.375,
+    "explanationLeft": 246,
+    "explanationTop": 435.171875,
+    "lines": [
+      {
+        "n": "235",
+        "text": "cos_sin = self.cos_sin_cache.index_select(0, positions)",
+        "bottom": 222.171875
+      },
+      {
+        "n": "236",
+        "text": "cos, sin = cos_sin.chunk(2, dim=-1)",
+        "bottom": 239.171875
+      },
+      {
+        "text": "…",
+        "bottom": 256.171875
+      },
+      {
+        "n": "242",
+        "text": "query_rot = self._apply_rotary_emb_wrapped(",
+        "bottom": 273.171875
+      },
+      {
+        "n": "243",
+        "text": "    query_rot, cos, sin, self.is_neox_style",
+        "bottom": 290.171875
+      },
+      {
+        "n": "244",
+        "text": ")",
+        "bottom": 307.171875
+      },
+      {
+        "text": "…",
+        "bottom": 324.171875
+      },
+      {
+        "n": "251",
+        "text": "key_rot = self._apply_rotary_emb_wrapped(key_rot, cos, sin, self.is_neox_style)",
+        "bottom": 375.171875
+      },
+      {
+        "n": "252",
+        "text": "key = torch.cat((key_rot, key_pass), dim=-1).reshape(key_shape)",
+        "bottom": 409.171875
+      },
+      {
+        "n": "253",
+        "text": "return query, key",
+        "bottom": 426.171875
+      }
+    ],
+    "notes": [
+      {
+        "text": "positions indexes the cos/sin cache. Q and K are reshaped, rotated and restored independently; V is not an argument to this function.",
+        "bottom": 501.234375
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 546.609375
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 569.609375
+      }
+    ],
+    "footerTop": 579.609375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "rope",
+    "id": "knowledge-group-apply",
+    "fn": "rope-cuda",
+    "height": 437,
+    "ch": 169,
+    "sh": 169,
+    "cw": 318,
+    "sw": 318,
+    "position": "relative",
+    "codeTop": 179.171875,
+    "codeBottom": 350.171875,
+    "codeRight": 564.375,
+    "explanationLeft": 246,
+    "explanationTop": 350.171875,
+    "lines": [
+      {
+        "n": "326",
+        "text": "apply_rope_with_cos_sin_cache_inplace(",
+        "bottom": 205.171875
+      },
+      {
+        "n": "327",
+        "text": "    positions=positions,",
+        "bottom": 222.171875
+      },
+      {
+        "n": "328",
+        "text": "    query=query,",
+        "bottom": 239.171875
+      },
+      {
+        "n": "329",
+        "text": "    key=key,",
+        "bottom": 256.171875
+      },
+      {
+        "n": "330",
+        "text": "    head_size=self.head_size,",
+        "bottom": 273.171875
+      },
+      {
+        "n": "331",
+        "text": "    cos_sin_cache=self.cos_sin_cache,",
+        "bottom": 290.171875
+      },
+      {
+        "n": "332",
+        "text": "    is_neox=self.is_neox_style,",
+        "bottom": 307.171875
+      },
+      {
+        "text": "…",
+        "bottom": 324.171875
+      },
+      {
+        "n": "338",
+        "text": "    ),",
+        "bottom": 341.171875
+      }
+    ],
+    "notes": [
+      {
+        "text": "positions indexes the cos/sin cache. Q and K are reshaped, rotated and restored independently; V is not an argument to this function.",
+        "bottom": 416.234375
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 461.609375
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 484.609375
+      }
+    ],
+    "footerTop": 494.609375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "rope",
+    "id": "knowledge-group-frequency",
+    "fn": "rope-freq",
+    "height": 454,
+    "ch": 186,
+    "sh": 186,
+    "cw": 318,
+    "sw": 318,
+    "position": "relative",
+    "codeTop": 542.140625,
+    "codeBottom": 730.140625,
+    "codeRight": 564.375,
+    "explanationLeft": 246,
+    "explanationTop": 730.140625,
+    "lines": [
+      {
+        "n": "149",
+        "text": "inv_freq = 1.0 / (",
+        "bottom": 568.140625
+      },
+      {
+        "n": "150",
+        "text": "    base",
+        "bottom": 585.140625
+      },
+      {
+        "n": "151",
+        "text": "    ** (",
+        "bottom": 602.140625
+      },
+      {
+        "n": "152",
+        "text": "        torch.arange(",
+        "bottom": 619.140625
+      },
+      {
+        "n": "153",
+        "text": "            0, self.rotary_dim, 2, dtype=torch.float, device=init_device",
+        "bottom": 653.140625
+      },
+      {
+        "n": "154",
+        "text": "        )",
+        "bottom": 670.140625
+      },
+      {
+        "n": "155",
+        "text": "        / self.rotary_dim",
+        "bottom": 687.140625
+      },
+      {
+        "n": "156",
+        "text": "    )",
+        "bottom": 704.140625
+      },
+      {
+        "n": "157",
+        "text": ")",
+        "bottom": 721.140625
+      }
+    ],
+    "notes": [
+      {
+        "text": "Frequencies are preset per pair. Training learns the parameters producing Q/K; it does not select one frequency on each call.",
+        "bottom": 796.203125
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 841.578125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 864.578125
+      }
+    ],
+    "footerTop": 874.578125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 1280,
+    "chapter": "rope",
+    "id": "knowledge-group-frequency",
+    "fn": "rope-cache",
+    "height": 454,
+    "ch": 186,
+    "sh": 186,
+    "cw": 318,
+    "sw": 318,
+    "position": "relative",
+    "codeTop": 542.140625,
+    "codeBottom": 730.140625,
+    "codeRight": 564.375,
+    "explanationLeft": 246,
+    "explanationTop": 730.140625,
+    "lines": [
+      {
+        "n": "164",
+        "text": "inv_freq = self._compute_inv_freq(self.base)",
+        "bottom": 568.140625
+      },
+      {
+        "n": "165",
+        "text": "t = torch.arange(self.max_position_embeddings, dtype=torch.float)",
+        "bottom": 619.140625
+      },
+      {
+        "n": "166",
+        "text": " ",
+        "bottom": 636.140625
+      },
+      {
+        "n": "167",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)",
+        "bottom": 670.140625
+      },
+      {
+        "n": "168",
+        "text": "cos = freqs.cos()",
+        "bottom": 687.140625
+      },
+      {
+        "n": "169",
+        "text": "sin = freqs.sin()",
+        "bottom": 704.140625
+      },
+      {
+        "n": "170",
+        "text": "cache = torch.cat((cos, sin), dim=-1)",
+        "bottom": 721.140625
+      }
+    ],
+    "notes": [
+      {
+        "text": "Frequencies are preset per pair. Training learns the parameters producing Q/K; it does not select one frequency on each call.",
+        "bottom": 796.203125
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 841.578125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 864.578125
+      }
+    ],
+    "footerTop": 874.578125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "end",
+    "width": 1280,
+    "chapter": "rope",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "type": "chapter",
+    "width": 768,
+    "lang": "en",
+    "chapter": "attention",
+    "theme": "dark",
+    "icons": {
+      "chapter": "lucide lucide-combine chapter-title-icon",
+      "sidebar": "lucide lucide-combine shrink-0"
+    },
+    "groups": [
+      {
+        "id": "knowledge-group-projection",
+        "children": [
+          "attention-workbench"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-attention",
+        "children": [
+          "attention-dot-product",
+          "attention-scaling",
+          "attention-mask",
+          "attention-softmax",
+          "attention-aggregate"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-output",
+        "children": [
+          "attention-heads"
+        ],
+        "jumpLinks": 0
+      }
+    ]
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "llama-forward",
+    "height": 298,
+    "ch": 166,
+    "sh": 166,
+    "cw": 264,
+    "sw": 264,
+    "position": "relative",
+    "codeTop": 552.28125,
+    "codeBottom": 719.78125,
+    "codeRight": 510,
+    "explanationLeft": 510,
+    "explanationTop": 518.28125,
+    "lines": [
+      {
+        "n": "194",
+        "text": "qkv, _ = self.qkv_proj(hidden_states)",
+        "bottom": 598.65625
+      },
+      {
+        "n": "195",
+        "text": "q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)",
+        "bottom": 673.40625
+      },
+      {
+        "n": "196",
+        "text": "q, k = self.rotary_emb(positions, q, k)",
+        "bottom": 710.78125
+      }
+    ],
+    "notes": [
+      {
+        "text": "split separates Q/K/V; a separate view organizes heads. F.linear stores the transpose of the parameter matrices used below.",
+        "bottom": 603.03125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 626.03125
+      }
+    ],
+    "footerTop": 719.78125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "linear-apply",
+    "height": 214,
+    "ch": 82,
+    "sh": 82,
+    "cw": 264,
+    "sw": 264,
+    "position": "relative",
+    "codeTop": 552.28125,
+    "codeBottom": 636.03125,
+    "codeRight": 510,
+    "explanationLeft": 510,
+    "explanationTop": 518.28125,
+    "lines": [
+      {
+        "n": "143",
+        "text": "return F.linear(x, layer.weight, bias)",
+        "bottom": 598.65625
+      }
+    ],
+    "notes": [
+      {
+        "text": "split separates Q/K/V; a separate view organizes heads. F.linear stores the transpose of the parameter matrices used below.",
+        "bottom": 603.03125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 626.03125
+      }
+    ],
+    "footerTop": 636.03125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "radix-forward",
+    "height": 260,
+    "ch": 128,
+    "sh": 128,
+    "cw": 264,
+    "sw": 264,
+    "position": "relative",
+    "codeTop": 552.28125,
+    "codeBottom": 682.40625,
+    "codeRight": 510,
+    "explanationLeft": 510,
+    "explanationTop": 518.28125,
+    "lines": [
+      {
+        "n": "108",
+        "text": "k = k.view(-1, self.tp_k_head_num, self.qk_head_dim)",
+        "bottom": 617.34375
+      },
+      {
+        "n": "109",
+        "text": "v = v.view(-1, self.tp_v_head_num, self.v_head_dim)",
+        "bottom": 673.40625
+      }
+    ],
+    "notes": [
+      {
+        "text": "split separates Q/K/V; a separate view organizes heads. F.linear stores the transpose of the parameter matrices used below.",
+        "bottom": 603.03125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 626.03125
+      }
+    ],
+    "footerTop": 682.40625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "sdpa-extend",
+    "height": 370,
+    "ch": 166,
+    "sh": 166,
+    "cw": 484,
+    "sw": 484,
+    "position": "relative",
+    "codeTop": 542.296875,
+    "codeBottom": 709.796875,
+    "codeRight": 730,
+    "explanationLeft": 246,
+    "explanationTop": 709.796875,
+    "lines": [
+      {
+        "n": "97",
+        "text": "scaled_dot_product_attention(",
+        "bottom": 569.984375
+      },
+      {
+        "n": "98",
+        "text": "    per_req_query_redudant.unsqueeze(0),",
+        "bottom": 588.671875
+      },
+      {
+        "n": "99",
+        "text": "    per_req_key.unsqueeze(0),",
+        "bottom": 607.359375
+      },
+      {
+        "n": "100",
+        "text": "    per_req_value.unsqueeze(0),",
+        "bottom": 626.046875
+      },
+      {
+        "n": "101",
+        "text": "    enable_gqa=enable_gqa,",
+        "bottom": 644.734375
+      },
+      {
+        "n": "102",
+        "text": "    scale=scaling,",
+        "bottom": 663.421875
+      },
+      {
+        "n": "103",
+        "text": "    is_causal=causal,",
+        "bottom": 682.109375
+      },
+      {
+        "n": "104",
+        "text": ")",
+        "bottom": 700.796875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA also combines V using the weights. The cache wrapper first writes rotated K and original V, then retrieves history using request indices.",
+        "bottom": 757.171875
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 780.171875
+      }
+    ],
+    "footerTop": 790.171875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "cache-extend",
+    "height": 370,
+    "ch": 166,
+    "sh": 166,
+    "cw": 484,
+    "sw": 484,
+    "position": "relative",
+    "codeTop": 542.296875,
+    "codeBottom": 709.796875,
+    "codeRight": 730,
+    "explanationLeft": 246,
+    "explanationTop": 709.796875,
+    "lines": [
+      {
+        "n": "201",
+        "text": "if save_kv_cache:",
+        "bottom": 569.984375
+      },
+      {
+        "n": "202",
+        "text": "    forward_batch.token_to_kv_pool.set_kv_buffer(layer, cache_loc, k, v)",
+        "bottom": 607.359375
+      },
+      {
+        "n": "203",
+        "text": " ",
+        "bottom": 626.046875
+      },
+      {
+        "n": "204",
+        "text": "use_gqa = layer.tp_q_head_num != layer.tp_k_head_num",
+        "bottom": 644.734375
+      },
+      {
+        "n": "205",
+        "text": " ",
+        "bottom": 663.421875
+      },
+      {
+        "n": "206",
+        "text": "q_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)",
+        "bottom": 682.109375
+      },
+      {
+        "n": "207",
+        "text": "o_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)",
+        "bottom": 700.796875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA also combines V using the weights. The cache wrapper first writes rotated K and original V, then retrieves history using request indices.",
+        "bottom": 757.171875
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 780.171875
+      }
+    ],
+    "footerTop": 790.171875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "radix-forward",
+    "height": 258,
+    "ch": 53,
+    "sh": 53,
+    "cw": 484,
+    "sw": 484,
+    "position": "relative",
+    "codeTop": 542.296875,
+    "codeBottom": 597.671875,
+    "codeRight": 730,
+    "explanationLeft": 246,
+    "explanationTop": 597.671875,
+    "lines": [
+      {
+        "n": "108",
+        "text": "k = k.view(-1, self.tp_k_head_num, self.qk_head_dim)",
+        "bottom": 569.984375
+      },
+      {
+        "n": "109",
+        "text": "v = v.view(-1, self.tp_v_head_num, self.v_head_dim)",
+        "bottom": 588.671875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA also combines V using the weights. The cache wrapper first writes rotated K and original V, then retrieves history using request indices.",
+        "bottom": 645.046875
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 668.046875
+      }
+    ],
+    "footerTop": 678.046875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "llama-forward",
+    "height": 232,
+    "ch": 100,
+    "sh": 100,
+    "cw": 264,
+    "sw": 264,
+    "position": "relative",
+    "codeTop": 552.234375,
+    "codeBottom": 654.671875,
+    "codeRight": 510,
+    "explanationLeft": 510,
+    "explanationTop": 518.234375,
+    "lines": [
+      {
+        "n": "197",
+        "text": "attn_output = self.attn(q, k, v, forward_batch)",
+        "bottom": 598.609375
+      },
+      {
+        "n": "198",
+        "text": "output, _ = self.o_proj(attn_output)",
+        "bottom": 635.984375
+      }
+    ],
+    "notes": [
+      {
+        "text": "The backend’s flat output is already head-ordered, corresponding to C; o_proj applies the output projection. This single-rank example does not simulate a collective reduction.",
+        "bottom": 621.671875
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 644.671875
+      }
+    ],
+    "footerTop": 654.671875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "output-forward",
+    "height": 466,
+    "ch": 334,
+    "sh": 334,
+    "cw": 264,
+    "sw": 264,
+    "position": "relative",
+    "codeTop": 552.234375,
+    "codeBottom": 887.921875,
+    "codeRight": 510,
+    "explanationLeft": 510,
+    "explanationTop": 518.234375,
+    "lines": [
+      {
+        "n": "1382",
+        "text": "    output_parallel = self.quant_method.apply(self, input_parallel, bias=bias_)",
+        "bottom": 617.296875
+      },
+      {
+        "n": "1383",
+        "text": " ",
+        "bottom": 635.984375
+      },
+      {
+        "n": "1384",
+        "text": "if self.reduce_results and self.tp_size > 1 and not skip_all_reduce:",
+        "bottom": 692.046875
+      },
+      {
+        "n": "1385",
+        "text": "    output = tensor_model_parallel_all_reduce(output_parallel)",
+        "bottom": 748.109375
+      },
+      {
+        "n": "1386",
+        "text": "else:",
+        "bottom": 766.796875
+      },
+      {
+        "n": "1387",
+        "text": "    output = output_parallel",
+        "bottom": 785.484375
+      },
+      {
+        "n": "1388",
+        "text": " ",
+        "bottom": 804.171875
+      },
+      {
+        "n": "1389",
+        "text": "output_bias = self.bias if self.skip_bias_add else None",
+        "bottom": 841.546875
+      },
+      {
+        "n": "1390",
+        "text": " ",
+        "bottom": 860.234375
+      },
+      {
+        "n": "1391",
+        "text": "return output, output_bias",
+        "bottom": 878.921875
+      }
+    ],
+    "notes": [
+      {
+        "text": "The backend’s flat output is already head-ordered, corresponding to C; o_proj applies the output projection. This single-rank example does not simulate a collective reduction.",
+        "bottom": 621.671875
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 644.671875
+      }
+    ],
+    "footerTop": 887.921875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "cache-extend",
+    "height": 260,
+    "ch": 128,
+    "sh": 128,
+    "cw": 264,
+    "sw": 264,
+    "position": "relative",
+    "codeTop": 552.234375,
+    "codeBottom": 682.359375,
+    "codeRight": 510,
+    "explanationLeft": 510,
+    "explanationTop": 518.234375,
+    "lines": [
+      {
+        "n": "206",
+        "text": "q_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)",
+        "bottom": 617.296875
+      },
+      {
+        "n": "207",
+        "text": "o_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)",
+        "bottom": 673.359375
+      }
+    ],
+    "notes": [
+      {
+        "text": "The backend’s flat output is already head-ordered, corresponding to C; o_proj applies the output projection. This single-rank example does not simulate a collective reduction.",
+        "bottom": 621.671875
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 644.671875
+      }
+    ],
+    "footerTop": 682.359375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "end",
+    "width": 768,
+    "chapter": "attention",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "type": "chapter",
+    "width": 768,
+    "lang": "en",
+    "chapter": "rope",
+    "theme": "dark",
+    "icons": {
+      "chapter": "lucide lucide-rotate-cw chapter-title-icon",
+      "sidebar": "lucide lucide-rotate-cw shrink-0"
+    },
+    "groups": [
+      {
+        "id": "knowledge-group-rotation",
+        "children": [
+          "rope-rotation"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-apply",
+        "children": [
+          "rope-calculation"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-frequency",
+        "children": [
+          "rope-position",
+          "rope-attention",
+          "rope-frequencies"
+        ],
+        "jumpLinks": 0
+      }
+    ]
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "rope",
+    "id": "knowledge-group-rotation",
+    "fn": "rope-pair",
+    "height": 471,
+    "ch": 222,
+    "sh": 222,
+    "cw": 484,
+    "sw": 484,
+    "position": "relative",
+    "codeTop": 548.25,
+    "codeBottom": 771.8125,
+    "codeRight": 730,
+    "explanationLeft": 246,
+    "explanationTop": 771.8125,
+    "lines": [
+      {
+        "n": "78",
+        "text": "if is_neox_style:",
+        "bottom": 575.9375
+      },
+      {
+        "n": "79",
+        "text": "    x1, x2 = torch.chunk(x, 2, dim=-1)",
+        "bottom": 594.625
+      },
+      {
+        "n": "80",
+        "text": "else:",
+        "bottom": 613.3125
+      },
+      {
+        "n": "81",
+        "text": "    x1 = x[..., ::2]",
+        "bottom": 632
+      },
+      {
+        "n": "82",
+        "text": "    x2 = x[..., 1::2]",
+        "bottom": 650.6875
+      },
+      {
+        "n": "83",
+        "text": "o1 = x1 * cos - x2 * sin",
+        "bottom": 669.375
+      },
+      {
+        "n": "84",
+        "text": "o2 = x2 * cos + x1 * sin",
+        "bottom": 688.0625
+      },
+      {
+        "n": "85",
+        "text": "if is_neox_style:",
+        "bottom": 706.75
+      },
+      {
+        "n": "86",
+        "text": "    return torch.cat((o1, o2), dim=-1)",
+        "bottom": 725.4375
+      },
+      {
+        "n": "87",
+        "text": "else:",
+        "bottom": 744.125
+      },
+      {
+        "n": "88",
+        "text": "    return torch.stack((o1, o2), dim=-1).flatten(-2)",
+        "bottom": 762.8125
+      }
+    ],
+    "notes": [
+      {
+        "text": "The native helper rotates components with two elementwise multiply-add expressions. NeoX pairs matching halves; the other branch pairs adjacent components. Both layouts coincide in two dimensions.",
+        "bottom": 837.875
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 864.5625
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 887.5625
+      }
+    ],
+    "footerTop": 897.5625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "rope",
+    "id": "knowledge-group-apply",
+    "fn": "rope-native",
+    "height": 453,
+    "ch": 222,
+    "sh": 222,
+    "cw": 484,
+    "sw": 484,
+    "position": "relative",
+    "codeTop": 541.90625,
+    "codeBottom": 765.46875,
+    "codeRight": 730,
+    "explanationLeft": 246,
+    "explanationTop": 765.46875,
+    "lines": [
+      {
+        "n": "235",
+        "text": "cos_sin = self.cos_sin_cache.index_select(0, positions)",
+        "bottom": 569.59375
+      },
+      {
+        "n": "236",
+        "text": "cos, sin = cos_sin.chunk(2, dim=-1)",
+        "bottom": 588.28125
+      },
+      {
+        "text": "…",
+        "bottom": 606.96875
+      },
+      {
+        "n": "242",
+        "text": "query_rot = self._apply_rotary_emb_wrapped(",
+        "bottom": 625.65625
+      },
+      {
+        "n": "243",
+        "text": "    query_rot, cos, sin, self.is_neox_style",
+        "bottom": 644.34375
+      },
+      {
+        "n": "244",
+        "text": ")",
+        "bottom": 663.03125
+      },
+      {
+        "text": "…",
+        "bottom": 681.71875
+      },
+      {
+        "n": "251",
+        "text": "key_rot = self._apply_rotary_emb_wrapped(key_rot, cos, sin, self.is_neox_style)",
+        "bottom": 719.09375
+      },
+      {
+        "n": "252",
+        "text": "key = torch.cat((key_rot, key_pass), dim=-1).reshape(key_shape)",
+        "bottom": 737.78125
+      },
+      {
+        "n": "253",
+        "text": "return query, key",
+        "bottom": 756.46875
+      }
+    ],
+    "notes": [
+      {
+        "text": "positions indexes the cos/sin cache. Q and K are reshaped, rotated and restored independently; V is not an argument to this function.",
+        "bottom": 812.84375
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 839.53125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 862.53125
+      }
+    ],
+    "footerTop": 872.53125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "rope",
+    "id": "knowledge-group-apply",
+    "fn": "rope-cuda",
+    "height": 415,
+    "ch": 184,
+    "sh": 184,
+    "cw": 484,
+    "sw": 484,
+    "position": "relative",
+    "codeTop": 541.90625,
+    "codeBottom": 728.09375,
+    "codeRight": 730,
+    "explanationLeft": 246,
+    "explanationTop": 728.09375,
+    "lines": [
+      {
+        "n": "326",
+        "text": "apply_rope_with_cos_sin_cache_inplace(",
+        "bottom": 569.59375
+      },
+      {
+        "n": "327",
+        "text": "    positions=positions,",
+        "bottom": 588.28125
+      },
+      {
+        "n": "328",
+        "text": "    query=query,",
+        "bottom": 606.96875
+      },
+      {
+        "n": "329",
+        "text": "    key=key,",
+        "bottom": 625.65625
+      },
+      {
+        "n": "330",
+        "text": "    head_size=self.head_size,",
+        "bottom": 644.34375
+      },
+      {
+        "n": "331",
+        "text": "    cos_sin_cache=self.cos_sin_cache,",
+        "bottom": 663.03125
+      },
+      {
+        "n": "332",
+        "text": "    is_neox=self.is_neox_style,",
+        "bottom": 681.71875
+      },
+      {
+        "text": "…",
+        "bottom": 700.40625
+      },
+      {
+        "n": "338",
+        "text": "    ),",
+        "bottom": 719.09375
+      }
+    ],
+    "notes": [
+      {
+        "text": "positions indexes the cos/sin cache. Q and K are reshaped, rotated and restored independently; V is not an argument to this function.",
+        "bottom": 775.46875
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 802.15625
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 825.15625
+      }
+    ],
+    "footerTop": 835.15625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "rope",
+    "id": "knowledge-group-frequency",
+    "fn": "rope-freq",
+    "height": 434,
+    "ch": 203,
+    "sh": 203,
+    "cw": 484,
+    "sw": 484,
+    "position": "relative",
+    "codeTop": 542.34375,
+    "codeBottom": 747.21875,
+    "codeRight": 730,
+    "explanationLeft": 246,
+    "explanationTop": 747.21875,
+    "lines": [
+      {
+        "n": "149",
+        "text": "inv_freq = 1.0 / (",
+        "bottom": 570.03125
+      },
+      {
+        "n": "150",
+        "text": "    base",
+        "bottom": 588.71875
+      },
+      {
+        "n": "151",
+        "text": "    ** (",
+        "bottom": 607.40625
+      },
+      {
+        "n": "152",
+        "text": "        torch.arange(",
+        "bottom": 626.09375
+      },
+      {
+        "n": "153",
+        "text": "            0, self.rotary_dim, 2, dtype=torch.float, device=init_device",
+        "bottom": 663.46875
+      },
+      {
+        "n": "154",
+        "text": "        )",
+        "bottom": 682.15625
+      },
+      {
+        "n": "155",
+        "text": "        / self.rotary_dim",
+        "bottom": 700.84375
+      },
+      {
+        "n": "156",
+        "text": "    )",
+        "bottom": 719.53125
+      },
+      {
+        "n": "157",
+        "text": ")",
+        "bottom": 738.21875
+      }
+    ],
+    "notes": [
+      {
+        "text": "Frequencies are preset per pair. Training learns the parameters producing Q/K; it does not select one frequency on each call.",
+        "bottom": 794.59375
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 821.28125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 844.28125
+      }
+    ],
+    "footerTop": 854.28125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 768,
+    "chapter": "rope",
+    "id": "knowledge-group-frequency",
+    "fn": "rope-cache",
+    "height": 378,
+    "ch": 147,
+    "sh": 147,
+    "cw": 484,
+    "sw": 484,
+    "position": "relative",
+    "codeTop": 542.34375,
+    "codeBottom": 691.15625,
+    "codeRight": 730,
+    "explanationLeft": 246,
+    "explanationTop": 691.15625,
+    "lines": [
+      {
+        "n": "164",
+        "text": "inv_freq = self._compute_inv_freq(self.base)",
+        "bottom": 570.03125
+      },
+      {
+        "n": "165",
+        "text": "t = torch.arange(self.max_position_embeddings, dtype=torch.float)",
+        "bottom": 588.71875
+      },
+      {
+        "n": "166",
+        "text": " ",
+        "bottom": 607.40625
+      },
+      {
+        "n": "167",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)",
+        "bottom": 626.09375
+      },
+      {
+        "n": "168",
+        "text": "cos = freqs.cos()",
+        "bottom": 644.78125
+      },
+      {
+        "n": "169",
+        "text": "sin = freqs.sin()",
+        "bottom": 663.46875
+      },
+      {
+        "n": "170",
+        "text": "cache = torch.cat((cos, sin), dim=-1)",
+        "bottom": 682.15625
+      }
+    ],
+    "notes": [
+      {
+        "text": "Frequencies are preset per pair. Training learns the parameters producing Q/K; it does not select one frequency on each call.",
+        "bottom": 738.53125
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 765.21875
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 788.21875
+      }
+    ],
+    "footerTop": 798.21875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "end",
+    "width": 768,
+    "chapter": "rope",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "type": "chapter",
+    "width": 390,
+    "lang": "en",
+    "chapter": "attention",
+    "theme": "dark",
+    "icons": {
+      "chapter": "lucide lucide-combine chapter-title-icon",
+      "sidebar": "lucide lucide-combine shrink-0"
+    },
+    "groups": [
+      {
+        "id": "knowledge-group-projection",
+        "children": [
+          "attention-workbench"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-attention",
+        "children": [
+          "attention-dot-product",
+          "attention-scaling",
+          "attention-mask",
+          "attention-softmax",
+          "attention-aggregate"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-output",
+        "children": [
+          "attention-heads"
+        ],
+        "jumpLinks": 0
+      }
+    ]
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "llama-forward",
+    "height": 303,
+    "ch": 84,
+    "sh": 84,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 541.765625,
+    "codeBottom": 627.765625,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 627.765625,
+    "lines": [
+      {
+        "n": "194",
+        "text": "qkv, _ = self.qkv_proj(hidden_states)",
+        "bottom": 567.765625
+      },
+      {
+        "n": "195",
+        "text": "q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)",
+        "bottom": 601.765625
+      },
+      {
+        "n": "196",
+        "text": "q, k = self.rotary_emb(positions, q, k)",
+        "bottom": 618.765625
+      }
+    ],
+    "notes": [
+      {
+        "text": "split separates Q/K/V; a separate view organizes heads. F.linear stores the transpose of the parameter matrices used below.",
+        "bottom": 692.828125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 715.828125
+      }
+    ],
+    "footerTop": 724.828125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "linear-apply",
+    "height": 252,
+    "ch": 33,
+    "sh": 33,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 541.765625,
+    "codeBottom": 576.765625,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 576.765625,
+    "lines": [
+      {
+        "n": "143",
+        "text": "return F.linear(x, layer.weight, bias)",
+        "bottom": 567.765625
+      }
+    ],
+    "notes": [
+      {
+        "text": "split separates Q/K/V; a separate view organizes heads. F.linear stores the transpose of the parameter matrices used below.",
+        "bottom": 641.828125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 664.828125
+      }
+    ],
+    "footerTop": 673.828125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "radix-forward",
+    "height": 303,
+    "ch": 84,
+    "sh": 84,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 541.765625,
+    "codeBottom": 627.765625,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 627.765625,
+    "lines": [
+      {
+        "n": "108",
+        "text": "k = k.view(-1, self.tp_k_head_num, self.qk_head_dim)",
+        "bottom": 584.765625
+      },
+      {
+        "n": "109",
+        "text": "v = v.view(-1, self.tp_v_head_num, self.v_head_dim)",
+        "bottom": 618.765625
+      }
+    ],
+    "notes": [
+      {
+        "text": "split separates Q/K/V; a separate view organizes heads. F.linear stores the transpose of the parameter matrices used below.",
+        "bottom": 692.828125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 715.828125
+      }
+    ],
+    "footerTop": 724.828125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "sdpa-extend",
+    "height": 373,
+    "ch": 152,
+    "sh": 152,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 542.09375,
+    "codeBottom": 696.09375,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 696.09375,
+    "lines": [
+      {
+        "n": "97",
+        "text": "scaled_dot_product_attention(",
+        "bottom": 568.09375
+      },
+      {
+        "n": "98",
+        "text": "    per_req_query_redudant.unsqueeze(0),",
+        "bottom": 585.09375
+      },
+      {
+        "n": "99",
+        "text": "    per_req_key.unsqueeze(0),",
+        "bottom": 602.09375
+      },
+      {
+        "n": "100",
+        "text": "    per_req_value.unsqueeze(0),",
+        "bottom": 619.09375
+      },
+      {
+        "n": "101",
+        "text": "    enable_gqa=enable_gqa,",
+        "bottom": 636.09375
+      },
+      {
+        "n": "102",
+        "text": "    scale=scaling,",
+        "bottom": 653.09375
+      },
+      {
+        "n": "103",
+        "text": "    is_causal=causal,",
+        "bottom": 670.09375
+      },
+      {
+        "n": "104",
+        "text": ")",
+        "bottom": 687.09375
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA also combines V using the weights. The cache wrapper first writes rotated K and original V, then retrieves history using request indices.",
+        "bottom": 761.15625
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 784.15625
+      }
+    ],
+    "footerTop": 793.15625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "cache-extend",
+    "height": 441,
+    "ch": 220,
+    "sh": 220,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 542.09375,
+    "codeBottom": 764.09375,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 764.09375,
+    "lines": [
+      {
+        "n": "201",
+        "text": "if save_kv_cache:",
+        "bottom": 568.09375
+      },
+      {
+        "n": "202",
+        "text": "    forward_batch.token_to_kv_pool.set_kv_buffer(layer, cache_loc, k, v)",
+        "bottom": 619.09375
+      },
+      {
+        "n": "203",
+        "text": " ",
+        "bottom": 636.09375
+      },
+      {
+        "n": "204",
+        "text": "use_gqa = layer.tp_q_head_num != layer.tp_k_head_num",
+        "bottom": 670.09375
+      },
+      {
+        "n": "205",
+        "text": " ",
+        "bottom": 687.09375
+      },
+      {
+        "n": "206",
+        "text": "q_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)",
+        "bottom": 721.09375
+      },
+      {
+        "n": "207",
+        "text": "o_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)",
+        "bottom": 755.09375
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA also combines V using the weights. The cache wrapper first writes rotated K and original V, then retrieves history using request indices.",
+        "bottom": 829.15625
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 852.15625
+      }
+    ],
+    "footerTop": 861.15625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "radix-forward",
+    "height": 305,
+    "ch": 84,
+    "sh": 84,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 542.09375,
+    "codeBottom": 628.09375,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 628.09375,
+    "lines": [
+      {
+        "n": "108",
+        "text": "k = k.view(-1, self.tp_k_head_num, self.qk_head_dim)",
+        "bottom": 585.09375
+      },
+      {
+        "n": "109",
+        "text": "v = v.view(-1, self.tp_v_head_num, self.v_head_dim)",
+        "bottom": 619.09375
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA also combines V using the weights. The cache wrapper first writes rotated K and original V, then retrieves history using request indices.",
+        "bottom": 693.15625
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 716.15625
+      }
+    ],
+    "footerTop": 725.15625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "llama-forward",
+    "height": 288,
+    "ch": 50,
+    "sh": 50,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 541.875,
+    "codeBottom": 593.875,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 593.875,
+    "lines": [
+      {
+        "n": "197",
+        "text": "attn_output = self.attn(q, k, v, forward_batch)",
+        "bottom": 567.875
+      },
+      {
+        "n": "198",
+        "text": "output, _ = self.o_proj(attn_output)",
+        "bottom": 584.875
+      }
+    ],
+    "notes": [
+      {
+        "text": "The backend’s flat output is already head-ordered, corresponding to C; o_proj applies the output projection. This single-rank example does not simulate a collective reduction.",
+        "bottom": 677.625
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 700.625
+      }
+    ],
+    "footerTop": 709.625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "output-forward",
+    "height": 526,
+    "ch": 288,
+    "sh": 288,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 541.875,
+    "codeBottom": 831.875,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 831.875,
+    "lines": [
+      {
+        "n": "1382",
+        "text": "    output_parallel = self.quant_method.apply(self, input_parallel, bias=bias_)",
+        "bottom": 601.875
+      },
+      {
+        "n": "1383",
+        "text": " ",
+        "bottom": 618.875
+      },
+      {
+        "n": "1384",
+        "text": "if self.reduce_results and self.tp_size > 1 and not skip_all_reduce:",
+        "bottom": 652.875
+      },
+      {
+        "n": "1385",
+        "text": "    output = tensor_model_parallel_all_reduce(output_parallel)",
+        "bottom": 703.875
+      },
+      {
+        "n": "1386",
+        "text": "else:",
+        "bottom": 720.875
+      },
+      {
+        "n": "1387",
+        "text": "    output = output_parallel",
+        "bottom": 737.875
+      },
+      {
+        "n": "1388",
+        "text": " ",
+        "bottom": 754.875
+      },
+      {
+        "n": "1389",
+        "text": "output_bias = self.bias if self.skip_bias_add else None",
+        "bottom": 788.875
+      },
+      {
+        "n": "1390",
+        "text": " ",
+        "bottom": 805.875
+      },
+      {
+        "n": "1391",
+        "text": "return output, output_bias",
+        "bottom": 822.875
+      }
+    ],
+    "notes": [
+      {
+        "text": "The backend’s flat output is already head-ordered, corresponding to C; o_proj applies the output projection. This single-rank example does not simulate a collective reduction.",
+        "bottom": 915.625
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 938.625
+      }
+    ],
+    "footerTop": 947.625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "cache-extend",
+    "height": 322,
+    "ch": 84,
+    "sh": 84,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 541.875,
+    "codeBottom": 627.875,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 627.875,
+    "lines": [
+      {
+        "n": "206",
+        "text": "q_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)",
+        "bottom": 584.875
+      },
+      {
+        "n": "207",
+        "text": "o_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)",
+        "bottom": 618.875
+      }
+    ],
+    "notes": [
+      {
+        "text": "The backend’s flat output is already head-ordered, corresponding to C; o_proj applies the output projection. This single-rank example does not simulate a collective reduction.",
+        "bottom": 711.625
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 734.625
+      }
+    ],
+    "footerTop": 743.625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "end",
+    "width": 390,
+    "chapter": "attention",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "type": "chapter",
+    "width": 390,
+    "lang": "en",
+    "chapter": "rope",
+    "theme": "dark",
+    "icons": {
+      "chapter": "lucide lucide-rotate-cw chapter-title-icon",
+      "sidebar": "lucide lucide-rotate-cw shrink-0"
+    },
+    "groups": [
+      {
+        "id": "knowledge-group-rotation",
+        "children": [
+          "rope-rotation"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-apply",
+        "children": [
+          "rope-calculation"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-frequency",
+        "children": [
+          "rope-position",
+          "rope-attention",
+          "rope-frequencies"
+        ],
+        "jumpLinks": 0
+      }
+    ]
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "rope",
+    "id": "knowledge-group-rotation",
+    "fn": "rope-pair",
+    "height": 505,
+    "ch": 220,
+    "sh": 220,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 247.671875,
+    "codeBottom": 469.671875,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 469.671875,
+    "lines": [
+      {
+        "n": "78",
+        "text": "if is_neox_style:",
+        "bottom": 273.671875
+      },
+      {
+        "n": "79",
+        "text": "    x1, x2 = torch.chunk(x, 2, dim=-1)",
+        "bottom": 290.671875
+      },
+      {
+        "n": "80",
+        "text": "else:",
+        "bottom": 307.671875
+      },
+      {
+        "n": "81",
+        "text": "    x1 = x[..., ::2]",
+        "bottom": 324.671875
+      },
+      {
+        "n": "82",
+        "text": "    x2 = x[..., 1::2]",
+        "bottom": 341.671875
+      },
+      {
+        "n": "83",
+        "text": "o1 = x1 * cos - x2 * sin",
+        "bottom": 358.671875
+      },
+      {
+        "n": "84",
+        "text": "o2 = x2 * cos + x1 * sin",
+        "bottom": 375.671875
+      },
+      {
+        "n": "85",
+        "text": "if is_neox_style:",
+        "bottom": 392.671875
+      },
+      {
+        "n": "86",
+        "text": "    return torch.cat((o1, o2), dim=-1)",
+        "bottom": 409.671875
+      },
+      {
+        "n": "87",
+        "text": "else:",
+        "bottom": 426.671875
+      },
+      {
+        "n": "88",
+        "text": "    return torch.stack((o1, o2), dim=-1).flatten(-2)",
+        "bottom": 460.671875
+      }
+    ],
+    "notes": [
+      {
+        "text": "The native helper rotates components with two elementwise multiply-add expressions. NeoX pairs matching halves; the other branch pairs adjacent components. Both layouts coincide in two dimensions.",
+        "bottom": 553.421875
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 598.796875
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 621.796875
+      }
+    ],
+    "footerTop": 630.796875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "rope",
+    "id": "knowledge-group-apply",
+    "fn": "rope-native",
+    "height": 520,
+    "ch": 254,
+    "sh": 254,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 541.734375,
+    "codeBottom": 797.734375,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 797.734375,
+    "lines": [
+      {
+        "n": "235",
+        "text": "cos_sin = self.cos_sin_cache.index_select(0, positions)",
+        "bottom": 584.734375
+      },
+      {
+        "n": "236",
+        "text": "cos, sin = cos_sin.chunk(2, dim=-1)",
+        "bottom": 601.734375
+      },
+      {
+        "text": "…",
+        "bottom": 618.734375
+      },
+      {
+        "n": "242",
+        "text": "query_rot = self._apply_rotary_emb_wrapped(",
+        "bottom": 635.734375
+      },
+      {
+        "n": "243",
+        "text": "    query_rot, cos, sin, self.is_neox_style",
+        "bottom": 652.734375
+      },
+      {
+        "n": "244",
+        "text": ")",
+        "bottom": 669.734375
+      },
+      {
+        "text": "…",
+        "bottom": 686.734375
+      },
+      {
+        "n": "251",
+        "text": "key_rot = self._apply_rotary_emb_wrapped(key_rot, cos, sin, self.is_neox_style)",
+        "bottom": 737.734375
+      },
+      {
+        "n": "252",
+        "text": "key = torch.cat((key_rot, key_pass), dim=-1).reshape(key_shape)",
+        "bottom": 771.734375
+      },
+      {
+        "n": "253",
+        "text": "return query, key",
+        "bottom": 788.734375
+      }
+    ],
+    "notes": [
+      {
+        "text": "positions indexes the cos/sin cache. Q and K are reshaped, rotated and restored independently; V is not an argument to this function.",
+        "bottom": 862.796875
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 908.171875
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 931.171875
+      }
+    ],
+    "footerTop": 940.171875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "rope",
+    "id": "knowledge-group-apply",
+    "fn": "rope-cuda",
+    "height": 435,
+    "ch": 169,
+    "sh": 169,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 541.734375,
+    "codeBottom": 712.734375,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 712.734375,
+    "lines": [
+      {
+        "n": "326",
+        "text": "apply_rope_with_cos_sin_cache_inplace(",
+        "bottom": 567.734375
+      },
+      {
+        "n": "327",
+        "text": "    positions=positions,",
+        "bottom": 584.734375
+      },
+      {
+        "n": "328",
+        "text": "    query=query,",
+        "bottom": 601.734375
+      },
+      {
+        "n": "329",
+        "text": "    key=key,",
+        "bottom": 618.734375
+      },
+      {
+        "n": "330",
+        "text": "    head_size=self.head_size,",
+        "bottom": 635.734375
+      },
+      {
+        "n": "331",
+        "text": "    cos_sin_cache=self.cos_sin_cache,",
+        "bottom": 652.734375
+      },
+      {
+        "n": "332",
+        "text": "    is_neox=self.is_neox_style,",
+        "bottom": 669.734375
+      },
+      {
+        "text": "…",
+        "bottom": 686.734375
+      },
+      {
+        "n": "338",
+        "text": "    ),",
+        "bottom": 703.734375
+      }
+    ],
+    "notes": [
+      {
+        "text": "positions indexes the cos/sin cache. Q and K are reshaped, rotated and restored independently; V is not an argument to this function.",
+        "bottom": 777.796875
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 823.171875
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 846.171875
+      }
+    ],
+    "footerTop": 855.171875,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "rope",
+    "id": "knowledge-group-frequency",
+    "fn": "rope-freq",
+    "height": 452,
+    "ch": 186,
+    "sh": 186,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 542.34375,
+    "codeBottom": 730.34375,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 730.34375,
+    "lines": [
+      {
+        "n": "149",
+        "text": "inv_freq = 1.0 / (",
+        "bottom": 568.34375
+      },
+      {
+        "n": "150",
+        "text": "    base",
+        "bottom": 585.34375
+      },
+      {
+        "n": "151",
+        "text": "    ** (",
+        "bottom": 602.34375
+      },
+      {
+        "n": "152",
+        "text": "        torch.arange(",
+        "bottom": 619.34375
+      },
+      {
+        "n": "153",
+        "text": "            0, self.rotary_dim, 2, dtype=torch.float, device=init_device",
+        "bottom": 653.34375
+      },
+      {
+        "n": "154",
+        "text": "        )",
+        "bottom": 670.34375
+      },
+      {
+        "n": "155",
+        "text": "        / self.rotary_dim",
+        "bottom": 687.34375
+      },
+      {
+        "n": "156",
+        "text": "    )",
+        "bottom": 704.34375
+      },
+      {
+        "n": "157",
+        "text": ")",
+        "bottom": 721.34375
+      }
+    ],
+    "notes": [
+      {
+        "text": "Frequencies are preset per pair. Training learns the parameters producing Q/K; it does not select one frequency on each call.",
+        "bottom": 795.40625
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 840.78125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 863.78125
+      }
+    ],
+    "footerTop": 872.78125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 390,
+    "chapter": "rope",
+    "id": "knowledge-group-frequency",
+    "fn": "rope-cache",
+    "height": 418,
+    "ch": 152,
+    "sh": 152,
+    "cw": 338,
+    "sw": 338,
+    "position": "relative",
+    "codeTop": 542.34375,
+    "codeBottom": 696.34375,
+    "codeRight": 364,
+    "explanationLeft": 26,
+    "explanationTop": 696.34375,
+    "lines": [
+      {
+        "n": "164",
+        "text": "inv_freq = self._compute_inv_freq(self.base)",
+        "bottom": 568.34375
+      },
+      {
+        "n": "165",
+        "text": "t = torch.arange(self.max_position_embeddings, dtype=torch.float)",
+        "bottom": 602.34375
+      },
+      {
+        "n": "166",
+        "text": " ",
+        "bottom": 619.34375
+      },
+      {
+        "n": "167",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)",
+        "bottom": 636.34375
+      },
+      {
+        "n": "168",
+        "text": "cos = freqs.cos()",
+        "bottom": 653.34375
+      },
+      {
+        "n": "169",
+        "text": "sin = freqs.sin()",
+        "bottom": 670.34375
+      },
+      {
+        "n": "170",
+        "text": "cache = torch.cat((cos, sin), dim=-1)",
+        "bottom": 687.34375
+      }
+    ],
+    "notes": [
+      {
+        "text": "Frequencies are preset per pair. Training learns the parameters producing Q/K; it does not select one frequency on each call.",
+        "bottom": 761.40625
+      },
+      {
+        "text": "Native is the arithmetic reference; ordinary CUDA uses a fused rotation entry.",
+        "bottom": 806.78125
+      },
+      {
+        "text": "Implementation scopev0.5.6 · TP=1 · equal Q/KV head counts · no bias or quantization. The fixed Llama path enables RoPE, causal masking and standard scaling. Page switches are numerical comparisons; they neither rewrite nor execute SGLang.",
+        "bottom": 829.78125
+      }
+    ],
+    "footerTop": 838.78125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "end",
+    "width": 390,
+    "chapter": "rope",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "type": "chapter",
+    "width": 320,
+    "lang": "zh",
+    "chapter": "attention",
+    "theme": "light",
+    "icons": {
+      "chapter": "lucide lucide-combine chapter-title-icon",
+      "sidebar": "lucide lucide-combine shrink-0"
+    },
+    "groups": [
+      {
+        "id": "knowledge-group-projection",
+        "children": [
+          "attention-workbench"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-attention",
+        "children": [
+          "attention-dot-product",
+          "attention-scaling",
+          "attention-mask",
+          "attention-softmax",
+          "attention-aggregate"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-output",
+        "children": [
+          "attention-heads"
+        ],
+        "jumpLinks": 0
+      }
+    ]
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "llama-forward",
+    "height": 318,
+    "ch": 118,
+    "sh": 118,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 220.96875,
+    "codeBottom": 340.96875,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 340.96875,
+    "lines": [
+      {
+        "n": "194",
+        "text": "qkv, _ = self.qkv_proj(hidden_states)",
+        "bottom": 263.96875
+      },
+      {
+        "n": "195",
+        "text": "q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)",
+        "bottom": 297.96875
+      },
+      {
+        "n": "196",
+        "text": "q, k = self.rotary_emb(positions, q, k)",
+        "bottom": 331.96875
+      }
+    ],
+    "notes": [
+      {
+        "text": "split 拆出 Q/K/V；分头另用 view 完成。F.linear 存储的权重，是讲解中参数矩阵的转置。",
+        "bottom": 387.34375
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 410.34375
+      }
+    ],
+    "footerTop": 419.34375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "linear-apply",
+    "height": 250,
+    "ch": 50,
+    "sh": 50,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 220.96875,
+    "codeBottom": 272.96875,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 272.96875,
+    "lines": [
+      {
+        "n": "143",
+        "text": "return F.linear(x, layer.weight, bias)",
+        "bottom": 263.96875
+      }
+    ],
+    "notes": [
+      {
+        "text": "split 拆出 Q/K/V；分头另用 view 完成。F.linear 存储的权重，是讲解中参数矩阵的转置。",
+        "bottom": 319.34375
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 342.34375
+      }
+    ],
+    "footerTop": 351.34375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "attention",
+    "id": "knowledge-group-projection",
+    "fn": "radix-forward",
+    "height": 284,
+    "ch": 84,
+    "sh": 84,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 220.96875,
+    "codeBottom": 306.96875,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 306.96875,
+    "lines": [
+      {
+        "n": "108",
+        "text": "k = k.view(-1, self.tp_k_head_num, self.qk_head_dim)",
+        "bottom": 263.96875
+      },
+      {
+        "n": "109",
+        "text": "v = v.view(-1, self.tp_v_head_num, self.v_head_dim)",
+        "bottom": 297.96875
+      }
+    ],
+    "notes": [
+      {
+        "text": "split 拆出 Q/K/V；分头另用 view 完成。F.linear 存储的权重，是讲解中参数矩阵的转置。",
+        "bottom": 353.34375
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 376.34375
+      }
+    ],
+    "footerTop": 385.34375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "sdpa-extend",
+    "height": 405,
+    "ch": 169,
+    "sh": 169,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 557.21875,
+    "codeBottom": 728.21875,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 728.21875,
+    "lines": [
+      {
+        "n": "97",
+        "text": "scaled_dot_product_attention(",
+        "bottom": 583.21875
+      },
+      {
+        "n": "98",
+        "text": "    per_req_query_redudant.unsqueeze(0),",
+        "bottom": 617.21875
+      },
+      {
+        "n": "99",
+        "text": "    per_req_key.unsqueeze(0),",
+        "bottom": 634.21875
+      },
+      {
+        "n": "100",
+        "text": "    per_req_value.unsqueeze(0),",
+        "bottom": 651.21875
+      },
+      {
+        "n": "101",
+        "text": "    enable_gqa=enable_gqa,",
+        "bottom": 668.21875
+      },
+      {
+        "n": "102",
+        "text": "    scale=scaling,",
+        "bottom": 685.21875
+      },
+      {
+        "n": "103",
+        "text": "    is_causal=causal,",
+        "bottom": 702.21875
+      },
+      {
+        "n": "104",
+        "text": ")",
+        "bottom": 719.21875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA 同时完成权重与 V 的汇总。cache 包装函数先写旋转后的 K 和原始 V，再按请求索引读取历史。",
+        "bottom": 793.28125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 816.28125
+      }
+    ],
+    "footerTop": 825.28125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "cache-extend",
+    "height": 456,
+    "ch": 220,
+    "sh": 220,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 557.21875,
+    "codeBottom": 779.21875,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 779.21875,
+    "lines": [
+      {
+        "n": "201",
+        "text": "if save_kv_cache:",
+        "bottom": 583.21875
+      },
+      {
+        "n": "202",
+        "text": "    forward_batch.token_to_kv_pool.set_kv_buffer(layer, cache_loc, k, v)",
+        "bottom": 634.21875
+      },
+      {
+        "n": "203",
+        "text": " ",
+        "bottom": 651.21875
+      },
+      {
+        "n": "204",
+        "text": "use_gqa = layer.tp_q_head_num != layer.tp_k_head_num",
+        "bottom": 685.21875
+      },
+      {
+        "n": "205",
+        "text": " ",
+        "bottom": 702.21875
+      },
+      {
+        "n": "206",
+        "text": "q_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)",
+        "bottom": 736.21875
+      },
+      {
+        "n": "207",
+        "text": "o_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)",
+        "bottom": 770.21875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA 同时完成权重与 V 的汇总。cache 包装函数先写旋转后的 K 和原始 V，再按请求索引读取历史。",
+        "bottom": 844.28125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 867.28125
+      }
+    ],
+    "footerTop": 876.28125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "attention",
+    "id": "knowledge-group-attention",
+    "fn": "radix-forward",
+    "height": 305,
+    "ch": 84,
+    "sh": 84,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 542.21875,
+    "codeBottom": 628.21875,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 628.21875,
+    "lines": [
+      {
+        "n": "108",
+        "text": "k = k.view(-1, self.tp_k_head_num, self.qk_head_dim)",
+        "bottom": 585.21875
+      },
+      {
+        "n": "109",
+        "text": "v = v.view(-1, self.tp_v_head_num, self.v_head_dim)",
+        "bottom": 619.21875
+      }
+    ],
+    "notes": [
+      {
+        "text": "SDPA 同时完成权重与 V 的汇总。cache 包装函数先写旋转后的 K 和原始 V，再按请求索引读取历史。",
+        "bottom": 693.28125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 716.28125
+      }
+    ],
+    "footerTop": 725.28125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "llama-forward",
+    "height": 267,
+    "ch": 67,
+    "sh": 67,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 541.953125,
+    "codeBottom": 610.953125,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 610.953125,
+    "lines": [
+      {
+        "n": "197",
+        "text": "attn_output = self.attn(q, k, v, forward_batch)",
+        "bottom": 584.953125
+      },
+      {
+        "n": "198",
+        "text": "output, _ = self.o_proj(attn_output)",
+        "bottom": 601.953125
+      }
+    ],
+    "notes": [
+      {
+        "text": "backend 返回的扁平输出已按头排列，相当于 C；o_proj 再做输出投影。单卡不需要模拟跨卡归约。",
+        "bottom": 657.328125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 680.328125
+      }
+    ],
+    "footerTop": 689.328125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "output-forward",
+    "height": 505,
+    "ch": 305,
+    "sh": 305,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 541.953125,
+    "codeBottom": 848.953125,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 848.953125,
+    "lines": [
+      {
+        "n": "1382",
+        "text": "    output_parallel = self.quant_method.apply(self, input_parallel, bias=bias_)",
+        "bottom": 601.953125
+      },
+      {
+        "n": "1383",
+        "text": " ",
+        "bottom": 618.953125
+      },
+      {
+        "n": "1384",
+        "text": "if self.reduce_results and self.tp_size > 1 and not skip_all_reduce:",
+        "bottom": 669.953125
+      },
+      {
+        "n": "1385",
+        "text": "    output = tensor_model_parallel_all_reduce(output_parallel)",
+        "bottom": 720.953125
+      },
+      {
+        "n": "1386",
+        "text": "else:",
+        "bottom": 737.953125
+      },
+      {
+        "n": "1387",
+        "text": "    output = output_parallel",
+        "bottom": 754.953125
+      },
+      {
+        "n": "1388",
+        "text": " ",
+        "bottom": 771.953125
+      },
+      {
+        "n": "1389",
+        "text": "output_bias = self.bias if self.skip_bias_add else None",
+        "bottom": 805.953125
+      },
+      {
+        "n": "1390",
+        "text": " ",
+        "bottom": 822.953125
+      },
+      {
+        "n": "1391",
+        "text": "return output, output_bias",
+        "bottom": 839.953125
+      }
+    ],
+    "notes": [
+      {
+        "text": "backend 返回的扁平输出已按头排列，相当于 C；o_proj 再做输出投影。单卡不需要模拟跨卡归约。",
+        "bottom": 895.328125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 918.328125
+      }
+    ],
+    "footerTop": 927.328125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "attention",
+    "id": "knowledge-group-output",
+    "fn": "cache-extend",
+    "height": 299,
+    "ch": 84,
+    "sh": 84,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 556.953125,
+    "codeBottom": 642.953125,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 642.953125,
+    "lines": [
+      {
+        "n": "206",
+        "text": "q_ = q.view(-1, layer.tp_q_head_num, layer.qk_head_dim)",
+        "bottom": 599.953125
+      },
+      {
+        "n": "207",
+        "text": "o_ = o.view(-1, layer.tp_q_head_num, layer.v_head_dim)",
+        "bottom": 633.953125
+      }
+    ],
+    "notes": [
+      {
+        "text": "backend 返回的扁平输出已按头排列，相当于 C；o_proj 再做输出投影。单卡不需要模拟跨卡归约。",
+        "bottom": 689.328125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 712.328125
+      }
+    ],
+    "footerTop": 721.328125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "end",
+    "width": 320,
+    "chapter": "attention",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  },
+  {
+    "type": "chapter",
+    "width": 320,
+    "lang": "zh",
+    "chapter": "rope",
+    "theme": "light",
+    "icons": {
+      "chapter": "lucide lucide-rotate-cw chapter-title-icon",
+      "sidebar": "lucide lucide-rotate-cw shrink-0"
+    },
+    "groups": [
+      {
+        "id": "knowledge-group-rotation",
+        "children": [
+          "rope-rotation"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-apply",
+        "children": [
+          "rope-calculation"
+        ],
+        "jumpLinks": 0
+      },
+      {
+        "id": "knowledge-group-frequency",
+        "children": [
+          "rope-position",
+          "rope-attention",
+          "rope-frequencies"
+        ],
+        "jumpLinks": 0
+      }
+    ]
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "rope",
+    "id": "knowledge-group-rotation",
+    "fn": "rope-pair",
+    "height": 520,
+    "ch": 254,
+    "sh": 254,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 221.375,
+    "codeBottom": 477.375,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 477.375,
+    "lines": [
+      {
+        "n": "78",
+        "text": "if is_neox_style:",
+        "bottom": 247.375
+      },
+      {
+        "n": "79",
+        "text": "    x1, x2 = torch.chunk(x, 2, dim=-1)",
+        "bottom": 281.375
+      },
+      {
+        "n": "80",
+        "text": "else:",
+        "bottom": 298.375
+      },
+      {
+        "n": "81",
+        "text": "    x1 = x[..., ::2]",
+        "bottom": 315.375
+      },
+      {
+        "n": "82",
+        "text": "    x2 = x[..., 1::2]",
+        "bottom": 332.375
+      },
+      {
+        "n": "83",
+        "text": "o1 = x1 * cos - x2 * sin",
+        "bottom": 349.375
+      },
+      {
+        "n": "84",
+        "text": "o2 = x2 * cos + x1 * sin",
+        "bottom": 366.375
+      },
+      {
+        "n": "85",
+        "text": "if is_neox_style:",
+        "bottom": 383.375
+      },
+      {
+        "n": "86",
+        "text": "    return torch.cat((o1, o2), dim=-1)",
+        "bottom": 417.375
+      },
+      {
+        "n": "87",
+        "text": "else:",
+        "bottom": 434.375
+      },
+      {
+        "n": "88",
+        "text": "    return torch.stack((o1, o2), dim=-1).flatten(-2)",
+        "bottom": 468.375
+      }
+    ],
+    "notes": [
+      {
+        "text": "native 通过两组逐元素乘加旋转分量；NeoX 配对前后两半，另一个分支配对相邻分量。二维时两种布局一致。",
+        "bottom": 542.4375
+      },
+      {
+        "text": "native 是数学参考；普通 CUDA 通常走融合旋转入口。",
+        "bottom": 587.8125
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 610.8125
+      }
+    ],
+    "footerTop": 619.8125,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "rope",
+    "id": "knowledge-group-apply",
+    "fn": "rope-native",
+    "height": 553,
+    "ch": 305,
+    "sh": 305,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 541.765625,
+    "codeBottom": 848.765625,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 848.765625,
+    "lines": [
+      {
+        "n": "235",
+        "text": "cos_sin = self.cos_sin_cache.index_select(0, positions)",
+        "bottom": 601.765625
+      },
+      {
+        "n": "236",
+        "text": "cos, sin = cos_sin.chunk(2, dim=-1)",
+        "bottom": 618.765625
+      },
+      {
+        "text": "…",
+        "bottom": 635.765625
+      },
+      {
+        "n": "242",
+        "text": "query_rot = self._apply_rotary_emb_wrapped(",
+        "bottom": 669.765625
+      },
+      {
+        "n": "243",
+        "text": "    query_rot, cos, sin, self.is_neox_style",
+        "bottom": 703.765625
+      },
+      {
+        "n": "244",
+        "text": ")",
+        "bottom": 720.765625
+      },
+      {
+        "text": "…",
+        "bottom": 737.765625
+      },
+      {
+        "n": "251",
+        "text": "key_rot = self._apply_rotary_emb_wrapped(key_rot, cos, sin, self.is_neox_style)",
+        "bottom": 788.765625
+      },
+      {
+        "n": "252",
+        "text": "key = torch.cat((key_rot, key_pass), dim=-1).reshape(key_shape)",
+        "bottom": 822.765625
+      },
+      {
+        "n": "253",
+        "text": "return query, key",
+        "bottom": 839.765625
+      }
+    ],
+    "notes": [
+      {
+        "text": "positions 查表得到 cos/sin，Q 与 K 各自 reshape、旋转并恢复形状；V 不进入这个函数。",
+        "bottom": 895.140625
+      },
+      {
+        "text": "native 是数学参考；普通 CUDA 通常走融合旋转入口。",
+        "bottom": 940.515625
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 963.515625
+      }
+    ],
+    "footerTop": 972.515625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "rope",
+    "id": "knowledge-group-apply",
+    "fn": "rope-cuda",
+    "height": 451,
+    "ch": 203,
+    "sh": 203,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 541.765625,
+    "codeBottom": 746.765625,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 746.765625,
+    "lines": [
+      {
+        "n": "326",
+        "text": "apply_rope_with_cos_sin_cache_inplace(",
+        "bottom": 584.765625
+      },
+      {
+        "n": "327",
+        "text": "    positions=positions,",
+        "bottom": 601.765625
+      },
+      {
+        "n": "328",
+        "text": "    query=query,",
+        "bottom": 618.765625
+      },
+      {
+        "n": "329",
+        "text": "    key=key,",
+        "bottom": 635.765625
+      },
+      {
+        "n": "330",
+        "text": "    head_size=self.head_size,",
+        "bottom": 652.765625
+      },
+      {
+        "n": "331",
+        "text": "    cos_sin_cache=self.cos_sin_cache,",
+        "bottom": 686.765625
+      },
+      {
+        "n": "332",
+        "text": "    is_neox=self.is_neox_style,",
+        "bottom": 703.765625
+      },
+      {
+        "text": "…",
+        "bottom": 720.765625
+      },
+      {
+        "n": "338",
+        "text": "    ),",
+        "bottom": 737.765625
+      }
+    ],
+    "notes": [
+      {
+        "text": "positions 查表得到 cos/sin，Q 与 K 各自 reshape、旋转并恢复形状；V 不进入这个函数。",
+        "bottom": 793.140625
+      },
+      {
+        "text": "native 是数学参考；普通 CUDA 通常走融合旋转入口。",
+        "bottom": 838.515625
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 861.515625
+      }
+    ],
+    "footerTop": 870.515625,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "rope",
+    "id": "knowledge-group-frequency",
+    "fn": "rope-freq",
+    "height": 451,
+    "ch": 203,
+    "sh": 203,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 541.6875,
+    "codeBottom": 746.6875,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 746.6875,
+    "lines": [
+      {
+        "n": "149",
+        "text": "inv_freq = 1.0 / (",
+        "bottom": 567.6875
+      },
+      {
+        "n": "150",
+        "text": "    base",
+        "bottom": 584.6875
+      },
+      {
+        "n": "151",
+        "text": "    ** (",
+        "bottom": 601.6875
+      },
+      {
+        "n": "152",
+        "text": "        torch.arange(",
+        "bottom": 618.6875
+      },
+      {
+        "n": "153",
+        "text": "            0, self.rotary_dim, 2, dtype=torch.float, device=init_device",
+        "bottom": 669.6875
+      },
+      {
+        "n": "154",
+        "text": "        )",
+        "bottom": 686.6875
+      },
+      {
+        "n": "155",
+        "text": "        / self.rotary_dim",
+        "bottom": 703.6875
+      },
+      {
+        "n": "156",
+        "text": "    )",
+        "bottom": 720.6875
+      },
+      {
+        "n": "157",
+        "text": ")",
+        "bottom": 737.6875
+      }
+    ],
+    "notes": [
+      {
+        "text": "这里预设每组的频率。模型训练生成 Q/K 的参数，频率不是每次临时挑选的一种。",
+        "bottom": 793.0625
+      },
+      {
+        "text": "native 是数学参考；普通 CUDA 通常走融合旋转入口。",
+        "bottom": 838.4375
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 861.4375
+      }
+    ],
+    "footerTop": 870.4375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "tab",
+    "width": 320,
+    "chapter": "rope",
+    "id": "knowledge-group-frequency",
+    "fn": "rope-cache",
+    "height": 468,
+    "ch": 220,
+    "sh": 220,
+    "cw": 268,
+    "sw": 268,
+    "position": "relative",
+    "codeTop": 541.6875,
+    "codeBottom": 763.6875,
+    "codeRight": 294,
+    "explanationLeft": 26,
+    "explanationTop": 763.6875,
+    "lines": [
+      {
+        "n": "164",
+        "text": "inv_freq = self._compute_inv_freq(self.base)",
+        "bottom": 584.6875
+      },
+      {
+        "n": "165",
+        "text": "t = torch.arange(self.max_position_embeddings, dtype=torch.float)",
+        "bottom": 635.6875
+      },
+      {
+        "n": "166",
+        "text": " ",
+        "bottom": 652.6875
+      },
+      {
+        "n": "167",
+        "text": "freqs = torch.einsum(\"i,j -> ij\", t, inv_freq)",
+        "bottom": 686.6875
+      },
+      {
+        "n": "168",
+        "text": "cos = freqs.cos()",
+        "bottom": 703.6875
+      },
+      {
+        "n": "169",
+        "text": "sin = freqs.sin()",
+        "bottom": 720.6875
+      },
+      {
+        "n": "170",
+        "text": "cache = torch.cat((cos, sin), dim=-1)",
+        "bottom": 754.6875
+      }
+    ],
+    "notes": [
+      {
+        "text": "这里预设每组的频率。模型训练生成 Q/K 的参数，频率不是每次临时挑选的一种。",
+        "bottom": 810.0625
+      },
+      {
+        "text": "native 是数学参考；普通 CUDA 通常走融合旋转入口。",
+        "bottom": 855.4375
+      },
+      {
+        "text": "实现范围v0.5.6 · TP=1 · Q/KV 头数相同 · 无偏置、未量化。源码对应 RoPE、因果掩码和标准缩放启用的 Llama 路径；页面开关只做数值对照，不改写源码，也不执行 SGLang。",
+        "bottom": 878.4375
+      }
+    ],
+    "footerTop": 887.4375,
+    "scopeOpen": true,
+    "scopeClosed": true,
+    "heightRestored": true
+  },
+  {
+    "type": "end",
+    "width": 320,
+    "chapter": "rope",
+    "errors": [],
+    "mathErrors": 0,
+    "overflow": false,
+    "formulaOverflow": []
+  }
+]

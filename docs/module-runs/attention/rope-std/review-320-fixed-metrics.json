@@ -1,0 +1,46 @@
+{
+  "sectionWidth": 296,
+  "grid": "270px",
+  "paragraphs": [
+    {
+      "width": 236,
+      "client": 236,
+      "scroll": 236
+    },
+    {
+      "width": 270,
+      "client": 270,
+      "scroll": 270
+    },
+    {
+      "width": 250,
+      "client": 250,
+      "scroll": 250
+    },
+    {
+      "width": 244,
+      "client": 244,
+      "scroll": 244
+    },
+    {
+      "width": 244,
+      "client": 244,
+      "scroll": 244
+    },
+    {
+      "width": 244,
+      "client": 244,
+      "scroll": 244
+    },
+    {
+      "width": 244,
+      "client": 244,
+      "scroll": 244
+    },
+    {
+      "width": 270,
+      "client": 267,
+      "scroll": 267
+    }
+  ]
+}

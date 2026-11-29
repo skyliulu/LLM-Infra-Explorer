@@ -1,0 +1,136 @@
+{
+  "startedAt": "2026-11-29T07:39:33.272Z",
+  "finishedAt": "2026-11-29T07:40:33.346Z",
+  "errors": [],
+  "results": [
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "light",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 1440,
+      "lang": "zh",
+      "theme": "dark",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "light",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "dark",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "light",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 768,
+      "lang": "zh",
+      "theme": "dark",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "light",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "theme": "dark",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "light",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 390,
+      "lang": "zh",
+      "theme": "dark",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "light",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "theme": "dark",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "light",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 320,
+      "lang": "zh",
+      "theme": "dark",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "theme": "light",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "theme": "dark",
+      "types": 6,
+      "tabs": "all",
+      "reset": true
+    }
+  ],
+  "sharing": true
+}
