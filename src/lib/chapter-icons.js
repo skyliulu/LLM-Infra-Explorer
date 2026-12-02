@@ -5,6 +5,7 @@ export const CHAPTER_ICONS = {
   rope: RotateCw,
   ffn: GitFork,
   modelarch: Layers,
+  transformerlab: Code2,
   attention: Combine,
   gpucudagraph: Gauge,
   parallel: Network,

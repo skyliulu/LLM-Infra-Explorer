@@ -1,0 +1,3 @@
+hello hello decoder decoder transformer transformer
+hello attention hello tokens hello world
+从字节到词元，从词元到隐藏向量，从隐藏向量到下一个词元。

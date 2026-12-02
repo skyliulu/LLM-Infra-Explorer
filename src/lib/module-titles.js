@@ -2,6 +2,7 @@
 export const MODULE_LABELS = {
   llm: 'LLM Inference',
   modelarch: 'Model Architecture',
+  transformerlab: 'Transformer Lab',
   attention: 'Attention',
   rope: 'RoPE',
   ffn: 'FFN',

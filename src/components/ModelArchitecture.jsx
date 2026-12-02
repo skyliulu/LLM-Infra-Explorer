@@ -1,3 +1,4 @@
+import PracticeBridge from './transformer-lab/PracticeBridge';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {X} from 'lucide-react';
 import {ArrowDown,ArrowRight,DiagramConnector} from './diagram/DiagramArrow';
@@ -83,7 +84,7 @@ export default function ModelArchitecture(){
     <p className="attn-note">{t('real')}</p><p>{t('independent')}</p><p className="attn-caption">{t('routerDetail')}</p><h3>{t('why')}</h3><p>{t('whyBody')}</p>
    </section>
    <ConceptCards t={t} onOpen={setConcept}/>
-
+<PracticeBridge chapter="modelarch"/>
    <section className="attn-section attn-sources"><h2 data-section-anchor="modelarch-sources">{t('sources')}</h2><div><a href="https://arxiv.org/html/2412.19437v2#S2" target="_blank" rel="noreferrer">{t('paper')}</a><a href={V3_URL+'model.py#L640'} target="_blank" rel="noreferrer">{t('source')}</a><a href={V3_URL+'configs/config_671B.json'} target="_blank" rel="noreferrer">{t('config')}</a><a href="https://arxiv.org/html/2412.19437v2/basic_arch.png" target="_blank" rel="noreferrer">{t('figure')}</a></div><a className="attn-link" href="#attention">{t('next')} →</a></section>
   </div>
 

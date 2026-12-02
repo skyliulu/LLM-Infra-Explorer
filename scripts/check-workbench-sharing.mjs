@@ -9,6 +9,7 @@ assert.deepEqual(readSharedSettings('deepinfer',createShareHash('deepinfer',less
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.lesson':{...LESSON_DEFAULTS,history:9}}),{});
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.lesson':{...LESSON_DEFAULTS,step:3}}),{});
 const examples={
+ transformerlab:{'TransformerLab.lesson':'attention'},
  modelarch:{'ModelArchitecture.layer':60},
  residual:{'Residual.config':{preset:'contrast',a:.25,f:.75,skip:false,slope:-1,depth:12}},
  sglangwalkthrough:{'SGLangWalkthrough.config':{prompt:'bda'}},
