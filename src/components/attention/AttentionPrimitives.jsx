@@ -3,6 +3,9 @@ import {MathFormula} from '../linear-attention/MathFormula';
 import {format} from '../rope/model';
 
 export function Formula({ children }) { return <div className="attn-formula"><MathFormula block>{children}</MathFormula></div>; }
+export function Heading({id,n,title,lead}) {
+  return <div className="attn-heading"><span>{n}</span><div><h2 data-section-anchor={id}>{title}</h2>{lead&&<p>{lead}</p>}</div></div>;
+}
 export function Matrix({ name, values, onColumnSelect, selectedColumn = -1, selectedRow = -1, columnGroups, selectedGroup = -1, precision = 2 }) {
   return <div className="attn-matrix" data-matrix={name}><MathFormula>{String.raw`${name}: ${values.length}\times${values[0].length}`}</MathFormula><div className="attn-matrix-values" style={{ gridTemplateColumns: `repeat(${values[0].length}, minmax(0,1fr))` }}>{values.flatMap((row, i) => row.map((value, j) => {
     const Cell = onColumnSelect ? 'button' : 'span';

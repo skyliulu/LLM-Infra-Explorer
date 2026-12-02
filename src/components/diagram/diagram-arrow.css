@@ -1,0 +1,5 @@
+/* Physical stroke width is independent of icon size and responsive SVG scale. */
+.diagram-arrow{flex-shrink:0;overflow:visible}
+.diagram-arrow path{stroke-width:2px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+
+.diagram-connector-stretch{flex:1 1 24px;min-width:20px;width:24px}

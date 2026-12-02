@@ -9,6 +9,11 @@ assert.deepEqual(readSharedSettings('deepinfer',createShareHash('deepinfer',less
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.lesson':{...LESSON_DEFAULTS,history:9}}),{});
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.lesson':{...LESSON_DEFAULTS,step:3}}),{});
 const examples={
+ modelarch:{'ModelArchitecture.layer':60},
+ residual:{'Residual.config':{preset:'contrast',a:.25,f:.75,skip:false,slope:-1,depth:12}},
+ sglangwalkthrough:{'SGLangWalkthrough.config':{prompt:'bda'}},
+ rmsnorm:{'RMSNorm.config':{preset:'outlier',scale:2.5,gamma:'unit'}},
+ ffn:{'FFN.config':{layer:60,input:'contrast',delta:-1.25}},
  rope:{'RoPE.config':{...ROPE_DEFAULTS,angle:90,distance:6283},'RoPE.projectionConfig':{input:'contrast',query:2,shift:7},'RoPE.typesConfig':{...TYPES_DEFAULTS,type:'longrope',factor:8,pair:7}},
  attention:{'Attention.config':{...ATTENTION_DEFAULTS,query:1,causal:false,shift:12},'RoPE.config':{...ROPE_DEFAULTS,angle:90,gap:6,distance:6283}},
  llm:{'LLMInference.modelType':'dense','LLMInference.topK':2},
@@ -51,7 +56,7 @@ assert.deepEqual(sanitizeSettings('parallel',{'ParallelStrategies.degrees':{dp:4
 assert.deepEqual(readSharedSettings('llm','#llm?setup='+encodeURIComponent('{"v":1,"values":{"__proto__":{"polluted":true}}}')),{});
 assert.equal({}.polluted,undefined);
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.scenario':'unknown','DeepInfer.prefillBudget':6,'DeepInfer.overlap':'true','DeepInfer.step':3,'DeepInfer.playing':true}),{});
-console.log('Sharing schema: all 25 chapters round-trip; malformed, oversized, unknown and out-of-range settings rejected.');
+console.log('Sharing schemas round-trip, including legacy RMSNorm/residual configurations; malformed, oversized, unknown and out-of-range settings rejected.');
 
 assert.deepEqual(sanitizeSettings('radixcache',{'HiCache.scenario':'unknown','HiCache.prefetch':'forever','HiCache.write':true}),{});
 
@@ -62,3 +67,14 @@ assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.performance':{hit:80},
 for (const bad of [{...ROPE_DEFAULTS,position:1.5},{...ROPE_DEFAULTS,distance:8193},{...ROPE_DEFAULTS,playing:true}]) assert.deepEqual(sanitizeSettings('rope',{'RoPE.config':bad}),{});
 
 for(const bad of [{...TYPES_DEFAULTS,type:'unknown'},{...TYPES_DEFAULTS,gap:NaN},{...TYPES_DEFAULTS,factor:3},{...TYPES_DEFAULTS,playing:true}])assert.deepEqual(sanitizeSettings('rope',{'RoPE.typesConfig':bad}),{});
+
+for(const bad of [{layer:61,input:'context',delta:0},{layer:0,input:'invalid',delta:0},{layer:3,input:'zero',delta:Infinity},{layer:0,input:'zero',delta:0,playing:true}])assert.deepEqual(sanitizeSettings('ffn',{'FFN.config':bad}),{});
+
+assert.deepEqual(sanitizeSettings('modelarch',{'ModelArchitecture.layer':61}),{});
+assert.deepEqual(sanitizeSettings('modelarch',{'ModelArchitecture.layer':2.5}),{});
+
+assert.deepEqual(sanitizeSettings('rmsnorm',{'RMSNorm.config':{preset:'mixed',scale:0,gamma:'learned'}}),{});
+assert.deepEqual(sanitizeSettings('rmsnorm',{'RMSNorm.config':{preset:'mixed',scale:1,gamma:'bad'}}),{});
+
+assert.deepEqual(sanitizeSettings('residual',{'Residual.config':{preset:'base',a:1,f:1,skip:true,slope:0,depth:99}}),{});
+assert.deepEqual(sanitizeSettings('sglangwalkthrough',{'SGLangWalkthrough.config':{prompt:'abc',playing:true}}),{});

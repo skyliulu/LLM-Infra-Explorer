@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import {ChevronLeft,ChevronRight,RotateCcw} from 'lucide-react';
+import {ArrowRight} from './diagram/DiagramArrow';
 import ChapterIcon from './ChapterIcon';
 import { useLanguage } from '../lib/LanguageContext';
 import { useExperimentState } from '../lib/ExperimentContext';
@@ -332,6 +333,7 @@ export default function Attention() {
         <p className="attn-caption">{t('outputNote')}</p><p className="attn-note">{t('positionBridge')}</p>
       </div></section>
       </SGLangKnowledgeGroup>
+
       <section className="attn-section attn-sources"><h2 data-section-anchor="attention-sources">{t('source')}</h2><div><a href="https://arxiv.org/html/1706.03762v7#S3.SS2" target="_blank" rel="noreferrer">{t('transformerPaper')}</a><a href="https://arxiv.org/html/2104.09864v5#S3" target="_blank" rel="noreferrer">{t('ropePaper')}</a></div><p>{t('scope')}</p><button className="attn-link" type="button" onClick={() => jumpTo('attention-workbench')}>{t('backWhole')}<ArrowRight size={14}/></button></section>
     </div>
   </div></div>;

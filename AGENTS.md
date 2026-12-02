@@ -97,6 +97,13 @@ useEffect(() => {
 
 **Layout:** Choose the smallest layout that makes the teaching relationship clear. A canvas, pseudocode panel, and principle inspector may be arranged in columns, rows, or layered sections. Do not require a fixed three-panel layout. When execution order is the learning object, show the full pipeline in one canvas and distinguish `active`, `passed`, and `pending` stages.
 
+**Diagram connector standard:**
+- Use `src/components/diagram/DiagramArrow.jsx`: `DiagramConnector` for continuous horizontal rails, `DiagramArrow` for standalone direction marks, and `DiagramArrowMarker` for SVG paths/vectors. Use open 45° chevrons with rounded joins (5px from the tip along each axis); do not use text glyphs or filled CSS triangles as diagram arrowheads.
+- Place the arrow tip at the target end of a connector. Never put a head midway along a continuing rail. On a bypass, the head belongs where the bypass enters the receiving node, not halfway around its route. Branch/merge buses use plain line segments (`head={false}`); do not stack extra heads along one continuous route.
+- The entire connector, including its shaft, bends and arrowhead, uses the same physical **2px** stroke. Set `vector-effect: non-scaling-stroke` on SVG lines/paths so responsive scaling and icon size do not change thickness. CSS rails use 2px borders with `currentColor`, matching the head.
+- Join the shaft continuously to its head; apply rounded caps and joins to the actual SVG path, and keep an adjoining opaque node from clipping the rounded tip (inset the endpoint by half the stroke width when needed). Use actual rounded geometry for orthogonal bends; joining separate horizontal and vertical paths does not inherit a rounded corner. Avoid background masks, doubled strokes, gaps, or a line extending past the tip. Preserve semantic colors and dashed-path meaning; show selection without widening just one segment.
+- Verify the actual source→route→target connection at desktop and narrow widths in Light/Dark, including branches, merges and residual bypasses. Inspect endpoint placement and computed line/head widths; a matching icon alone does not establish a correct connector. Mathematical arrows rendered by `MathFormula` retain mathematical notation.
+
 **Color semantics:**
 - Give algorithms persistent identity colors only when comparison benefits from them
 - Separate algorithm identity from transient active/write/warning/done colors

@@ -1,3 +1,4 @@
+import {validFFNConfig} from '../components/ffn/model.js';
 // Public share schema: accept only known configuration fields and legal ranges.
 import { validRoPEConfig } from '../components/rope/model.js';
 import {validRoPEProjectionConfig} from '../components/rope/calculation-model.js';
@@ -10,6 +11,11 @@ const bool=value=>typeof value==='boolean';
 const object=fields=>value=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>Object.hasOwn(fields,key)&&fields[key](value[key]))&&Object.keys(fields).every(key=>Object.hasOwn(value,key));
 const range=number;
 export const SHARE_SCHEMA={
+ residual:{'Residual.config':object({preset:one('base','contrast'),a:number(0,1),f:number(0,1),skip:bool,slope:number(-1,2),depth:one(1,4,12)})},
+ sglangwalkthrough:{'SGLangWalkthrough.config':object({prompt:one('abc','bda')})},
+ rmsnorm:{'RMSNorm.config':object({preset:one('mixed','constant','zero','outlier'),scale:number(.25,4),gamma:one('unit','learned')})},
+ modelarch:{'ModelArchitecture.layer':v=>Number.isInteger(v)&&v>=0&&v<61},
+ ffn:{'FFN.config':validFFNConfig},
  attention:{'Attention.config':validAttentionConfig,'RoPE.config':validRoPEConfig},
  rope:{'RoPE.config':validRoPEConfig,'RoPE.projectionConfig':validRoPEProjectionConfig,'RoPE.typesConfig':validRoPETypesConfig},
  llm:{'LLMInference.modelType':one('moe','dense'),'LLMInference.temperature':range(.1,1.5),'LLMInference.topK':one(1,2,3),'LLMInference.topP':range(.5,1),'LLMInference.rooflineBatch':one(1,16,128)},

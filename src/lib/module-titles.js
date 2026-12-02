@@ -1,8 +1,10 @@
 // Stable English index labels, independent of the content language.
 export const MODULE_LABELS = {
   llm: 'LLM Inference',
+  modelarch: 'Model Architecture',
   attention: 'Attention',
   rope: 'RoPE',
+  ffn: 'FFN',
   parallel: 'Parallel Strategy',
   flash: 'Flash Attention',
   sparseattn: 'Sparse Attention',
