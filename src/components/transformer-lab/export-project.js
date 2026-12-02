@@ -12,7 +12,7 @@ export function exportProject(files,reference=false){
   'licenses/MyTransformer-LICENSE.txt':strToU8(license),
  };
  for(const file of FILES)entries[workspacePath(file)]=strToU8(files[file]);
- for(const[file,code]of Object.entries(UPSTREAM))if(file.endsWith('.py')||file==='ASSIGNMENT.md')entries['upstream-pytorch/'+file]=strToU8(code);
+ for(const[file,code]of Object.entries(UPSTREAM))if(file.endsWith('.py'))entries['upstream-pytorch/'+file]=strToU8(code);
  const blob=new Blob([zipSync(entries,{level:6})],{type:'application/zip'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=reference?'transformer-lab-reference.zip':'transformer-lab-project.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export async function importProject(file){
