@@ -36,7 +36,9 @@
     "check:rope": "node scripts/check-rope.mjs",
     "check:attention": "node scripts/check-attention.mjs",
     "check:attention-source": "node scripts/check-attention-source.mjs",
-    "check:rope-types": "node scripts/check-rope-types.mjs"
+    "check:rope-types": "node scripts/check-rope-types.mjs",
+    "check:modelarch": "node scripts/check-model-architecture.mjs",
+    "check:ffn": "node scripts/check-ffn.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

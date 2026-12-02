@@ -1,3 +1,4 @@
+import {DiagramArrowMarker} from '../diagram/DiagramArrow';
 import React,{useId,useMemo} from 'react';
 import {useLanguage} from '../../lib/LanguageContext';
 import {MathFormula} from '../linear-attention/MathFormula';
@@ -56,7 +57,7 @@ function Rotation({model,t}) {
  const uid=useId().replace(/:/g,''),r=85,cx=150,cy=130;
  const point=(angle,a)=>[cx+r*a*Math.cos(angle),cy-r*a*Math.sin(angle)];
  const arrows=[{key:'baseline',point:point(model.selected.baselineAngle,1),dash:true},{key:'q',point:point(0,model.amplitude)},{key:'k',point:point(model.selected.angle,model.amplitude)}];
- return <div className="rt-rotation"><svg viewBox="0 0 300 270" role="img" aria-label={t('planeLabel')}><desc>{t('planeDesc')}</desc><defs>{arrows.map(a=><marker key={a.key} id={`${uid}-${a.key}`} className={`rt-${a.key}`} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="currentColor"/></marker>)}</defs><circle className="rt-grid" cx={cx} cy={cy} r={r}/><path className="rt-grid" d="M25 130H275 M150 10V250"/>{arrows.map(a=><line key={a.key} className={`rt-${a.key}`} x1={cx} y1={cy} x2={a.point[0]} y2={a.point[1]} stroke="currentColor" strokeWidth="2.5" strokeDasharray={a.dash?'5 4':undefined} markerEnd={`url(#${uid}-${a.key})`}/>)}</svg><div className="rt-legend">{[['q','qLegend'],['k','kLegend'],['baseline','baselineLegend']].map(([tone,key])=><span key={tone}><i className={`rt-${tone}`}/>{t(key)}</span>)}</div><p className="attn-caption">{t('circle')}</p></div>;
+ return <div className="rt-rotation"><svg viewBox="0 0 300 270" role="img" aria-label={t('planeLabel')}><desc>{t('planeDesc')}</desc><defs>{arrows.map(a=><DiagramArrowMarker key={a.key} id={`${uid}-${a.key}`} className={`rt-${a.key}`}/>)}</defs><circle className="rt-grid" cx={cx} cy={cy} r={r}/><path className="rt-grid" d="M25 130H275 M150 10V250"/>{arrows.map(a=><line key={a.key} className={`rt-${a.key}`} x1={cx} y1={cy} x2={a.point[0]} y2={a.point[1]} stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeDasharray={a.dash?'5 4':undefined} markerEnd={`url(#${uid}-${a.key})`}/>)}</svg><div className="rt-legend">{[['q','qLegend'],['k','kLegend'],['baseline','baselineLegend']].map(([tone,key])=><span key={tone}><i className={`rt-${tone}`}/>{t(key)}</span>)}</div><p className="attn-caption">{t('circle')}</p></div>;
 }
 export default function RoPETypes({config,setConfig}) {
  const [lang]=useLanguage(),t=key=>i18n[lang][key],model=useMemo(()=>deriveRoPETypes(config),[config]),{selected,amplitude}=model;

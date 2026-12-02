@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { RotateCcw, ArrowRight, Check } from 'lucide-react';
+import {RotateCcw,Check} from 'lucide-react';
+import {ArrowRight,DiagramArrowMarker} from './diagram/DiagramArrow';
 import { useLanguage } from '../lib/LanguageContext';
 import { useExperimentState } from '../lib/ExperimentContext';
 import ChapterIcon from './ChapterIcon';
@@ -113,7 +114,7 @@ function Plane({ title, vectors, limit = 1.5, onSelect, selected, children }) {
   return <div className="rope-plane" ref={ref}>
     <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
       <title>{title}</title>
-      <defs>{['q', 'k', 'x', 'y', 'sum', 'original'].map(tone => <marker key={tone} id={`${id}-${tone}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path className={`rope-fill-${tone}`} d="M 0 0 L 10 5 L 0 10 Z"/></marker>)}</defs>
+      <defs>{['q', 'k', 'x', 'y', 'sum', 'original'].map(tone => <DiagramArrowMarker key={tone} id={`${id}-${tone}`} className={`rope-stroke-${tone}`}/>)}</defs>
       <circle cx={cx} cy={cy} r={scale * limit} className="rope-guide"/>
       <line x1="20" y1={cy} x2={width - 20} y2={cy} className="rope-axis"/><line x1={cx} y1="15" x2={cx} y2={height - 15} className="rope-axis"/>
       <text x={width - 13} y={cy + 5} className="rope-axis-text">x</text><text x={cx + 7} y="16" className="rope-axis-text">y</text><text x={cx - 16} y={cy + 20} className="rope-axis-text">0</text>
@@ -218,6 +219,7 @@ export function RoPEContent({ config, setConfig, embedded = false, startNumber =
       </div></section>
       </SGLangKnowledgeGroup>
       {!embedded && <RoPETypes config={typesConfig} setConfig={setTypesConfig}/>}
+
       {!embedded && <section className="rope-section rope-sources"><h2 data-section-anchor="rope-sources">{t('sources')}</h2><a href="https://arxiv.org/html/2104.09864v5#S3" target="_blank" rel="noreferrer">{t('sourcePaper')}</a><p>{t('sourceScope')}</p></section>}
 
     </div>

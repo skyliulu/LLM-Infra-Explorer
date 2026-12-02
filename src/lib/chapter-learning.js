@@ -8,9 +8,11 @@ const kv = topic('llm','llminference-2','KV Cache 的生命周期','KV cache lif
 const flash = topic('flash','flashattention-1','注意力的数据搬运','Attention data movement');
 export const LEARNING_PATHS = {
   gpucudagraph:{before:[],next:'llm'},
-  llm:{before:[gpuArch],next:'attention'},
-  attention:{before:[inference],next:'rope'},
-  rope:{before:[topic('attention','attention-formula','Attention 公式与 Q/K/V','Attention equation and Q/K/V')],next:'flash'},
+  llm:{before:[gpuArch],next:'modelarch'},
+  modelarch:{before:[inference],next:'attention'},
+  attention:{before:[topic('modelarch','modelarch-block','Block 内的 Attention 与 FFN','Attention and FFN inside a block'),topic('modelarch','modelarch-rmsnorm','归一化后的隐藏向量','Normalized hidden vectors')],next:'rope'},
+  rope:{before:[topic('attention','attention-formula','Attention 公式与 Q/K/V','Attention equation and Q/K/V')],next:'ffn'},
+  ffn:{before:[topic('attention','attention-formula','Attention 公式与隐藏向量','Attention equation and hidden vectors'),topic('modelarch','modelarch-rmsnorm','RMSNorm 与通道权重','RMSNorm and channel weights')],next:'flash'},
   flash:{before:[topic('attention','attention-workbench','Q/K/V 与注意力算法','Q/K/V and the attention algorithm'),inference,kv],next:'flashdecode'},
   flashdecode:{before:[inference,flash],next:'sparseattn'},
   sparseattn:{before:[kv,flash],next:'quantization'},
