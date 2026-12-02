@@ -1,3 +1,4 @@
+import {validLesson} from '../components/transformer-lab/course-model.js';
 import {validFFNConfig} from '../components/ffn/model.js';
 // Public share schema: accept only known configuration fields and legal ranges.
 import { validRoPEConfig } from '../components/rope/model.js';
@@ -11,6 +12,7 @@ const bool=value=>typeof value==='boolean';
 const object=fields=>value=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>Object.hasOwn(fields,key)&&fields[key](value[key]))&&Object.keys(fields).every(key=>Object.hasOwn(value,key));
 const range=number;
 export const SHARE_SCHEMA={
+ transformerlab:{'TransformerLab.lesson':validLesson},
  residual:{'Residual.config':object({preset:one('base','contrast'),a:number(0,1),f:number(0,1),skip:bool,slope:number(-1,2),depth:one(1,4,12)})},
  sglangwalkthrough:{'SGLangWalkthrough.config':object({prompt:one('abc','bda')})},
  rmsnorm:{'RMSNorm.config':object({preset:one('mixed','constant','zero','outlier'),scale:number(.25,4),gamma:one('unit','learned')})},

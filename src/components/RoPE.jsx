@@ -1,3 +1,4 @@
+import PracticeBridge from './transformer-lab/PracticeBridge';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {RotateCcw,Check} from 'lucide-react';
 import {ArrowRight,DiagramArrowMarker} from './diagram/DiagramArrow';
@@ -219,7 +220,7 @@ export function RoPEContent({ config, setConfig, embedded = false, startNumber =
       </div></section>
       </SGLangKnowledgeGroup>
       {!embedded && <RoPETypes config={typesConfig} setConfig={setTypesConfig}/>}
-
+      {!embedded && <PracticeBridge chapter="rope"/>}
       {!embedded && <section className="rope-section rope-sources"><h2 data-section-anchor="rope-sources">{t('sources')}</h2><a href="https://arxiv.org/html/2104.09864v5#S3" target="_blank" rel="noreferrer">{t('sourcePaper')}</a><p>{t('sourceScope')}</p></section>}
 
     </div>

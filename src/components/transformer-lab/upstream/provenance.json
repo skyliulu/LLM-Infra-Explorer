@@ -1,0 +1,35 @@
+{
+  "repository": "https://github.com/yiboban/MyTransformer",
+  "revision": "3f4ff2976e9fea4ffeb6fcbf69f48dcae44684a3",
+  "license": "MIT",
+  "files": {
+    "attention.py": "94f5c029b2334e3a0291a2f934ecf8077a80b330140a61d17bd5eb8b9fc8d5d8",
+    "ffn.py": "ba8d22bb8856055b029436b7dd8197a4ef1f8735e652562dd34fa2d07691445f",
+    "ASSIGNMENT.md": "941a9ba69f9de69b94126bb0a32fad542ebf7aefbd098d2c5a693db75edc8514",
+    "LICENSE": "e1df30324531cfd7e19ca07f131716f08066f68e209eaae461ebcd87b78bc7e0",
+    "tensor-contracts.md": "af88e9f11ef823494e9cde4234bcf82616e5ef8f6d3ced156180a6d4030292e0",
+    "__init__.py": "782c9badd338a23954ef4b02f34f4f05ef72ec399786da86bc2065ad5b400a34",
+    "model.py": "a151a853285d14f1eac84480a7c55a64f55147ee48f58dc90bf59605a99d3abe",
+    "README.md": "cf18b6c96b580e4bc3ca9a6fd8c560cdc2987bad342dc6c9191a6da0fdf48cab",
+    "tokenizer.py": "fa5a8d54a50613c8312aa11e9e7457d8143f94a4d593ed4bd0f888066b058fcb",
+    "functional.py": "5c20172f31ee9d78e702bf4dafd86d8cfdabe2cb29e0267dc78f3c436f6c2547",
+    "rope.py": "32ab3af65bb5ff542ea953ce5b74d1d1236b0b22cccf8c1af5fb1697e41365c8",
+    "block.py": "945c30e7316fc8e7a88f029e7d1fd4a8c7c903efb7f23d67908631fb26b845d1",
+    "layers.py": "2a9a4622dbe700292ab074b88462a89a25917cb23b1670c66db188f15c06c939"
+  },
+  "origins": {
+    "attention.py": "src/mytransformer/attention.py",
+    "ffn.py": "src/mytransformer/ffn.py",
+    "ASSIGNMENT.md": "ASSIGNMENT.md",
+    "LICENSE": "LICENSE",
+    "tensor-contracts.md": "docs/00_学习路线与接口总览.md",
+    "__init__.py": "src/mytransformer/__init__.py",
+    "model.py": "src/mytransformer/model.py",
+    "README.md": "README.md",
+    "tokenizer.py": "src/mytransformer/tokenizer.py",
+    "functional.py": "src/mytransformer/functional.py",
+    "rope.py": "src/mytransformer/rope.py",
+    "block.py": "src/mytransformer/block.py",
+    "layers.py": "src/mytransformer/layers.py"
+  }
+}

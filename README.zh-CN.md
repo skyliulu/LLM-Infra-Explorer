@@ -22,6 +22,7 @@ React · Vite · Interactive matrices · Step-by-step execution · AGPL-3.0
 | Algorithm Basics | [**Attention ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#attention) | 从 Q/K/V 投影到缩放、掩码、softmax、V 汇总和多头合并；RoPE 的详细推导在下一章独立展开。 |
 | Algorithm Basics | [**RoPE ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#rope) | Q/K 旋转、相对位置、多频率与六类缩放方案；区分计算缓存和模型训练，并配固定版本 SGLang 代码。 |
 | Algorithm Basics | [**FFN ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#ffn) | 沿 SwiGLU 公式计算 RMSNorm、两路投影、SiLU、逐元素门控、输出投影、专家汇总与残差；可点击矩阵单元展开乘加，并对照 SGLang 源码。 |
+| Algorithm Basics | [**Transformer Lab ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#transformerlab) | 通过八节 Python 模块练习，对照注释、参考实现和测试，组装完整 Decoder 语言模型。 |
 | Attention | [**Flash Attention ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#flash) | Standard 与 V1–V4、分块与 HBM IO、FA3/FA4 FP8 非相干处理与 Causal 持久化调度。 |
 | Attention | [**Flash Decode ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#flashdecode) | Split-K、分页 KV、GQA Tensor Core 打包、SM 占用拐点与 FlashMLA 潜向量解码。 |
 | Attention | [**Sparse Attention ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#sparseattn) | DSA、CSA、HCA、局部窗口、记录来源、NSA/MoBA 块稀疏与 Attention Sink。 |

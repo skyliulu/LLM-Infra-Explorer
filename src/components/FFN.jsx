@@ -1,3 +1,4 @@
+import PracticeBridge from './transformer-lab/PracticeBridge';
 import React,{useMemo,useRef,useState} from 'react';
 import {RotateCcw} from 'lucide-react';
 import {ArrowUp,ArrowRight} from './diagram/DiagramArrow';
@@ -94,7 +95,7 @@ export default function FFN() {
     <div className="ff-matrix-product"><Matrix name="R" values={model.r} selectedRow={row}/><MathFormula>{'+'}</MathFormula><Matrix name={model.moe?'F_{\\mathrm{toy}}':'F'} values={model.update} selectedRow={row}/><MathFormula>{'='}</MathFormula><Matrix name="Y" values={model.y} selectedRow={row}/></div>
     <p className="attn-note">{t('residualMeaning')}</p><h3>{t('training')}</h3><p>{t('trainingBody')}</p><button className="attn-link" type="button" onClick={()=>scroll(top)}><ArrowUp size={14}/>{t('backModel')}</button>
    </section>
-
+<PracticeBridge chapter="ffn"/>
    <section className="attn-section attn-sources"><h2 data-section-anchor="ffn-sources">{t('sources')}</h2><div><a href={'https://github.com/sgl-project/sglang/blob/'+SGLANG_SHA+'/python/sglang/srt/models/deepseek_v2.py#L442'} target="_blank" rel="noreferrer">{t('sourceSGLang')}</a><a href={V3_URL+'model.py#L707'} target="_blank" rel="noreferrer">{t('sourceV3')}</a><a href="https://arxiv.org/html/2412.19437v2#S2" target="_blank" rel="noreferrer">{t('sourcePaper')}</a></div><p>{t('scope')}</p><a className="attn-link" href="#modelarch">{t('nextRead')}</a></section>
   </div>
  </div></div>;

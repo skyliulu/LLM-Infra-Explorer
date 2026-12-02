@@ -1,0 +1,7 @@
+import React from 'react';
+import {MathFormula} from '../linear-attention/MathFormula';
+import {EXAMPLES} from './course-model';
+
+export default function LessonGuide({file,guideLesson,guideCopy,t}){
+ return <div className="tl-guide"><strong className="tl-guide-title">{guideLesson.number} · {guideCopy.title}</strong><h3>{t('contract')}</h3><p>{guideCopy.contract}</p><div className="tl-shape"><MathFormula block>{guideLesson.shape}</MathFormula></div><div className="tl-formula"><MathFormula block>{guideLesson.formula}</MathFormula></div>{file==='functional.py'&&<><p>{t('functionalNote')}</p><MathFormula block>{String.raw`\begin{aligned}p_{t,j}&=\frac{e^{z_{t,j}-a_t}}{\sum_k e^{z_{t,k}-a_t}}\\a_t&=\max_k z_{t,k}\\\mathcal L&=-\frac1{BT}\sum_{b,t}\log p_{b,t,y_{b,t}}\end{aligned}`}</MathFormula></>}<details className="tl-quick tl-guide-example"><summary>{t('example')}</summary><pre>{EXAMPLES[guideLesson.id].input}</pre><strong>{t('expected')}</strong><pre>{EXAMPLES[guideLesson.id].expected}</pre></details><h3>{t('steps')}</h3><ol>{guideCopy.steps.map((text,i)=><li key={i}>{text}</li>)}</ol><h3>{t('pitfall')}</h3><p>{guideCopy.pitfall}</p><h3>{t('testFocus')}</h3><p>{guideCopy.tests}</p><a href={'#'+guideLesson.chapter+'?section='+guideLesson.section}>{t('related')} ↗</a><details className="tl-quick"><summary>{t('quick')}</summary>{['quickArray','quickAxis','quickMatmul','quickIndex','quickCall','quickInit'].map(key=><p key={key}>{t(key)}</p>)}</details></div>;
+}
