@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">LLM Infra</string>
+    <string name="tagline">See how inference works.</string>
+    <string name="loading">Opening your offline library</string>
+    <string name="offline_ready">COURSES ON DEVICE</string>
+    <string name="offline_detail">Lessons, interactive diagrams and formulas travel with you.</string>
+    <string name="back">Back</string><string name="home">Library</string><string name="landscape">Wide view</string><string name="portrait">Portrait</string><string name="more">More</string>
+    <string name="offline_library">Offline library</string><string name="check_update">Check for updates</string><string name="browser">Open in browser</string><string name="builtin">Use bundled version</string><string name="close">Close</string>
+    <string name="library_detail">Courses, diagrams, formulas and the bundled Python runtime are stored on this device. Source links and external websites require a connection.\n\nContent: %1$s\nApp: %2$s</string>
+    <string name="checking">Checking for new lessons…</string><string name="latest">Your library is up to date</string><string name="offline_check">Unable to check updates. Your offline library is still available.</string>
+    <string name="new_content">New content · %1$s MB</string><string name="download">Download</string><string name="downloading">Saving offline content… %1$d%%</string><string name="update_ready">New library saved on this device</string><string name="apply_update">Open new version</string>
+    <string name="update_failed">Update could not be saved. Your current library is unchanged.</string><string name="shell_update">This content needs a newer APK. Your current library remains available.</string>
+    <string name="load_failed">This version could not open</string><string name="recovery">Return to the bundled library and continue learning.</string><string name="retry">Try again</string><string name="restore">Restore bundled library</string>
+    <string name="download_wifi">Connect to Wi-Fi or tap Download to save the new library.</string>
+</resources>

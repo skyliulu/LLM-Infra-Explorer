@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">LLM Infra</string><string name="tagline">看见推理系统如何运转</string><string name="loading">正在打开本地资料库</string><string name="offline_ready">课程已随身保存</string><string name="offline_detail">课程、交互图解和公式，断网也能继续阅读。</string>
+    <string name="back">返回</string><string name="home">资料库</string><string name="landscape">横屏阅读</string><string name="portrait">竖屏阅读</string><string name="more">更多</string>
+    <string name="offline_library">离线资料库</string><string name="check_update">检查内容更新</string><string name="browser">在浏览器打开</string><string name="builtin">使用内置版本</string><string name="close">关闭</string>
+    <string name="library_detail">课程、交互图解、公式和内置 Python 环境已保存在本机。源码链接及外部网站仍需联网。\n\n内容版本：%1$s\nApp 版本：%2$s</string>
+    <string name="checking">正在检查新内容…</string><string name="latest">资料库已是最新版本</string><string name="offline_check">暂时无法检查更新，本地课程仍可正常阅读。</string>
+    <string name="new_content">发现新内容 · %1$s MB</string><string name="download">下载</string><string name="downloading">正在保存离线内容… %1$d%%</string><string name="update_ready">新版资料库已保存到本机</string><string name="apply_update">打开新版</string>
+    <string name="update_failed">新版未能保存，继续使用当前资料库。</string><string name="shell_update">新内容需要更高版本 APK，当前课程仍可使用。</string>
+    <string name="load_failed">这一版本暂时无法打开</string><string name="recovery">可以返回安装包内置的资料库，继续学习。</string><string name="retry">重新打开</string><string name="restore">恢复内置资料库</string><string name="download_wifi">连接 Wi-Fi，或点击下载，将新版资料库保存到本机。</string>
+</resources>
