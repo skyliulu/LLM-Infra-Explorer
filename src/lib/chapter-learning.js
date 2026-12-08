@@ -24,8 +24,9 @@ export const LEARNING_PATHS = {
   mooncake:{before:[topic('radixcache','radix-hicache','前缀复用与分层缓存','Prefix reuse and tiered caches'),kv],next:'cachearch'},
   parallel:{before:[inference],next:'dpattention'},
   dpattention:{before:[topic('parallel','parallelstrategies-1','多卡并行与 GPU 映射','Parallelism and GPU mapping')],next:'commcollective'},
-  commcollective:{before:[topic('parallel','parallelstrategies-1','多卡并行与 GPU 映射','Parallelism and GPU mapping')],next:'scheduler'},
-  scheduler:{before:[inference,kv],next:'pdrouter'},
+  commcollective:{before:[topic('parallel','parallelstrategies-1','多卡并行与 GPU 映射','Parallelism and GPU mapping')],next:'modelloading'},
+  modelloading:{before:[topic('modelarch','modelarch-overview','模型结构与参数','Model structure and parameters'),topic('quantization','quant-numeric','权重格式与精度','Weight formats and precision'),topic('parallel','parallelstrategies-1','参数并行布局','Parallel parameter layouts')],next:'scheduler'},
+  scheduler:{before:[inference,kv,topic('modelloading','modelloading-ready','从模型加载到服务就绪','From model loading to service readiness')],next:'pdrouter'},
   pdrouter:{before:[
     topic('scheduler','sched-chunk','连续批处理与 Chunked Prefill 预算','Continuous batching and chunked prefill'),
     topic('radixcache','radix-hicache','前缀复用与分层缓存','Prefix reuse and tiered caches'),
