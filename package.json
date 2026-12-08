@@ -39,7 +39,8 @@
     "check:modelarch": "node scripts/check-model-architecture.mjs",
     "check:ffn": "node scripts/check-ffn.mjs",
     "check:rope-types": "node scripts/check-rope-types.mjs",
-    "check:transformerlab": "node scripts/check-transformer-lab.mjs"
+    "check:transformerlab": "node scripts/check-transformer-lab.mjs",
+    "check:modelloading": "node scripts/check-model-loading.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

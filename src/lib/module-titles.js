@@ -1,6 +1,7 @@
 // Stable English index labels, independent of the content language.
 export const MODULE_LABELS = {
   llm: 'LLM Inference',
+  modelloading: 'Model Loading',
   modelarch: 'Model Architecture',
   transformerlab: 'Transformer Lab',
   attention: 'Attention',
