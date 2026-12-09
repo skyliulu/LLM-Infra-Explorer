@@ -1,9 +1,12 @@
 name: Build Android APK
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['android/**', 'scripts/*android*', 'scripts/*mobile*', 'src/**', 'public/**', 'package*.json', '.github/workflows/android*.yml']
   push:
     branches: [main]
-    paths: ['android/**', 'scripts/*mobile*', 'scripts/prepare-android.mjs', 'src/**', 'public/**', 'package*.json', '.github/workflows/android.yml']
+    paths: ['android/**', 'scripts/*android*', 'scripts/*mobile*', 'src/**', 'public/**', 'package*.json', '.github/workflows/android*.yml']
 permissions:
   contents: read
 jobs:
@@ -20,12 +23,27 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - run: npm ci
       - run: npm run android:prepare
       - run: node scripts/check-mobile-bundle.mjs
+      - run: node scripts/check-android-release.mjs
       - run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
         working-directory: android
+      - name: Verify release packaging using a temporary QA signature
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/llm-infra-qa.jks
+          ANDROID_KEYSTORE_PASSWORD: qa-build-password
+          ANDROID_KEY_ALIAS: qa
+          ANDROID_KEY_PASSWORD: qa-build-password
+        run: |
+          keytool -genkeypair -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -alias qa -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Temporary CI QA' -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD
+          android/gradlew -p android --no-daemon assembleRelease
+          export ANDROID_EXPECTED_CERT_SHA256="$(keytool -exportcert -keystore "$ANDROID_KEYSTORE_PATH" -alias qa -storepass:env ANDROID_KEYSTORE_PASSWORD | sha256sum | cut -d' ' -f1)"
+          node scripts/android-release.mjs bundle
+          rm -f -- "$ANDROID_KEYSTORE_PATH"
       - uses: actions/upload-artifact@v4
         with:
           name: llm-infra-android-test-apk
