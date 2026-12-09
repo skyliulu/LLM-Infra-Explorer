@@ -1,4 +1,6 @@
 import PracticeBridge from './transformer-lab/PracticeBridge';
+import {usePhoneLayout} from './diagram/DiagramViewport';
+import PhoneResidual from './model-architecture/PhoneResidual';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {X} from 'lucide-react';
 import {ArrowDown,ArrowRight,DiagramConnector} from './diagram/DiagramArrow';
@@ -23,6 +25,8 @@ function TensorShape({depth,rows,t}){
  return <div className="ma-tensor-shape"><MathFormula>{'H_{'+depth+'}:'+rows+'\\times7168'}</MathFormula><div className="ma-plane-wrap"><span className="ma-row-axis"><span>{t('tokenRows')} {rows}</span></span><div className="ma-tensor-plane" data-depth={depth%3}>{Array.from({length:rows*5},(_,i)=><i key={i} data-row={Math.floor(i/5)}>{i%5===4?'⋯':null}</i>)}</div></div><span className="ma-column-axis"><span>{t('featureColumns')} 7168</span></span></div>;
 }
 function Residual({children,t,onExplain}){
+ const phone=usePhoneLayout();
+ if(phone)return <PhoneResidual t={t} onExplain={onExplain}>{children}</PhoneResidual>;
  return <div className="ma-residual"><span className="ma-residual-label">{t('residual')}</span><div className="ma-transform"><DiagramConnector className="ma-norm-inlet" length={25}/>{children}</div><DiagramConnector length={24}/><ArrowDown className="ma-shortcut-arrow" size={17} aria-hidden="true"/><button type="button" className="ma-add" aria-label={t('residualTitle')} onClick={onExplain}><b>+</b><span>{t('add')}</span></button></div>;
 }
 export default function ModelArchitecture(){

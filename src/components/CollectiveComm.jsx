@@ -1,3 +1,4 @@
+import DiagramViewport from './diagram/DiagramViewport';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import ChapterIcon from './ChapterIcon';
@@ -233,9 +234,9 @@ export default function CollectiveComm() {
           </div>
 
           <div className="cc-algo-grid">
-            <div className="cc-svg-wrap">
+            <DiagramViewport className="cc-svg-wrap">
               <CommAlgoSvg algo={config.algo} t={t} />
-            </div>
+            </DiagramViewport>
 
             <div className="cc-alpha-box">
               <div className="cc-ctrl-label" style={{ marginBottom: 4 }}>
@@ -370,9 +371,9 @@ export default function CollectiveComm() {
           </div>
 
           <div className="cc-rdma-grid">
-            <div className="cc-svg-wrap">
+            <DiagramViewport className="cc-svg-wrap">
               <RdmaPathSvg rdmaMode={config.rdmaMode} t={t} />
-            </div>
+            </DiagramViewport>
 
             <div className="cc-alpha-box">
               <div className="cc-kpis-2">

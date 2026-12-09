@@ -1,0 +1,804 @@
+[
+  {
+    "route": "modelloading",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 7,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "llm",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "attention",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 13,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "rope",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 11,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "transformerlab",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "modelarch",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 7,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "ffn",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 9,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "gpucudagraph",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [
+      {
+        "svg": 211,
+        "sw": 223,
+        "w": 223
+      },
+      {
+        "svg": 207,
+        "sw": 219,
+        "w": 219
+      },
+      {
+        "svg": 207,
+        "sw": 219,
+        "w": 219
+      },
+      {
+        "svg": 207,
+        "sw": 219,
+        "w": 219
+      }
+    ],
+    "headings": 7,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "parallel",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 3,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "flash",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 4,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "sparseattn",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "cachearch",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "flashdecode",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 3,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "speculative",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 4,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "quantization",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 4,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "pagedkv",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [
+      {
+        "svg": 233,
+        "sw": 245,
+        "w": 245
+      },
+      {
+        "svg": 291,
+        "sw": 303,
+        "w": 303
+      },
+      {
+        "svg": 233,
+        "sw": 245,
+        "w": 245
+      }
+    ],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "engram",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "radixcache",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [
+      {
+        "svg": 229,
+        "sw": 229,
+        "w": 229
+      }
+    ],
+    "headings": 3,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "mooncake",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 4,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "dpattention",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 2,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "commcollective",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [
+      {
+        "svg": 0,
+        "sw": 245,
+        "w": 245
+      },
+      {
+        "svg": 0,
+        "sw": 245,
+        "w": 245
+      }
+    ],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "scheduler",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [
+      {
+        "svg": 233,
+        "sw": 245,
+        "w": 245
+      },
+      {
+        "svg": 269,
+        "sw": 281,
+        "w": 281
+      }
+    ],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "pdrouter",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [
+      {
+        "svg": 260,
+        "sw": 272,
+        "w": 272
+      },
+      {
+        "svg": 233,
+        "sw": 245,
+        "w": 245
+      }
+    ],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "structuredoutput",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [
+      {
+        "svg": 233,
+        "sw": 245,
+        "w": 245
+      },
+      {
+        "svg": 207,
+        "sw": 219,
+        "w": 219
+      },
+      {
+        "svg": 233,
+        "sw": 245,
+        "w": 245
+      }
+    ],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "vlmvision",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [
+      {
+        "svg": 233,
+        "sw": 245,
+        "w": 245
+      },
+      {
+        "svg": 207,
+        "sw": 219,
+        "w": 219
+      },
+      {
+        "svg": 207,
+        "sw": 219,
+        "w": 219
+      },
+      {
+        "svg": 207,
+        "sw": 219,
+        "w": 219
+      }
+    ],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "epdserving",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [
+      {
+        "svg": 233,
+        "sw": 245,
+        "w": 245
+      },
+      {
+        "svg": 253,
+        "sw": 265,
+        "w": 265
+      }
+    ],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "diffusiondit",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [
+      {
+        "svg": 251,
+        "sw": 251,
+        "w": 251
+      },
+      {
+        "svg": 225,
+        "sw": 225,
+        "w": 225
+      },
+      {
+        "svg": 251,
+        "sw": 251,
+        "w": 251
+      }
+    ],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "linearattn",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "deepinfer",
+    "viewport": 320,
+    "cw": 305,
+    "diagrams": [],
+    "headings": 8,
+    "katexErrors": 0,
+    "sw": 305
+  },
+  {
+    "route": "modelloading",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 7,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "llm",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "attention",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 13,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "rope",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 11,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "transformerlab",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "modelarch",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 7,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "ffn",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 9,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "gpucudagraph",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [
+      {
+        "svg": 281,
+        "sw": 293,
+        "w": 293
+      },
+      {
+        "svg": 277,
+        "sw": 289,
+        "w": 289
+      },
+      {
+        "svg": 277,
+        "sw": 289,
+        "w": 289
+      },
+      {
+        "svg": 277,
+        "sw": 289,
+        "w": 289
+      }
+    ],
+    "headings": 7,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "parallel",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 3,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "flash",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 4,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "sparseattn",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "cachearch",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "flashdecode",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 3,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "speculative",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 4,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "quantization",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 4,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "pagedkv",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      },
+      {
+        "svg": 291,
+        "sw": 303,
+        "w": 303
+      },
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      }
+    ],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "engram",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "radixcache",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [
+      {
+        "svg": 299,
+        "sw": 299,
+        "w": 299
+      }
+    ],
+    "headings": 3,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "mooncake",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 4,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "dpattention",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 2,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "commcollective",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [
+      {
+        "svg": 0,
+        "sw": 315,
+        "w": 315
+      },
+      {
+        "svg": 0,
+        "sw": 315,
+        "w": 315
+      }
+    ],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "scheduler",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      },
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      }
+    ],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "pdrouter",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      },
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      }
+    ],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "structuredoutput",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      },
+      {
+        "svg": 277,
+        "sw": 289,
+        "w": 289
+      },
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      }
+    ],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "vlmvision",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      },
+      {
+        "svg": 277,
+        "sw": 289,
+        "w": 289
+      },
+      {
+        "svg": 277,
+        "sw": 289,
+        "w": 289
+      },
+      {
+        "svg": 277,
+        "sw": 289,
+        "w": 289
+      }
+    ],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "epdserving",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      },
+      {
+        "svg": 303,
+        "sw": 315,
+        "w": 315
+      }
+    ],
+    "headings": 5,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "diffusiondit",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [
+      {
+        "svg": 321,
+        "sw": 321,
+        "w": 321
+      },
+      {
+        "svg": 295,
+        "sw": 295,
+        "w": 295
+      },
+      {
+        "svg": 321,
+        "sw": 321,
+        "w": 321
+      }
+    ],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "linearattn",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 6,
+    "katexErrors": 0,
+    "sw": 375
+  },
+  {
+    "route": "deepinfer",
+    "viewport": 390,
+    "cw": 375,
+    "diagrams": [],
+    "headings": 8,
+    "katexErrors": 0,
+    "sw": 375
+  }
+]

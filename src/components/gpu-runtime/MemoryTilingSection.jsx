@@ -1,3 +1,4 @@
+import DiagramViewport from '../diagram/DiagramViewport';
 import React, { useEffect, useState } from 'react';
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { MEM_VIEWS } from './model';
@@ -157,9 +158,9 @@ export default function MemoryTilingSection({ config, mem, update, t }) {
           )}
 
           {/* Dynamic 4-Step Coalescing / Tiling Dataflow SVG */}
-          <div className="gr-svg-wrap gr-mem-canvas">
+          <DiagramViewport className="gr-svg-wrap gr-mem-canvas">
             <MemoryDataflowSvg mem={mem} step={step} t={t} />
-          </div>
+          </DiagramViewport>
 
           <div className={`gr-ws-narr ${isWarnState && step >= 3 ? 'stall' : ''}`} data-testid="gpu-mem-narr">
             <strong>Step {step}/{maxStep}</strong>
