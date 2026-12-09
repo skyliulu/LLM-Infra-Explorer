@@ -25,6 +25,8 @@
 
 ## 发布首版
 
+本仓库的 `android-v1.0.0` 已发布，APK、标签和签名配置在 main 恢复到 #25 后保留。重新审核、合并发布配置不会重发 1.0.0。不要重复创建或移动该标签，也不要覆盖其资产；下次外壳发版应按“后续发版”提升版本。以下首版步骤供尚无任何正式 Release 的仓库首次配置时使用。
+
 1. 通过 PR 合并 Android CI 修复与 Release 配置。代码不直接推送 main/master。
 2. 确认 main 中 `android/version.json` 为 `versionName: 1.0.0`、`versionCode: 1`。
 3. 在合并后的 main 提交创建并推送版本标签：
