@@ -19,6 +19,8 @@ cd android
 
 ## 正式 APK 与固定下载入口
 
+管理员首次接手时，可直接按 [Android 发版操作单](../docs/android/release-operator.md) 操作。
+
 [下载最新正式 APK](https://github.com/skyliulu/LLM-Infra-Explorer/releases/latest/download/LLM-Infra-Explorer.apk)。首次成功发布后入口生效；每个正式 Release 都包含同名 APK、`SHA256SUMS` 和 `LLM-Infra-Explorer-release.json`。Release 不受 Actions artifact 的 30 天保留期限制。
 
 `Publish Android Release` 在推送 `android-v1.0.0` 这样的正式版本标签时运行；也可从 main 手动运行，填写已经存在的标签。标签必须能从 main 追溯，且与 `android/version.json` 中的 `versionName` 完全一致。新正式版的 `versionCode` 必须高于上一版，签名必须匹配 `android/signing-certificate.sha256` 和上一版证书。
