@@ -2,9 +2,11 @@
 
 **[Open the Workbench ↗](https://skyliulu.github.io/LLM-Infra-Explorer/)** · [English](./README.md) · [简体中文](./README.zh-CN.md)
 
-React · Vite · Interactive matrices · Step-by-step execution · AGPL-3.0
+**Android（8.0+）：[下载最新版 APK](https://github.com/skyliulu/LLM-Infra-Explorer/releases/latest/download/LLM-Infra-Explorer.apk)** · [发布记录](https://github.com/skyliulu/LLM-Infra-Explorer/releases/latest) · [离线阅读与发布配置](./android/README.md)
 
-**Android：** [下载最新版 APK](https://github.com/skyliulu/LLM-Infra-Explorer/releases/latest/download/LLM-Infra-Explorer.apk) · [离线阅读与发布配置](./android/README.md)。首次发布正式签名的 Android Release 后，下载入口生效。
+内置完整离线课程，无网络时也能阅读；联网后可在 App 内下载课程更新。
+
+React · Vite · Interactive matrices · Step-by-step execution · AGPL-3.0
 
 **让大模型基础设施看得见。** 追踪执行，检查张量与显存，理解各个组件如何组成完整系统。
 
