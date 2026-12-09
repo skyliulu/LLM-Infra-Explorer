@@ -1,7 +1,4 @@
 plugins { id 'com.android.application' }
-def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('version.json'))
-def signingEnv = ['ANDROID_KEYSTORE_PATH', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD']
-def hasReleaseSigning = signingEnv.every { System.getenv(it)?.trim() }
 android {
     namespace 'io.llminfra.explorer'
     compileSdk 35
@@ -9,38 +6,15 @@ android {
         applicationId 'io.llminfra.explorer'
         minSdk 26
         targetSdk 35
-        versionCode(appVersion.versionCode as int)
-        versionName appVersion.versionName
+        versionCode 1
+        versionName '1.0.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         buildConfigField 'String', 'CONTENT_URL', '"' + (project.findProperty('contentUrl') ?: 'https://skyliulu.github.io/LLM-Infra-Explorer/') + '"'
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    signingConfigs {
-        if (hasReleaseSigning) {
-            release {
-                storeFile file(System.getenv('ANDROID_KEYSTORE_PATH'))
-                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
-            }
-        }
-    }
-    buildTypes {
-        release {
-            minifyEnabled false
-            if (hasReleaseSigning) signingConfig signingConfigs.release
-        }
-    }
+    buildTypes { release { minifyEnabled false } }
     androidResources { noCompress 'wasm', 'whl' }
-}
-tasks.configureEach {
-    if (name == 'preReleaseBuild') {
-        doFirst {
-            if (!hasReleaseSigning) throw new GradleException('Release signing is missing. Set ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD; see android/README.md.')
-            if (!file(System.getenv('ANDROID_KEYSTORE_PATH')).isFile()) throw new GradleException('Release keystore file does not exist.')
-        }
-    }
 }
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'

@@ -4,8 +4,6 @@
 
 React · Vite · Interactive matrices · Step-by-step execution · AGPL-3.0
 
-**Android:** [Download latest APK](https://github.com/skyliulu/LLM-Infra-Explorer/releases/latest/download/LLM-Infra-Explorer.apk) · [Offline reading and release setup](./android/README.md). The download becomes available after the first signed Android Release is published.
-
 **Make LLM infrastructure visible.** Trace execution, inspect tensors and memory, and see how the whole system fits together.
 
 | See the system | Open the microscope | Follow execution |
