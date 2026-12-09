@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/package-mobile.mjs",
     "android:prepare": "npm run build && node scripts/prepare-android.mjs",
+    "check:android-release": "node scripts/check-android-release.mjs && node scripts/android-release.mjs check",
     "preview": "vite preview",
     "check:parallel": "node scripts/check-parallel-strategies.mjs",
     "check:flash": "node scripts/check-flash-attention.mjs",

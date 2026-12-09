@@ -2,6 +2,10 @@
 
 **[Open the Workbench ↗](https://skyliulu.github.io/LLM-Infra-Explorer/)** · [English](./README.md) · [简体中文](./README.zh-CN.md)
 
+**Android (8.0+): [Download latest APK](https://github.com/skyliulu/LLM-Infra-Explorer/releases/latest/download/LLM-Infra-Explorer.apk)** · [Releases](https://github.com/skyliulu/LLM-Infra-Explorer/releases/latest) · [Offline reading and release setup](./android/README.md)
+
+Courses are bundled for offline reading. When online, download course updates from within the app.
+
 React · Vite · Interactive matrices · Step-by-step execution · AGPL-3.0
 
 **Make LLM infrastructure visible.** Trace execution, inspect tensors and memory, and see how the whole system fits together.

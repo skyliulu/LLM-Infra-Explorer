@@ -8,3 +8,6 @@ android/local.properties
 android/app/src/main/assets/site/
 *.keystore
 *.jks
+*.p12
+*.pfx
+android/signing.json
