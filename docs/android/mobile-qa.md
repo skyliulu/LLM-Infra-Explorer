@@ -42,6 +42,13 @@ Owner 在实际 390px 页面从 Model Loading 第一屏连续读到源码和页�
 
 原生性能修改必须安装新 APK。已下载并启用的旧课程不会因 APK 升级被删除；本地预览时可断网后选“更多 → 使用内置版本”加载本次布局。正式合并并发布网页后，也可正常检查、下载并打开新课程。此分支只准备待审代码与签名预览包，不合并、不创建正式 Release、不移动固定下载入口。
 
+## 本地签名预览构建
+
+- 代码提交：`cf3ff51c9dc3ce24cd5a4a523d7b663aee1fd84f`；内容包：`724b0ecbf295bff5b62c`，176 个文件。
+- APK：1.0.1 / 2，20,272,544 bytes；SHA256：`da7e250c00f8cbf72cb4ba24797ea40de09e8c8e7290ed196992eab22c36089e`。
+- `android:prepare`、5 项 JVM 测试、`lintRelease`、`assembleRelease` 与实际 APK 签名/包名/版本校验通过；最终包覆盖安装成功。公开元数据见 [preview-release.json](mobile-evidence/preview-release.json)。
+- 原生启动、滚动与显示开关截图来自此前内容包 `af610fe2cf43895e4acc` 的同一原生实现预检。最终内容另通过上面的生产渲染复查；最终包安装后 Mac 锁屏，尚未重复其原生界面检查。
+
 ![手机加载与 rank 结果](mobile-evidence/after-loading-rank-390.jpg)
 ![手机通信全图](mobile-evidence/after-ring-390.jpg)
 ![桌面保持大图](mobile-evidence/desktop-loading-1440.jpg)
