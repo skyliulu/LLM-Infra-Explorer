@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/package-mobile.mjs",
+    "android:prepare": "npm run build && node scripts/prepare-android.mjs",
     "preview": "vite preview",
     "check:parallel": "node scripts/check-parallel-strategies.mjs",
     "check:flash": "node scripts/check-flash-attention.mjs",

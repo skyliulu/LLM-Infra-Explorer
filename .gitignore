@@ -2,3 +2,9 @@ node_modules
 dist
 .DS_Store
 screenshots/
+android/.gradle/
+android/**/build/
+android/local.properties
+android/app/src/main/assets/site/
+*.keystore
+*.jks
