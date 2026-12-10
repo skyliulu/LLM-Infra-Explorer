@@ -47,7 +47,27 @@ Owner 在实际 390px 页面从 Model Loading 第一屏连续读到源码和页�
 - 代码提交：`cf3ff51c9dc3ce24cd5a4a523d7b663aee1fd84f`；内容包：`724b0ecbf295bff5b62c`，176 个文件。
 - APK：1.0.1 / 2，20,272,544 bytes；SHA256：`da7e250c00f8cbf72cb4ba24797ea40de09e8c8e7290ed196992eab22c36089e`。
 - `android:prepare`、5 项 JVM 测试、`lintRelease`、`assembleRelease` 与实际 APK 签名/包名/版本校验通过；最终包覆盖安装成功。公开元数据见 [preview-release.json](mobile-evidence/preview-release.json)。
-- 原生启动、滚动与显示开关截图来自此前内容包 `af610fe2cf43895e4acc` 的同一原生实现预检。最终内容另通过上面的生产渲染复查；最终包安装后 Mac 锁屏，尚未重复其原生界面检查。
+- 原生预检最初使用内容包 `af610fe2cf43895e4acc`；下方新增 2026-12-10 对最终内容包 `724b0ecbf295bff5b62c` 的实际 APK 界面复查，取代原先“Mac 锁屏未复查”的状态。APK 未重建、未替换。
+
+## 2026-12-10 最终 APK 界面复查
+
+在隔离设备 LLMInfraReleaseQA 上执行。Android 15 ARM64、WebView 124、host GPU、关闭 Vulkan；设备为 1080 × 2400 / 420 dpi，原始窗口截图为 776 × 1782。版本菜单实际显示 App 1.0.1、内容包 `724b0ecbf295bff5b62c`、Rendering: Smooth，与上方签名预览包一致。
+
+| 实际操作 | 观察结果 | 最终 APK 截图 |
+| --- | --- | --- |
+| 飞行模式、网络不可用时冷启动 | 首页和 29 章目录完整显示，可离线进入课程 | [断网状态](mobile-evidence/final-apk-offline.jpg)、[首页](mobile-evidence/final-apk-home.jpg)、[版本与内容 ID](mobile-evidence/final-apk-version.jpg) |
+| 首页连续向下 3 次、反向 3 次滑动 | 到达章节页尾并返回首页，正文、卡片和固定导航完整显示，未观察到残影或正文遮挡 | [连续滑动后](mobile-evidence/final-apk-scroll.jpg) |
+| Q 读取、切分、拷贝，选择 rank 4 | 随屏控制保留；就近结果显示本地形状 `[768, 7168]`、10.5 MiB，选中卡片不被工具栏遮住 | [Q / rank 4](mobile-evidence/final-apk-q-rank4.jpg) |
+| E56 拷贝，分别选择 rank 4 与 rank 1 | rank 4 跳过设备写入，0 MiB 且无伪造本地槽位；rank 1 接收，packed 形状 `[3072, 1792]`，含 scale 共 5.578125 MiB | [非归属 rank](mobile-evidence/final-apk-expert-skipped.jpg)、[归属 rank](mobile-evidence/final-apk-expert-rank1.jpg) |
+| 加载自动播放 | 从 17/24 继续到 24/24 自动停止，Embedding 落点和加载后处理显示正常 | [播放结束](mobile-evidence/final-apk-loading-complete.jpg) |
+| 启动自动播放、延迟 rank 3 回报、恢复并继续 | 16 rank 资源矩阵纵向显示；延迟时节点 0 为 7/8 且 HTTP 未监听；恢复后 8/8、服务 Up | [资源矩阵](mobile-evidence/final-apk-startup-matrix.jpg)、[等待回报](mobile-evidence/final-apk-delayed-rank.jpg)、[恢复 Up](mobile-evidence/final-apk-service-up.jpg) |
+| Ring 全图、150% 放大后水平拖动、点全图、切换双树 | 默认四卡环完整入屏；放大只在图示区域拖动，返回 100%；双树上下排列、节点全宽可见 | [四卡环](mobile-evidence/final-apk-ring.jpg)、[双树](mobile-evidence/final-apk-trees.jpg) |
+| 中文浅色 / 英文深色；横屏后返回竖屏 | 文案、连线与画布可见；横屏重排后能恢复手机纵向布局，未观察到崩溃或空白 | [英文深色](mobile-evidence/final-apk-trees-dark-en.jpg) |
+| Smooth → Compatibility | 菜单切换生效，出现 Compatibility 提示，双树正文仍完整显示 | 已现场观察；切换后未保存额外截图 |
+
+以上 14 张截图均为最终 APK 的原始截图，没有重新绘制；文件哈希与 APK 身份见 [截图清单](mobile-evidence/final-apk-screenshots.json)。本次仅补证据，不修改应用代码或发布包。上一轮代码 CI 见 [Build Android APK](https://github.com/skyliulu/LLM-Infra-Explorer/actions/runs/48341180787)。
+
+显示偏好的跨进程持久化检查在 Codex 更新重启时被中断，随后界面控制工具未恢复，模拟器进程也已退出；不能将该项记为通过。最终包从 Compatibility 切回 Smooth 也未在本轮复测（前一预检的同一原生实现曾验证双向切换）。后续恢复工具后，从重启 App → 版本菜单确认 Compatibility → 切回 Smooth 继续即可。此限制不替代三星实体机性能测试；本轮仍没有 FPS、功耗或全部章节分支的真机测量。
 
 ![手机加载与 rank 结果](mobile-evidence/after-loading-rank-390.jpg)
 ![手机通信全图](mobile-evidence/after-ring-390.jpg)
