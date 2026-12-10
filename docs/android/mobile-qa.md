@@ -67,7 +67,24 @@ Owner 在实际 390px 页面从 Model Loading 第一屏连续读到源码和页�
 
 以上 14 张截图均为最终 APK 的原始截图，没有重新绘制；文件哈希与 APK 身份见 [截图清单](mobile-evidence/final-apk-screenshots.json)。本次仅补证据，不修改应用代码或发布包。上一轮代码 CI 见 [Build Android APK](https://github.com/skyliulu/LLM-Infra-Explorer/actions/runs/48341180787)。
 
-显示偏好的跨进程持久化检查在 Codex 更新重启时被中断，随后界面控制工具未恢复，模拟器进程也已退出；不能将该项记为通过。最终包从 Compatibility 切回 Smooth 也未在本轮复测（前一预检的同一原生实现曾验证双向切换）。后续恢复工具后，从重启 App → 版本菜单确认 Compatibility → 切回 Smooth 继续即可。此限制不替代三星实体机性能测试；本轮仍没有 FPS、功耗或全部章节分支的真机测量。
+显示偏好的跨进程持久化检查曾在 Codex 更新重启时中断；下面的原生自动化补测已完成重启保留和切回 Smooth，取代该项待验证状态。三星实体机 FPS、功耗和全部章节分支的真机测量仍未执行。
+
+## 显示偏好重启与流畅模式补测（2026-12-10）
+
+桌面界面控制工具仍未恢复，改用独立的 Android 平台 instrumentation 探针，在同一隔离模拟器操作发布包的实际菜单。探针在自身包内运行，只通过系统 UI 自动化操作目标应用；没有修改、重新构建或替换签名 APK。已安装 APK 的 SHA256 校验仍为 `da7e250c00f8cbf72cb4ba24797ea40de09e8c8e7290ed196992eab22c36089e`，原生窗口同时确认 App 1.0.1 和内容 ID `724b0ecbf295bff5b62c`。全程保持飞行模式。
+
+| 操作 | 实际结果 | 原始截图 |
+| --- | --- | --- |
+| 通过更多菜单选 Compatibility，读取离线版本窗口 | PID 3691，窗口显示 Rendering: Compatibility | [重启前](mobile-evidence/rendering-preferences/rendering-compatibility-before-restart.png) |
+| 强制结束应用进程后重新启动 | 旧进程退出，PID 3691 → 3856；`LaunchState: COLD`，仍显示 Compatibility | [重启后保留](mobile-evidence/rendering-preferences/rendering-compatibility-after-restart.png) |
+| 更多菜单选择 Use smooth rendering | 同一 PID 3856，窗口显示 Smooth，菜单反向选项变为 Use compatibility rendering (slower) | [切换入口](mobile-evidence/rendering-preferences/rendering-compatibility-menu.png)、[切回 Smooth](mobile-evidence/rendering-preferences/rendering-smooth-switched.png)、[反向菜单](mobile-evidence/rendering-preferences/rendering-smooth-menu.png) |
+| 再次结束应用进程并重新启动 | PID 3856 → 3978；`LaunchState: COLD`，仍显示 Smooth；关闭窗口后首页完整显示 | [Smooth 重启保留](mobile-evidence/rendering-preferences/rendering-smooth-after-restart.png)、[最终首页](mobile-evidence/rendering-preferences/rendering-smooth-home.png) |
+
+结果为通过，模式序列为 Compatibility → Compatibility → Smooth → Smooth。首次启动还记录了探针准备阶段 PID 3496 → 3691 的冷启动。机器可读结果见 [result.json](mobile-evidence/rendering-preferences/result.json)、[原生执行输出](mobile-evidence/rendering-preferences/instrumentation.txt)；7 张 1080 × 2400 设备原始 PNG 的尺寸与 SHA256 见 [manifest.json](mobile-evidence/rendering-preferences/manifest.json)。复测入口和依赖见 [android/qa](../../android/qa/README.md)。
+
+Owner 逐张打开截图，沿 Compatibility 版本窗口 → 重启后同一偏好 → 切回流畅的菜单 → Smooth 窗口 → 反向菜单 → 再次冷启动后的 Smooth 窗口 → 关闭窗口后的首页复核。文字、版本身份和菜单方向一致，首页内容完整，最终保留 Smooth。没有新增课程布局或教学内容，因此沿用上方已执行的完整阅读验收。
+
+探针校准阶段遇到过无障碍树找不到 WebView 首页计数、以及截图早于弹窗呈现的问题：前者改为只断言本次原生偏好目标，首页由实际截图人工复核；后者增加窗口稳定等待和 1.5 秒呈现等待。上表和目录仅保存最终通过且已人工检查的那次运行。该结果证明模拟器中的偏好与界面行为，不是三星实体机流畅度测量。PR #29 保持待审，未合并、未发布新 APK。
 
 ![手机加载与 rank 结果](mobile-evidence/after-loading-rank-390.jpg)
 ![手机通信全图](mobile-evidence/after-ring-390.jpg)
