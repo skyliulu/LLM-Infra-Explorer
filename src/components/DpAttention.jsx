@@ -703,16 +703,16 @@ const DpAttentionVisualizer = () => {
               </div>
             )}
             <div className="relative pb-4 flex flex-col items-start justify-start flex-1 overflow-x-auto overflow-y-hidden">
-               <div className="mb-2 flex w-full items-center justify-end gap-1 text-[10px] font-semibold text-slate-400 xl:hidden">
+               <div className="mb-2 hidden md:flex w-full items-center justify-end gap-1 text-[10px] font-semibold text-slate-400 xl:hidden">
                  <GripHorizontal size={13} /> {t('scrollHint')}
                </div>
 
-               <div className="mb-4 grid w-full min-w-[520px] grid-cols-[minmax(150px,1fr)_auto] items-center gap-2 px-1">
+               <div className="mb-4 grid w-full md:min-w-[520px] grid-cols-1 md:grid-cols-[minmax(150px,1fr)_auto] items-center gap-2 px-1">
                  <div className="flex min-w-0 items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500 shadow-sm">
                    <Layers size={14} /> {t('modelView')}
                  </div>
 
-                 <div className="grid shrink-0 grid-cols-3 gap-1">
+                 <div className="grid shrink-0 grid-cols-2 md:grid-cols-3 gap-1">
                    {[
                      [String.raw`B`, 'dimB'],
                      [snapshot.workload.hasBarrierStall ? String.raw`T_q=2048/1` : String.raw`T_q=1`, 'dimQuery'],
@@ -727,11 +727,11 @@ const DpAttentionVisualizer = () => {
                    ))}
                  </div>
                </div>
-               <p className="mb-3 w-full min-w-[520px] px-1 text-[10px] leading-relaxed text-slate-500">{t('dimExtraNote')}</p>
+               <p className="mb-3 w-full md:min-w-[520px] px-1 text-[10px] leading-relaxed text-slate-500">{t('dimExtraNote')}</p>
 
                {/* Swimlanes Container */}
                <div className="w-full flex-1">
-                 <div className="relative flex h-full min-w-[520px] flex-col gap-2 px-1">
+                 <div className="relative flex h-full md:min-w-[520px] flex-col gap-2 px-1">
 
                    {/* Global Request Queue */}
                    <div className="w-full flex flex-col items-center mb-2">

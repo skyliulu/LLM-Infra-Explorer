@@ -1,0 +1,510 @@
+[
+  {
+    "id": "modelloading",
+    "wide": [
+      {
+        "cls": "ml-tensor-table-wrap",
+        "sw": 420,
+        "title": "发布包：文件、张量与实现类",
+        "w": 306
+      },
+      {
+        "cls": "ml-budget-table",
+        "sw": 520,
+        "title": "先认识 Kimi K3，再看引擎如何构造它",
+        "w": 301
+      },
+      {
+        "cls": "ml-precision-table",
+        "sw": 570,
+        "title": "Safetensors：目录和数值装在同一个文件",
+        "w": 301
+      },
+      {
+        "cls": "ml-map-scroll",
+        "sw": 1080,
+        "title": "一张图：从发布文件到 16 张 H20 3e",
+        "w": 306
+      },
+      {
+        "cls": "ml-startup-scroll",
+        "sw": 920,
+        "title": "从启动命令到可以接请求",
+        "w": 323
+      }
+    ]
+  },
+  {
+    "id": "llm",
+    "wide": [
+      {
+        "cls": "font-mono text-[10px] md:text-xs xl:text-sm overflow-x-auto bg-[#0d1117] p-4 rounded-lg border border-slate-800 flex-1 leading-relaxed",
+        "sw": 516,
+        "w": 299
+      }
+    ]
+  },
+  {
+    "id": "attention",
+    "wide": []
+  },
+  {
+    "id": "rope",
+    "wide": []
+  },
+  {
+    "id": "transformerlab",
+    "wide": [
+      {
+        "cls": "tl-pipeline-scroll",
+        "sw": 720,
+        "title": "最后真正组装的工程 NumPy 前向练习",
+        "w": 325
+      },
+      {
+        "cls": "tl-filetree",
+        "sw": 1132,
+        "title": "输入、输出与必须保留的约定",
+        "w": 334
+      }
+    ]
+  },
+  {
+    "id": "modelarch",
+    "wide": [
+      {
+        "cls": "ma-backbone-scroll",
+        "sw": 1112,
+        "title": "DeepSeek-V3：一条主干，61 个顺序堆叠的 Block",
+        "w": 292
+      },
+      {
+        "cls": "ma-comparison-scroll",
+        "sw": 1002,
+        "title": "Dense 和 MoE：区别在 FFN 的组织方式",
+        "w": 310
+      }
+    ]
+  },
+  {
+    "id": "ffn",
+    "wide": []
+  },
+  {
+    "id": "gpucudagraph",
+    "wide": [
+      {
+        "cls": "gr-svg-wrap gr-ov-canvas",
+        "sw": 632,
+        "title": "GPU 整体架构：整卡组织、SM 结构与执行映射",
+        "w": 293
+      },
+      {
+        "cls": "gr-svg-wrap gr-ws-canvas",
+        "sw": 572,
+        "title": "SM 并发机制：Warp 延迟隐藏与 Occupancy 约束",
+        "w": 289
+      },
+      {
+        "cls": "gr-svg-wrap gr-mem-canvas",
+        "sw": 552,
+        "title": "存储层级、访存合并与 Tensor Core 分块数据流",
+        "w": 289
+      },
+      {
+        "cls": "gr-tracks",
+        "sw": 544,
+        "title": "CPU 发射墙与 CUDA Graph 捕获",
+        "w": 291
+      },
+      {
+        "cls": "gr-arch-canvas",
+        "sw": 512,
+        "title": "NVIDIA GPU 架构代际演进：从 Volta 到 Blackwell / Rubin",
+        "w": 289
+      }
+    ]
+  },
+  {
+    "id": "parallel",
+    "wide": []
+  },
+  {
+    "id": "flash",
+    "wide": [
+      {
+        "cls": "space-y-2 overflow-x-auto pb-2",
+        "sw": 544,
+        "title": " 真实计算流水线",
+        "w": 321
+      }
+    ]
+  },
+  {
+    "id": "sparseattn",
+    "wide": [
+      {
+        "cls": "am-scroll",
+        "sw": 900,
+        "title": "稀疏注意力省掉了哪些计算？",
+        "w": 315
+      },
+      {
+        "cls": "sc-hw-grid",
+        "sw": 504,
+        "title": "硬件落地 · 块稀疏与 Attention Sink",
+        "w": 325
+      }
+    ]
+  },
+  {
+    "id": "cachearch",
+    "wide": []
+  },
+  {
+    "id": "flashdecode",
+    "wide": [
+      {
+        "cls": "flex-1 flex flex-col gap-2 overflow-x-auto pb-4 pt-2",
+        "sw": 498,
+        "w": 321
+      },
+      {
+        "cls": "font-mono text-[11px] overflow-x-auto bg-[#0d1117] p-3.5 rounded-lg border border-slate-800 flex-1 leading-relaxed whitespace-pre text-slate-300 block",
+        "sw": 402,
+        "w": 307
+      }
+    ]
+  },
+  {
+    "id": "speculative",
+    "wide": [
+      {
+        "cls": "overflow-x-auto rounded-lg border border-violet-200 bg-violet-50/30",
+        "sw": 460,
+        "title": "协作验证与实现",
+        "w": 319
+      }
+    ]
+  },
+  {
+    "id": "quantization",
+    "wide": []
+  },
+  {
+    "id": "pagedkv",
+    "wide": [
+      {
+        "cls": "pk-svg-wrap",
+        "sw": 512,
+        "title": "连续显存碎片化 vs PagedAttention 分页块表",
+        "w": 315
+      },
+      {
+        "cls": "pk-box",
+        "sw": 368,
+        "title": "Block Table 虚拟→物理寻址与块大小 S 权衡",
+        "w": 315
+      },
+      {
+        "cls": "pk-svg-wrap",
+        "sw": 512,
+        "title": "引用计数、Copy-on-Write (CoW) 与并行采样共享",
+        "w": 303
+      },
+      {
+        "cls": "pk-svg-wrap",
+        "sw": 512,
+        "title": "路线对照：PagedAttention（布局分页）vs vAttention（CUDA VMM）",
+        "w": 315
+      },
+      {
+        "cls": "pk-table",
+        "sw": 436,
+        "title": "KV 显存容量账本与 Prefix Cache Key 失效安全边界",
+        "w": 291
+      }
+    ]
+  },
+  {
+    "id": "engram",
+    "wide": [
+      {
+        "cls": "xl:col-span-9 bg-white rounded-2xl p-5 md:p-6 border border-slate-200 shadow-sm flex flex-col relative overflow-x-auto overflow-y-hidden",
+        "sw": 728,
+        "w": 349
+      },
+      {
+        "cls": "bg-white rounded-2xl p-5 md:p-6 border border-slate-200 shadow-sm flex flex-col relative mt-6 overflow-x-auto",
+        "sw": 728,
+        "w": 349
+      }
+    ]
+  },
+  {
+    "id": "radixcache",
+    "wide": [
+      {
+        "cls": "hc-sequence-scroll",
+        "sw": 760,
+        "title": "连续请求 · 前缀树与物理池",
+        "w": 321
+      },
+      {
+        "cls": "hc-graph-scroll",
+        "sw": 340,
+        "title": "连续请求 · 前缀树与物理池",
+        "w": 291
+      },
+      {
+        "cls": "hc-mapping-scroll",
+        "sw": 780,
+        "title": "同一份 KV，为什么需要不同 Layout？",
+        "w": 299
+      }
+    ]
+  },
+  {
+    "id": "mooncake",
+    "wide": []
+  },
+  {
+    "id": "dpattention",
+    "wide": [
+      {
+        "cls": "relative pb-4 flex flex-col items-start justify-start flex-1 overflow-x-auto overflow-y-hidden",
+        "sw": 520,
+        "w": 321
+      },
+      {
+        "cls": "font-mono text-[10.5px] overflow-x-auto overflow-y-auto bg-[#0a0f18] p-3.5 rounded-xl border border-slate-800 flex-1 leading-relaxed z-10 shadow-inner custom-scrollbar",
+        "sw": 414,
+        "w": 315
+      }
+    ]
+  },
+  {
+    "id": "commcollective",
+    "wide": [
+      {
+        "cls": "cc-svg-wrap",
+        "sw": 512,
+        "title": "NCCL 算法拓扑：Ring vs Double-Binary Tree vs 交换机内归约 (SHARP)",
+        "w": 315
+      },
+      {
+        "cls": "cc-svg-wrap",
+        "sw": 512,
+        "title": "跨机传输通路：GPUDirect RDMA、RoCEv2 拥塞与 Rail-Optimized 拓扑",
+        "w": 315
+      }
+    ]
+  },
+  {
+    "id": "scheduler",
+    "wide": [
+      {
+        "cls": "sc2-svg-wrap",
+        "sw": 512,
+        "title": "在线调度器端到端架构与请求状态机",
+        "w": 315
+      },
+      {
+        "cls": "overflow-x-auto pb-1",
+        "sw": 620,
+        "title": "在线调度 · Continuous Batching 与 Chunked Prefill",
+        "w": 321
+      },
+      {
+        "cls": "sc2-svg-wrap",
+        "sw": 512,
+        "title": "Prefill–Decode 干扰与 Chunked Prefill Token 预算",
+        "w": 315
+      },
+      {
+        "cls": "sc2-table",
+        "sw": 405,
+        "title": "核心调度参数作用边界对照",
+        "w": 291
+      }
+    ]
+  },
+  {
+    "id": "pdrouter",
+    "wide": [
+      {
+        "cls": "pd-svg-wrap",
+        "sw": 512,
+        "title": "端到端 PD 分离架构与请求状态机",
+        "w": 315
+      },
+      {
+        "cls": "pd-svg-wrap",
+        "sw": 512,
+        "title": "KV 传输引擎：逐层流水掩盖与非对称 P→D 并行重排",
+        "w": 315
+      }
+    ]
+  },
+  {
+    "id": "structuredoutput",
+    "wide": [
+      {
+        "cls": "so-svg-wrap",
+        "sw": 512,
+        "title": "受限解码端到端架构：从语法树到 GPU 位掩码",
+        "w": 315
+      },
+      {
+        "cls": "so-svg-wrap",
+        "sw": 512,
+        "title": "128K 词表扫描瓶颈与 XGrammar 自适应位掩码",
+        "w": 289
+      },
+      {
+        "cls": "so-svg-wrap",
+        "sw": 512,
+        "title": "确定性语法跳步：Jump-Forward Decoding",
+        "w": 315
+      },
+      {
+        "cls": "so-table",
+        "sw": 380,
+        "title": "关键边界问题与主流受限解码引擎对照",
+        "w": 291
+      }
+    ]
+  },
+  {
+    "id": "vlmvision",
+    "wide": [
+      {
+        "cls": "vl-svg-wrap",
+        "sw": 512,
+        "title": "VLM 多模态推理端到端数据流架构",
+        "w": 315
+      },
+      {
+        "cls": "vl-box",
+        "sw": 435,
+        "title": "VLM 多模态推理端到端数据流架构",
+        "w": 315
+      },
+      {
+        "cls": "vl-svg-wrap",
+        "sw": 512,
+        "title": "VLM 多模态推理端到端数据流架构",
+        "w": 409
+      },
+      {
+        "cls": "vl-svg-wrap",
+        "sw": 512,
+        "title": "动态分辨率切片与视觉 Token 爆炸模型",
+        "w": 289
+      },
+      {
+        "cls": "vl-box",
+        "sw": 443,
+        "title": "动态分辨率切片与视觉 Token 爆炸模型",
+        "w": 315
+      },
+      {
+        "cls": "vl-svg-wrap",
+        "sw": 512,
+        "title": "投影器与视觉 Token 压缩权衡",
+        "w": 289
+      },
+      {
+        "cls": "vl-box",
+        "sw": 553,
+        "title": "多模态位置编码：1D-RoPE vs 3D M-RoPE（时间 · 高 · 宽）",
+        "w": 315
+      },
+      {
+        "cls": "vl-box",
+        "sw": 414,
+        "title": "长视频帧率采样与时空池化 KV 账本",
+        "w": 315
+      }
+    ]
+  },
+  {
+    "id": "epdserving",
+    "wide": [
+      {
+        "cls": "ep-svg-wrap",
+        "sw": 512,
+        "title": "Encode–Prefill–Decode (EPD) 端到端三分离架构",
+        "w": 315
+      },
+      {
+        "cls": "ep-svg-wrap",
+        "sw": 512,
+        "title": "隐形性能杀手：CPU 图像解码与异步硬件预处理流水线",
+        "w": 315
+      }
+    ]
+  },
+  {
+    "id": "diffusiondit",
+    "wide": [
+      {
+        "cls": "dit-svg-wrap",
+        "sw": 500,
+        "title": "DiT 与视频生成端到端推理架构",
+        "w": 321
+      },
+      {
+        "cls": "katex-display",
+        "sw": 498,
+        "title": "DiT 与视频生成端到端推理架构",
+        "w": 295
+      },
+      {
+        "cls": "dit-svg-wrap",
+        "sw": 500,
+        "title": "DiT 与视频生成端到端推理架构",
+        "w": 295
+      },
+      {
+        "cls": "katex-display",
+        "sw": 414,
+        "title": "3D 时空 Patchify 与二次方注意力墙",
+        "w": 299
+      },
+      {
+        "cls": "dit-svg-wrap",
+        "sw": 500,
+        "title": "多卡并行加速：CFG 并行 + USP 序列并行",
+        "w": 321
+      }
+    ]
+  },
+  {
+    "id": "linearattn",
+    "wide": [
+      {
+        "cls": "lc-scroll",
+        "sw": 940,
+        "title": "计算路径与历史状态",
+        "w": 321
+      },
+      {
+        "cls": "katex-display",
+        "sw": 399,
+        "title": "Chunkwise 并行 Prefill：为什么线性注意力也能吃满 Tensor Core？",
+        "w": 295
+      },
+      {
+        "cls": "katex-display",
+        "sw": 455,
+        "title": "Chunkwise 并行 Prefill：为什么线性注意力也能吃满 Tensor Core？",
+        "w": 295
+      }
+    ]
+  },
+  {
+    "id": "deepinfer",
+    "wide": []
+  }
+]

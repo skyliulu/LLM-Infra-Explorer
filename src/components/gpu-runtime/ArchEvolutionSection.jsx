@@ -1,3 +1,4 @@
+import DiagramViewport from '../diagram/DiagramViewport';
 import React, { useEffect, useState } from 'react';
 import { GPU_GENERATIONS } from './model';
 import ArchDiagramSvg from './ArchDiagramSvg';
@@ -64,9 +65,9 @@ export default function ArchEvolutionSection({ config, update, t }) {
           </div>
 
           <div className="gr-code-title">{t('evoDiagramTitle')}</div>
-          <div className="gr-arch-canvas">
+          <DiagramViewport className="gr-arch-canvas">
             <ArchDiagramSvg gen={selected.id} activePin={activePin} onSelectPin={setActivePin} />
-          </div>
+          </DiagramViewport>
 
           <div className="gr-kpis" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
             <div>

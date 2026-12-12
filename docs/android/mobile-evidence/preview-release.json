@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "applicationId": "io.llminfra.explorer",
+  "versionCode": 2,
+  "versionName": "1.0.1",
+  "tag": "android-v1.0.1",
+  "commit": "cf3ff51c9dc3ce24cd5a4a523d7b663aee1fd84f",
+  "contentId": "724b0ecbf295bff5b62c",
+  "apk": "LLM-Infra-Explorer.apk",
+  "bytes": 20272544,
+  "sha256": "da7e250c00f8cbf72cb4ba24797ea40de09e8c8e7290ed196992eab22c36089e",
+  "certificateSHA256": "27032a995db415dd7742ca9678b4c19823278e7524466fbf09eadad5ef115db2"
+}

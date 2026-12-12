@@ -28,7 +28,7 @@ public final class MainActivity extends Activity {
     View wideTool;
     ProgressBar progress;
     JSONObject available;
-    boolean checking,downloading,firstResume=true,rendered,resetHistory;
+    boolean checking,downloading,firstResume=true,rendered,resetHistory,softwareRendering;
     long lastCheck;
     int bootGeneration;
 
@@ -43,9 +43,11 @@ public final class MainActivity extends Activity {
         page.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets.consumeSystemWindowInsets();});
         stage=new FrameLayout(this);page.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
         web=new WebView(this);stage.addView(web,new FrameLayout.LayoutParams(-1,-1));web.setBackgroundColor(BG);
-        web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        // Let WebView use its GPU compositor; bitmap layers repaint on every scroll.
+        // Keep the old workaround opt-in for devices with rendering artifacts.
+        softwareRendering=getPreferences(MODE_PRIVATE).getBoolean("compatibilityRendering",false);
+        if(softwareRendering)web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         WebSettings settings=web.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);settings.setMediaPlaybackRequiresUserGesture(true);settings.setSupportMultipleWindows(true);
-        settings.setOffscreenPreRaster(true);
         settings.setUserAgentString(settings.getUserAgentString()+" LLMInfraAndroid/"+BuildConfig.VERSION_NAME);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         WebViewAssetLoader loader=new WebViewAssetLoader.Builder().addPathHandler("/site/",store).build();
@@ -92,7 +94,7 @@ public final class MainActivity extends Activity {
             if(generation!=bootGeneration)return;
             if("true".equals(result))web.postVisualStateCallback(generation,new WebView.VisualStateCallback(){@Override public void onComplete(long requestId){
                 if(generation!=bootGeneration||isFinishing()||isDestroyed())return;rendered=true;store.healthy();
-                if(loading!=null){View done=loading;loading=null;done.animate().alpha(0).setDuration(220).withEndAction(()->{stage.removeView(done);web.invalidate();}).start();}
+                if(loading!=null){View done=loading;loading=null;stage.removeView(done);web.postInvalidateOnAnimation();}
                 if(!store.pending().isEmpty())showReady();else check(false);
             }});
             else if(tries<30)ui.postDelayed(()->probeRendered(generation,tries+1),250);else showFailure();
@@ -130,11 +132,12 @@ public final class MainActivity extends Activity {
     void toggleOrientation(){setRequestedOrientation(getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE?ActivityInfo.SCREEN_ORIENTATION_PORTRAIT:ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);}
     void updateOrientationLabel(){if(wideLabel==null)return;String label=getString(getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE?R.string.portrait:R.string.landscape);wideLabel.setText(label);wideTool.setContentDescription(label);wideTool.setTooltipText(label);}
     @Override public void onConfigurationChanged(android.content.res.Configuration config){super.onConfigurationChanged(config);updateOrientationLabel();}
-    void showMenu(){new AlertDialog.Builder(this).setTitle("LLM Infra Explorer").setItems(new String[]{getString(R.string.offline_library),getString(R.string.check_update),getString(R.string.browser),getString(R.string.builtin)},(d,index)->{
-        if(index==0)new AlertDialog.Builder(this).setTitle(R.string.offline_library).setMessage(getString(R.string.library_detail,store.activeId,BuildConfig.VERSION_NAME)).setPositiveButton(R.string.close,null).show();
+    void showMenu(){new AlertDialog.Builder(this).setTitle("LLM Infra Explorer").setItems(new String[]{getString(R.string.offline_library),getString(R.string.check_update),getString(R.string.browser),getString(R.string.builtin),getString(softwareRendering?R.string.smooth_rendering:R.string.compatibility_rendering)},(d,index)->{
+        if(index==0)new AlertDialog.Builder(this).setTitle(R.string.offline_library).setMessage(getString(R.string.library_detail,store.activeId,BuildConfig.VERSION_NAME,getString(softwareRendering?R.string.rendering_compatibility:R.string.rendering_smooth))).setPositiveButton(R.string.close,null).show();
         if(index==1)check(true);
         if(index==2){String current=web.getUrl();String hash=current!=null&&current.contains("#")?current.substring(current.indexOf('#')):"#home";external(Uri.parse(BuildConfig.CONTENT_URL+hash));}
         if(index==3){store.restore();web.clearCache(true);banner.setVisibility(View.GONE);load();}
+        if(index==4){softwareRendering=!softwareRendering;getPreferences(MODE_PRIVATE).edit().putBoolean("compatibilityRendering",softwareRendering).apply();web.setLayerType(softwareRendering?View.LAYER_TYPE_SOFTWARE:View.LAYER_TYPE_NONE,null);web.invalidate();toast(softwareRendering?R.string.rendering_compatibility:R.string.rendering_smooth);}
     }).show();}
     void toast(int id){Toast.makeText(this,id,Toast.LENGTH_LONG).show();}
     void message(String value,String action,Runnable run){bannerText.setText(value);bannerAction.setText(action);bannerAction.setVisibility(action.isEmpty()?View.GONE:View.VISIBLE);bannerAction.setOnClickListener(v->{if(run!=null)run.run();});banner.setVisibility(View.VISIBLE);}

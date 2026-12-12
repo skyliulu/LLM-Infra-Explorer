@@ -1,3 +1,4 @@
+import DiagramViewport from './diagram/DiagramViewport';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import ChapterIcon from './ChapterIcon';
@@ -140,9 +141,9 @@ export default function PagedAttention() {
           </div>
 
           <div className="pk-grid-2">
-            <div className="pk-svg-wrap">
+            <DiagramViewport className="pk-svg-wrap">
               <PagedArchSvg allocMode={config.allocMode} blockSize={config.blockSize} lang={lang} />
-            </div>
+            </DiagramViewport>
 
             <div className="pk-box">
               <div className="pk-kpis-2">
@@ -290,9 +291,9 @@ float  score = warp_dot(q_reg, k_vec) * inv_sqrt_dh; // Online Softmax`}</code>
                 <button type="button" aria-pressed={apcEdited} onClick={() => setApcEdited(true)}>{t('apcEdit')}</button>
               </div>
             </div>
-            <div className="pk-svg-wrap">
+            <DiagramViewport className="pk-svg-wrap">
               <PrefixHashSvg blockSize={config.blockSize} editedBlock1={apcEdited} lang={lang} />
-            </div>
+            </DiagramViewport>
           </div>
         </section>
 
@@ -406,9 +407,9 @@ float  score = warp_dot(q_reg, k_vec) * inv_sqrt_dh; // Online Softmax`}</code>
           </div>
 
           <div className="pk-grid-2">
-            <div className="pk-svg-wrap">
+            <DiagramViewport className="pk-svg-wrap">
               <VAttnCompareSvg mode={config.vattnMode} blockSize={config.blockSize} lang={lang} />
-            </div>
+            </DiagramViewport>
 
             <div className="pk-box">
               <div>

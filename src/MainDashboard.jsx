@@ -5,6 +5,7 @@ import {CHAPTERS as TABS, matchesChapter} from './lib/chapter-registry';
 import {ExperimentContext} from './lib/ExperimentContext';
 import ChapterTools,{RelatedChapters} from './components/ChapterTools';
 import './components/workbench.css';
+import './components/mobile-layout.css';
 import SiteHeader from './components/SiteHeader';
 import { MODULE_GROUPS } from './lib/module-groups';
 import { getModuleLabel } from './lib/module-titles';

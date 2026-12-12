@@ -1,3 +1,4 @@
+import DiagramViewport from './diagram/DiagramViewport';
 import React, { useMemo, useState } from 'react';
 import ChapterIcon from './ChapterIcon';
 import { useLanguage } from '../lib/LanguageContext';
@@ -79,9 +80,9 @@ export default function ServingSchedulerChapter() {
 
           <div className="sc2-grid-2">
             <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>
-              <div className="sc2-svg-wrap">
+              <DiagramViewport className="sc2-svg-wrap">
                 <SchedulerArchSvg activePin={archPin} onSelectPin={setArchPin} lang={lang} />
-              </div>
+              </DiagramViewport>
               <div className="sc2-box">
                 <MathFormula block>{BUDGET_TEX}</MathFormula>
               </div>
@@ -155,9 +156,9 @@ export default function ServingSchedulerChapter() {
             </div>
           </div>
 
-          <div className="sc2-svg-wrap">
+          <DiagramViewport className="sc2-svg-wrap">
             <ChunkBudgetSvg model={chunk} lang={lang} />
-          </div>
+          </DiagramViewport>
 
           <div className="sc2-kpis-4">
             <div className="sc2-kpi">

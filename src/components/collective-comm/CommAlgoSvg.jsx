@@ -1,6 +1,10 @@
 import React from 'react';
+import {usePhoneLayout} from '../diagram/DiagramViewport';
+import {PhoneCommAlgo} from './PhoneCommDiagrams';
 
 export default function CommAlgoSvg({ algo = 'ring', t }) {
+  const phone=usePhoneLayout();
+  if(phone)return <PhoneCommAlgo algo={algo} t={t}/>;
   if (algo === 'tree') {
     return (
       <svg className="cc-svg" viewBox="0 0 420 192" role="img" aria-label={t('svgAlgoTreeAria')}>

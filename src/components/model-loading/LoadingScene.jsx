@@ -5,6 +5,8 @@ import {MathFormula} from '../linear-attention/MathFormula';
 import {hf} from './model';
 import {ParameterRegion} from './WeightPrimer';
 import {RECORDS,filename,placement} from './lifecycle';
+import {usePhoneLayout} from '../diagram/DiagramViewport';
+import PhoneLoadingMap from './PhoneLoadingMap';
 const shapeLatex=shape=>String.raw`[${shape.join(',\\;')}]`;
 const gpuGeometry=rank=>({x:724+(rank%4)*82,y:(rank<8?149:426)+(Math.floor(rank%8/4))*117,w:76,h:104});
 const path=(x1,y1,x2,y2)=>y1===y2?`M${x1} ${y1}H${x2}`:`M${x1} ${y1}H${x1+12}Q${x1+20} ${y1} ${x1+20} ${y1+(y2>y1?8:-8)}V${y2+(y2>y1?-8:8)}Q${x1+20} ${y2} ${x1+28} ${y2}H${x2}`;
@@ -12,6 +14,7 @@ const files=[{id:'config',name:'config.json',note:'configFileNote',y:99},{id:'in
 function Actor({x=249,y,h=91,title,code,note,active,t}){return <div className={`ml-map-actor ${active?'active':''}`} style={{left:x,top:y,width:210,height:h}}><strong>{title}</strong><code>{code}</code><span>{t(note)}</span></div>;}
 function ObjectBox({y,h=91,title,active,children,t}){return <div className={`ml-map-object ${active?'active':''}`} style={{left:492,top:y,width:174,height:h}}><small>{t(title)}</small>{children}</div>;}
 export default function LoadingScene({model,t,controls}){
+ const phone=usePhoneLayout();
  const[rank,setRank]=useState(1),[expanded,setExpanded]=useState(false);
  const uid=useId().replace(/:/g,''),marker=`ml-arrow-${uid}`;
  const {op,record,blocked}=model,r=record||RECORDS[0],local=placement(r,rank);
@@ -31,7 +34,7 @@ export default function LoadingScene({model,t,controls}){
  return <div className={expanded?'ml-map-overlay':''} role={expanded?'dialog':undefined} aria-modal={expanded||undefined} aria-label={expanded?t('traceTitle'):undefined}>
  <div className="ml-lifecycle-workbench">
  {controls}<div className="ml-map-toolbar"><div><strong>{t('topology')}</strong><span>{t('dpMeaning')}</span>{record&&<small className="ml-current-meaning">{t('weightNames')[r.id]} · {t('weightRoles')[r.id]}</small>}</div><button onClick={()=>setExpanded(v=>!v)}>{expanded?<Minimize2 size={16}/>:<Maximize2 size={16}/>} {t(expanded?'closeGraph':'expandGraph')}</button></div>
- <div className="ml-map-scroll" tabIndex={0} aria-label={t('traceTitle')}>
+ {phone&&!expanded?<PhoneLoadingMap model={model} record={r} files={files} rank={rank} setRank={setRank} activeFile={activeFile} t={t}/>:<div className="ml-map-scroll" tabIndex={0} aria-label={t('traceTitle')}>
  <div className="ml-loading-map" data-op={op} style={{'--record-color':r.color}}>
  <div className="ml-map-heading" style={{left:18}}>{t('graphFiles')}</div><div className="ml-map-heading" style={{left:249}}>{t('graphActors')}</div><div className="ml-map-heading" style={{left:724}}>{t('graphDevices')}</div>
  <div className="ml-map-orchestrator"><code>DefaultModelLoader.load_model</code><span>{t('orchestrator')}</span></div>
@@ -54,7 +57,7 @@ export default function LoadingScene({model,t,controls}){
  {[0,1].map(node=><div key={node} className="ml-map-node" style={{left:711,top:node===0?102:379,width:353,height:270}}><h4><Server size={13}/>{t('node')} {node} · 8 × H20 3e</h4></div>)}
  {model.ranks.map(g=>{const geometry=gpuGeometry(g.rank);return <button key={g.rank} className={`ml-map-gpu ${rank===g.rank?'selected':''} ${g.receiving?'receiving':''}`} style={{left:geometry.x,top:geometry.y,width:geometry.w,height:geometry.h}} onClick={()=>setRank(g.rank)} aria-pressed={rank===g.rank} data-rank={g.rank} data-written={g.records.filter(x=>x.committed).length} aria-label={`${t('node')} ${g.node} · GPU ${g.gpu} · rank ${g.rank}`}><strong>rank {g.rank}</strong><small>GPU {g.gpu} · TP {g.rank}</small><div>{g.records.map(x=><span key={x.id} title={t('weightNames')[x.id]} style={{'--slot-color':x.color}} className={x.committed?'written':!x.owned?'not-owned':''}>{x.id==='expert'?'E56':x.label}<b>{x.committed?'✓':!x.owned?'—':'·'}</b></span>)}</div><small>{g.allocated?t('allocatedShort'):t('unallocatedShort')}</small></button>;})}
  <div className="ml-map-bottom">{t('inspectRank')} · EP rank = TP rank · PP rank 0</div>
- </div></div>
+ </div></div>}
  <div className="ml-map-footnote"><span>{t('perRankNote')}</span><span>{t('scrollGraph')}</span></div>
  <div className="ml-map-inspector" data-testid="ml-destination"><header><strong>{t('inspectTitle')} · {t('node')} {Math.floor(rank/8)} / GPU {rank%8} / rank {rank}</strong><span>DP 0 · TP {rank} · EP {rank} · PP 0</span></header><div className="ml-destination-grid"><div><small>{t('globalTensor')}</small><code>{r.name}</code><MathFormula>{shapeLatex(r.shape)}</MathFormula>{r.scaleShape&&<code>{r.name.replace('weight_packed','weight_scale')} · U8 [3072,112]</code>}<small>{t('nativeTensor')}</small>{model.mapped?<><code>{r.target}{local.owned&&<><br/>{r.slot}</>}</code>{r.id==='expert'&&<code>{r.scaleTarget}{local.owned&&<><br/>w13_scale[local 0, w1]</>}</code>}</>:<span>{t('mappingPending')}</span>}</div><div>{!model.partitioned?<p>{t('partitionPending')}</p>:<>{r.id==='expert'?<><MathFormula>{String.raw`896/16=56,\quad \mathrm{rank}\ ${rank}: [${rank*56},\;${(rank+1)*56})`}</MathFormula><p>{t(local.owned?'expertDetail':'expertSkip')}</p>{local.owned&&<code>packed [3072,1792] · 5.25 MiB<br/>scale [3072,112] · 0.328125 MiB</code>}</>:<><small>{t(r.axis)}</small><MathFormula>{String.raw`[${local.start},\;${local.end})\ \longmapsto\ [0,\;${local.shape[0]})`}</MathFormula><p>{t('rowNumbers')}</p><span>{t('allColumns')}</span></>}<div className="ml-destination-values"><span>{t('localShape')}<MathFormula>{shapeLatex(local.owned?local.shape:[0])}</MathFormula></span><span>{t('localSize')}<strong>{local.bytes/1048576} MiB</strong></span></div></>}</div></div></div>
  <ParameterRegion record={r} owned={local.owned} committed={model.ranks[rank].records.find(x=>x.id===r.id).committed} t={t}/><p className="ml-note">{t('topologyNote')} {t('graphScope')}</p>

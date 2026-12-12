@@ -1,3 +1,4 @@
+import DiagramViewport from './diagram/DiagramViewport';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import ChapterIcon from './ChapterIcon';
@@ -77,9 +78,9 @@ export default function StructuredOutput() {
 
           <div className="so-grid-2">
             <div style={{ display: 'grid', gap: 10 }}>
-              <div className="so-svg-wrap">
+              <DiagramViewport className="so-svg-wrap">
                 <StructuredArchSvg activePin={archPin} onSelectPin={setArchPin} t={t} />
-              </div>
+              </DiagramViewport>
               <div className="so-box">
                 <MathFormula>{MASK_TEX}</MathFormula>
               </div>
@@ -207,9 +208,9 @@ export default function StructuredOutput() {
             </div>
 
             <div className="so-box">
-              <div className="so-svg-wrap">
+              <DiagramViewport className="so-svg-wrap">
                 <XGrammarSplitSvg maskEngine={config.maskEngine} vocabSize={config.vocabSize} t={t} />
-              </div>
+              </DiagramViewport>
               <div className="so-kpis-2">
                 <div className={`so-kpi ${maskCost.selected.maskMs < 0.2 ? 'good' : 'warn'}`}>
                   <small>{t('mMaskMs')}</small>
@@ -240,9 +241,9 @@ export default function StructuredOutput() {
             </div>
           </div>
 
-          <div className="so-svg-wrap">
+          <DiagramViewport className="so-svg-wrap">
             <JumpFsmSvg jumpMode={config.jumpMode} t={t} />
-          </div>
+          </DiagramViewport>
 
           <div className="so-grid-2">
             <div className="so-box">

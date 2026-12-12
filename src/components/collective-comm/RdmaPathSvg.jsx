@@ -1,6 +1,10 @@
 import React from 'react';
+import {usePhoneLayout} from '../diagram/DiagramViewport';
+import {PhoneRdmaPath} from './PhoneCommDiagrams';
 
 export default function RdmaPathSvg({ rdmaMode = 'gpudirect_rdma', t }) {
+  const phone=usePhoneLayout();
+  if(phone)return <PhoneRdmaPath mode={rdmaMode} t={t}/>;
   const isTcp = rdmaMode === 'tcp_host';
   const isStorm = rdmaMode === 'roce_pfc_storm';
 

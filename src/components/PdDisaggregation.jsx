@@ -1,3 +1,4 @@
+import DiagramViewport from './diagram/DiagramViewport';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import ChapterIcon from './ChapterIcon';
@@ -119,9 +120,9 @@ export default function PdDisaggregation() {
 
           <div className="pd-arch-grid">
             <div style={{ display: 'grid', gap: 10 }}>
-              <div className="pd-svg-wrap">
+              <DiagramViewport className="pd-svg-wrap">
                 <PdArchSvg activePin={archPin} onSelectPin={setArchPin} t={t} />
-              </div>
+              </DiagramViewport>
               <div className="pd-math-strip">
                 <small>{t('archStateTitle')}</small>
                 <MathFormula block>{TTFT_TEX}</MathFormula>
@@ -346,9 +347,9 @@ export default function PdDisaggregation() {
                 </div>
               </div>
 
-              <div className="pd-svg-wrap">
+              <DiagramViewport className="pd-svg-wrap">
                 <KvTransferSvg isAsym={kv.isAsym} t={t} />
-              </div>
+              </DiagramViewport>
             </div>
 
             <div className="pd-side-box">
