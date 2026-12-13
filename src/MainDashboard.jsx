@@ -6,6 +6,7 @@ import {ExperimentContext} from './lib/ExperimentContext';
 import ChapterTools,{RelatedChapters} from './components/ChapterTools';
 import ChapterOutlineNav from './components/ChapterOutlineNav';
 import './components/workbench.css';
+import './components/mobile-layout.css';
 import SiteHeader from './components/SiteHeader';
 import { MODULE_GROUPS } from './lib/module-groups';
 import { getModuleLabel } from './lib/module-titles';

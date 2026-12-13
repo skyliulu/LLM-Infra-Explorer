@@ -1,0 +1,19 @@
+/* Only the drawing changes scale. Prose and controls remain normal phone size. */
+@media (max-width:767px) {
+  #main-content .mobile-diagram {min-width:0;max-width:100%;overflow:visible}
+  .mobile-diagram-tools {display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;font-size:12px;color:#475569}
+  .mobile-diagram-tools button {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:38px;min-height:38px;padding:6px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#334155;touch-action:manipulation}
+  .mobile-diagram-tools button[aria-pressed=true] {border-color:#6366f1;background:#eef2ff;color:#4338ca}
+  #main-content .mobile-diagram-tools svg {width:16px;min-width:16px!important;max-width:16px;height:16px}
+  .mobile-diagram-tools button:disabled {opacity:.4}
+  .mobile-diagram-tools button:focus-visible {outline:2px solid #6366f1;outline-offset:2px}
+  .mobile-diagram-tools span {margin-right:auto;min-width:35px;font-variant-numeric:tabular-nums}
+  .mobile-diagram-scroll {width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto}
+  .mobile-diagram-content {min-width:0}
+  #main-content .mobile-diagram-content > svg {display:block;width:100%;min-width:0!important;max-width:none;height:auto}
+  #main-content .mobile-diagram-hint {margin:7px 0 0;font-size:11px;line-height:1.5;color:#64748b}
+  html[data-theme=dark] .mobile-diagram-tools {color:#cbd5e1}
+  html[data-theme=dark] .mobile-diagram-tools button {background:#162033;border-color:#475569;color:#e2e8f0}
+  html[data-theme=dark] .mobile-diagram-tools button[aria-pressed=true] {background:#25274e;border-color:#818cf8;color:#c7d2fe}
+  html[data-theme=dark] #main-content .mobile-diagram-hint {color:#94a3b8}
+}

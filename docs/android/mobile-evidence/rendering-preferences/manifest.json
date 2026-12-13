@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-10",
+  "device": "LLMInfraReleaseQA / Android 15 ARM64 / WebView 124 / host GPU / Vulkan disabled",
+  "captureMethod": "Android UiAutomation.takeScreenshot; original device PNG, no image editing",
+  "apkSHA256": "da7e250c00f8cbf72cb4ba24797ea40de09e8c8e7290ed196992eab22c36089e",
+  "sourceCommit": "cf3ff51c9dc3ce24cd5a4a523d7b663aee1fd84f",
+  "contentId": "724b0ecbf295bff5b62c",
+  "screenshots": [
+    {
+      "file": "rendering-compatibility-after-restart.png",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 337227,
+      "sha256": "117baa3efeedcfbdfaf85610fc68b94c9bed312b50f20ec60f4478fbedf1bad0"
+    },
+    {
+      "file": "rendering-compatibility-before-restart.png",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 342473,
+      "sha256": "944bbdee1b86ea1882c435205b26a904bb93a66d0f76e3bb6e431a91167bd48a"
+    },
+    {
+      "file": "rendering-compatibility-menu.png",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 304337,
+      "sha256": "56f700dd1ed58abfe61cda2a452101085bdae2b2327c97565808e13ceef543c3"
+    },
+    {
+      "file": "rendering-smooth-after-restart.png",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 317375,
+      "sha256": "cfc79d49f0bc629cf32881c79fb9de1b7f013e4c9a94c837a0d0f1e1240f1211"
+    },
+    {
+      "file": "rendering-smooth-home.png",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 511439,
+      "sha256": "6e6a7e4ab0b5ee6fa03c1456fad1ca0e8282f1a9693d664daa806f8ca758176b"
+    },
+    {
+      "file": "rendering-smooth-menu.png",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 293545,
+      "sha256": "14b74459c93631c41ed6644ff9b1afbc44a0ae43dd71c8da631923fd2c0d0162"
+    },
+    {
+      "file": "rendering-smooth-switched.png",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 323615,
+      "sha256": "43737cd9d5284988f6afa9d167c2a6358727de2a1b6186db32b8c8b9efd178e6"
+    }
+  ]
+}

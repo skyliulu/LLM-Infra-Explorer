@@ -1,3 +1,4 @@
+import {usePhoneLayout} from './diagram/DiagramViewport';
 import ChapterIcon from './ChapterIcon';
 import {useExperimentState} from '../lib/ExperimentContext';
 import {useLanguage} from '../lib/LanguageContext';
@@ -446,7 +447,7 @@ const TIMELINE_COLORS = {
   emerald: ['bg-emerald-500 border-emerald-400 text-white', 'bg-emerald-100 border-emerald-200 text-emerald-500'],
 };
 
-const TimelineSegment = ({ status, color, grow, children }) => {
+const TimelineSegment = ({ status, color, grow, children, mobileNumber }) => {
   const [activeClasses, passedClasses] = TIMELINE_COLORS[color];
   return (
     <div
@@ -456,12 +457,28 @@ const TimelineSegment = ({ status, color, grow, children }) => {
         `${passedClasses} opacity-80`,
         'bg-transparent border-dashed border-slate-200 text-transparent',
       )}`}
-      style={{ flexGrow: grow, flexBasis: 0 }}
+      title={typeof children === 'string' ? children : undefined}
+      style={{ flexGrow: grow, flexBasis: 0, ...(mobileNumber != null ? {minWidth: 0} : {}) }}
     >
-      {children}
+      {mobileNumber ?? children}
     </div>
   );
 };
+
+function PhoneTimelineLane({children, className}) {
+  const phone=usePhoneLayout();
+  if(!phone)return <div className={className}>{children}</div>;
+  const labels=[];
+  const bars=React.Children.map(children,child=>{
+    if(!React.isValidElement(child))return child;
+    const label=child.props.children;
+    if(typeof label!=='string'||!label.trim())return child;
+    labels.push({label,status:child.props.status});
+    const n=labels.length;
+    return child.type===TimelineSegment?React.cloneElement(child,{mobileNumber:n}):React.cloneElement(child,{title:label},String(n));
+  });
+  return <div className="eg-phone-timeline-track"><div className={className}>{bars}</div><ol>{labels.map((item,i)=><li key={i} data-active={item.status==='active'}><b>{i+1}</b><span>{item.label}</span></li>)}</ol></div>;
+}
 
 const CHANNEL_STYLES = {
   indigo: {
@@ -728,7 +745,7 @@ const App = () => {
             data-operation={snapshot.operation}
             data-phase={phase}
           >
-           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 min-w-[700px]">
+           <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100 md:min-w-[700px]">
              <h2 data-section-anchor="engram-2" className="text-lg font-bold flex items-center gap-2 text-slate-800">
                <BrainCircuit className="text-purple-600" size={20}/>
                {t('flowTitle')}
@@ -738,12 +755,12 @@ const App = () => {
              </span>
            </div>
 
-           <div className="xl:hidden sticky left-0 w-fit mb-3 flex items-center gap-2 text-[10px] text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 z-50 shadow-sm">
+           <div className="hidden md:flex xl:hidden sticky left-0 w-fit mb-3 flex items-center gap-2 text-[10px] text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 z-50 shadow-sm">
              <ArrowRight size={13} className="text-purple-500"/> {t('scrollHint')}
            </div>
 
            {/* 全局维度图例 */}
-           <div className="flex flex-wrap gap-x-4 gap-y-2 justify-center bg-slate-100 p-2 rounded-xl border border-slate-200 text-[10px] font-mono text-slate-600 mb-6 w-full max-w-4xl mx-auto shadow-inner min-w-[700px]">
+           <div className="flex flex-wrap gap-x-4 gap-y-2 justify-center bg-slate-100 p-2 rounded-xl border border-slate-200 text-[10px] font-mono text-slate-600 mb-6 w-full max-w-4xl mx-auto shadow-inner md:min-w-[700px]">
              <div className="flex items-center gap-1.5"><span className="bg-slate-800 text-white px-1 rounded text-[9px]">B</span> {t('batchSize')}</div>
              <div className="flex items-center gap-1.5"><span className="bg-slate-800 text-white px-1 rounded text-[9px]">L</span> {t('seqLen')}</div>
              <div className="flex items-center gap-1.5"><span className="bg-slate-800 text-white px-1 rounded text-[9px]">D</span> {t('hiddenDim')}</div>
@@ -753,7 +770,7 @@ const App = () => {
              <div className="flex items-center gap-1.5"><span className="bg-slate-800 text-white px-1 rounded text-[9px]">Vocab</span> {t('hashSize')}</div>
            </div>
 
-           <div className="flex-1 flex flex-col items-center relative w-full min-w-[700px]">
+           <div className="flex-1 flex flex-col items-center relative w-full md:min-w-[700px]">
              {/* ======================================================= */}
              {/* [层层下落] 1：Tokenizer 压缩与滑动窗口 */}
              {/* ======================================================= */}
@@ -785,15 +802,15 @@ const App = () => {
                   <p className="col-span-3 text-[9px] leading-relaxed text-slate-500 border-t border-slate-200 pt-2">{t('normalizationNote')}</p>
                 </div>
 
-                <div className="flex w-full max-w-3xl mx-auto relative px-2 pb-4">
+                <div className="eg-token-sequence flex w-full max-w-3xl mx-auto relative px-2 pb-4">
                    {tokens.map((tok, i) => {
                      const isTarget = i === slideIdx;
                      const is2Gram = i > slideIdx - 2 && i <= slideIdx;
                      const is3Gram = i > slideIdx - 3 && i <= slideIdx;
                      return (
-                        <div key={i} className="flex-1 flex flex-col items-center relative">
+                        <div key={i} className="eg-token-item flex-1 flex flex-col items-center relative">
                            {/* 3-Gram Context Flowing ABOVE */}
-                           <div className="h-6 w-full relative mb-1.5">
+                           <div className="eg-context-bracket h-6 w-full relative mb-1.5">
                               {is3Gram && (
                                 <div className={`absolute bottom-0 w-full h-1.5 bg-indigo-200 ${i === slideIdx - 2 ? 'rounded-l-md' : ''} ${i === slideIdx ? 'rounded-r-md' : ''}`}></div>
                               )}
@@ -810,8 +827,9 @@ const App = () => {
                               {isTarget && <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-rose-500 text-white text-[8px] px-1.5 py-[1px] rounded shadow-sm">t</div>}
                            </div>
 
+                           <span className="eg-phone-context">{is3Gram&&<small>3-{t('gramContext')}</small>}{is2Gram&&<small>2-{t('gram')}</small>}</span>
                            {/* 2-Gram Context Flowing BELOW */}
-                           <div className="h-6 w-full relative mt-1.5">
+                           <div className="eg-context-bracket h-6 w-full relative mt-1.5">
                               {is2Gram && (
                                 <div className={`absolute top-0 w-full h-1.5 bg-purple-200 ${i === slideIdx - 1 ? 'rounded-l-md' : ''} ${i === slideIdx ? 'rounded-r-md' : ''}`}></div>
                               )}
@@ -845,7 +863,7 @@ const App = () => {
                   {t('multiHeadHash')}
                 </div>
 
-                <div className="flex w-full mt-3">
+                <div className="eg-hash-channels flex w-full mt-3">
                   {[
                     { title: `2-${t('gram')} ${t('channel')}`, n: 2, color: "indigo" },
                     { title: `3-${t('gram')} ${t('channel')}`, n: 3, color: "purple" },
@@ -1262,7 +1280,7 @@ const App = () => {
         {/* 第二行：时间轴 满宽 */}
         {/* ======================================================= */}
         <div className="bg-white rounded-2xl p-5 md:p-6 border border-slate-200 shadow-sm flex flex-col relative mt-6 overflow-x-auto" data-testid="engram-system-timeline">
-            <div className="flex items-center justify-between gap-4 mb-6 pb-3 border-b border-slate-100 min-w-[700px]">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-3 border-b border-slate-100 md:min-w-[700px]">
                <h2 data-section-anchor="engram-3" data-section-label={t('timelineNav')} className="text-lg font-bold flex items-center gap-2 text-slate-800">
                  <Clock className="text-blue-500" size={20}/>
                  {t('timelineTitle')}
@@ -1282,7 +1300,7 @@ const App = () => {
                </div>
             </div>
 
-            <div className="flex flex-col gap-5 w-full justify-center flex-1 min-w-[700px]">
+            <div className="flex flex-col gap-5 w-full justify-center flex-1 md:min-w-[700px]">
                {/* Timeline markers */}
                <div className="flex justify-between text-[11px] font-bold text-slate-400 pl-[90px] pr-2">
                   <span className={`transition-colors duration-500 ${step >= 1 ? 'text-slate-700' : ''}`}>{t('t0')}</span>
@@ -1295,43 +1313,43 @@ const App = () => {
                  <>
                    <div className="flex items-center gap-3">
                      <div className="w-20 shrink-0 font-bold text-[11px] text-slate-600 flex flex-col items-center"><HardDrive size={22} className="mb-1 text-slate-500"/><span>{t('hostLane')}</span></div>
-                     <div className="flex-1 flex gap-1 h-14 bg-slate-100/50 p-1.5 rounded-xl border border-slate-200">
+                     <PhoneTimelineLane className="flex-1 flex gap-1 h-14 bg-slate-100/50 p-1.5 rounded-xl border border-slate-200">
                        <TimelineSegment status={snapshot.timeline.input} color="slate" grow={0.5}>{t('dataPrep')}</TimelineSegment>
                        <TimelineSegment status={snapshot.timeline.hostLookup} color="purple" grow={1.5}>{t('calcHash')}</TimelineSegment>
                        <TimelineSegment status={snapshot.timeline.pcieTransfer} color="indigo" grow={1.5}>{t('pcieTx')}</TimelineSegment>
                        <div className="grow-[2] basis-0 rounded border border-dashed border-slate-200"/>
-                     </div>
+                     </PhoneTimelineLane>
                    </div>
                    <div className="flex items-center gap-3">
                      <div className="w-20 shrink-0 font-bold text-[11px] text-slate-600 flex flex-col items-center"><MemoryStick size={22} className="mb-1 text-blue-500"/><span>{t('deviceLane')}</span></div>
-                     <div className="flex-1 flex gap-1 h-14 bg-slate-100/50 p-1.5 rounded-xl border border-slate-200">
+                     <PhoneTimelineLane className="flex-1 flex gap-1 h-14 bg-slate-100/50 p-1.5 rounded-xl border border-slate-200">
                        <TimelineSegment status={snapshot.timeline.input} color="rose" grow={0.5}>{t('standardBlock0')}</TimelineSegment>
                        <TimelineSegment status={snapshot.timeline.computeWindow} color="amber" grow={3}>{t('precedingBlock')}</TimelineSegment>
                        <TimelineSegment status={snapshot.timeline.fusion} color="blue" grow={1.5}>{t('gatedFusion')}</TimelineSegment>
                        <TimelineSegment status={snapshot.timeline.subsequent} color="slate" grow={0.5}>{t('subsequentComp')}</TimelineSegment>
-                     </div>
+                     </PhoneTimelineLane>
                    </div>
                  </>
                ) : (
                  <>
                    <div className="flex items-center gap-3">
                      <div className="w-20 shrink-0 font-bold text-[11px] text-slate-600 flex flex-col items-center"><Cpu size={22} className="mb-1 text-blue-500"/><span>{t('requestingRank')}</span></div>
-                     <div className="flex-1 flex gap-1 h-14 bg-slate-100/50 p-1.5 rounded-xl border border-slate-200">
+                     <PhoneTimelineLane className="flex-1 flex gap-1 h-14 bg-slate-100/50 p-1.5 rounded-xl border border-slate-200">
                        <TimelineSegment status={snapshot.timeline.input} color="slate" grow={0.5}>{t('dataPrep')}</TimelineSegment>
                        <TimelineSegment status={snapshot.timeline.localHash} color="purple" grow={1}>{t('trainingHash')}</TimelineSegment>
                        <TimelineSegment status={snapshot.timeline.allToAll} color="indigo" grow={1.5}>{t('allToAllFetch')}</TimelineSegment>
                        <TimelineSegment status={snapshot.timeline.fusion} color="blue" grow={1.5}>{t('gatedFusion')}</TimelineSegment>
                        <TimelineSegment status={snapshot.timeline.subsequent} color="slate" grow={0.5}>{t('subsequentComp')}</TimelineSegment>
-                     </div>
+                     </PhoneTimelineLane>
                    </div>
                    <div className="flex items-center gap-3">
                      <div className="w-20 shrink-0 font-bold text-[11px] text-slate-600 flex flex-col items-center"><MemoryStick size={22} className="mb-1 text-emerald-500"/><span>{t('tableShards')}</span></div>
-                     <div className="flex-1 flex gap-1 h-14 bg-slate-100/50 p-1.5 rounded-xl border border-slate-200">
+                     <PhoneTimelineLane className="flex-1 flex gap-1 h-14 bg-slate-100/50 p-1.5 rounded-xl border border-slate-200">
                        <div className="grow-[1.5] basis-0 rounded border border-dashed border-slate-200"/>
                        <TimelineSegment status={snapshot.timeline.tableShards} color="emerald" grow={2}>{t('tableShards')}</TimelineSegment>
                        <TimelineSegment status={snapshot.timeline.activeRows} color="amber" grow={1}>{t('activeRows')}</TimelineSegment>
                        <div className="grow basis-0 rounded border border-dashed border-slate-200 flex items-center justify-center text-[8px] text-slate-400 px-1 text-center">{t('gradientDispatch')}</div>
-                     </div>
+                     </PhoneTimelineLane>
                    </div>
                  </>
                )}

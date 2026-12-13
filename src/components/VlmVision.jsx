@@ -1,3 +1,4 @@
+import DiagramViewport from './diagram/DiagramViewport';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import ChapterIcon from './ChapterIcon';
@@ -130,9 +131,9 @@ export default function VlmVision() {
 
           <div className="vl-grid-2">
             <div style={{ display: 'grid', gap: 10 }}>
-              <div className="vl-svg-wrap">
+              <DiagramViewport className="vl-svg-wrap">
                 <VlmArchSvg activePin={archPin} onSelectPin={(p) => { setArchPlaying(false); setArchPin(p); }} lang={lang} />
-              </div>
+              </DiagramViewport>
               <div className="vl-box">
                 <MathFormula>{VIS_TOK_TEX}</MathFormula>
               </div>
@@ -165,9 +166,9 @@ export default function VlmVision() {
                 <button type="button" aria-pressed={paradigm === 'cross_attn'} onClick={() => setParadigm('cross_attn')}>{t('paradigmCross')}</button>
               </div>
             </div>
-            <div className="vl-svg-wrap">
+            <DiagramViewport className="vl-svg-wrap">
               <VlmParadigmSvg paradigm={paradigm} lang={lang} />
-            </div>
+            </DiagramViewport>
           </div>
         </section>
 
@@ -231,7 +232,7 @@ export default function VlmVision() {
             </div>
 
             <div className="vl-box">
-              <div className="vl-svg-wrap">
+              <DiagramViewport className="vl-svg-wrap">
                 <VlmTilingSvg
                   tiling={config.tiling}
                   res={til.res}
@@ -242,7 +243,7 @@ export default function VlmVision() {
                   llmTokens={til.llmTokens}
                   lang={lang}
                 />
-              </div>
+              </DiagramViewport>
               <p>{t(`tilingNote_${config.tiling}`)}</p>
             </div>
           </div>
@@ -314,9 +315,9 @@ export default function VlmVision() {
             </div>
 
             <div className="vl-box">
-              <div className="vl-svg-wrap">
+              <DiagramViewport className="vl-svg-wrap">
                 <VlmProjectorSvg projector={config.projector} lang={lang} />
-              </div>
+              </DiagramViewport>
               <p>{t(`projNote_${config.projector}`)}</p>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import DiagramViewport from '../diagram/DiagramViewport';
 import React, { useEffect, useState } from 'react';
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { BLOCK_SIZE_OPTIONS, REG_OPTIONS, SMEM_OPTIONS } from './model';
@@ -211,14 +212,14 @@ export default function SmOccupancySection({ config, sm, update, t }) {
           </div>
 
           {/* Animated Multi-Warp Swimlane + Execution Unit Pipeline SVG */}
-          <div className="gr-svg-wrap gr-ws-canvas">
+          <DiagramViewport className="gr-svg-wrap gr-ws-canvas">
             <WarpSchedulerSvg
               sm={sm}
               currentCycle={clampedCycle}
               onSelectCycle={handleSelectCycle}
               t={t}
             />
-          </div>
+          </DiagramViewport>
 
           {/* Live Cycle State Narration */}
           <div className={`gr-ws-narr ${activeCycle.state === 'stall' ? 'stall' : ''}`} data-testid="gpu-ws-narr">

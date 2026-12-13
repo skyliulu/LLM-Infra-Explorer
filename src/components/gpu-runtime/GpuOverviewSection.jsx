@@ -1,3 +1,4 @@
+import DiagramViewport from '../diagram/DiagramViewport';
 import React, { useMemo, useState } from 'react';
 import { ArrowDownRight } from 'lucide-react';
 import { deriveGpuOverview } from './model';
@@ -92,9 +93,9 @@ export default function GpuOverviewSection({ t }) {
               ))}
             </div>
           </div>
-          <div className="gr-svg-wrap gr-ov-canvas">
+          <DiagramViewport className="gr-svg-wrap gr-ov-canvas">
             <GpuOverviewSvg overview={overview} onSelectNode={handleSelectNode} t={t} />
-          </div>
+          </DiagramViewport>
         </div>
 
         <aside className="gr-ov-inspector" data-testid="gpu-ov-inspector">

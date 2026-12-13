@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-10",
+  "apkSHA256": "da7e250c00f8cbf72cb4ba24797ea40de09e8c8e7290ed196992eab22c36089e",
+  "contentId": "724b0ecbf295bff5b62c",
+  "sourceCommit": "cf3ff51c9dc3ce24cd5a4a523d7b663aee1fd84f",
+  "screenshots": [
+    {
+      "file": "final-apk-delayed-rank.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 191199,
+      "sha256": "df30df7efb76dd19d925fc94f75365fd83638aacd842e76e50bd75844cd431e7"
+    },
+    {
+      "file": "final-apk-expert-rank1.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 245778,
+      "sha256": "ae1415f7a193bf8c2f9576eccbb70513eb435509b0a11c7582b1e169bfdd8e5b"
+    },
+    {
+      "file": "final-apk-expert-skipped.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 211270,
+      "sha256": "fee4684ede9ce5a35e38e4a52e1773a5f0379fd00299a5db8c0e331ba1dae3b0"
+    },
+    {
+      "file": "final-apk-home.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 195936,
+      "sha256": "8cb8f7674e5a5795ddcd0b8ee042bae85b12a9a28c853301dc314485de90f4af"
+    },
+    {
+      "file": "final-apk-loading-complete.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 225643,
+      "sha256": "351463af6ba6e76d17e15c61cb3a93f436b1b00f6756f5737dcb56c4f861a4e2"
+    },
+    {
+      "file": "final-apk-offline.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 104901,
+      "sha256": "2ef1b43bf6d2f05499e0eede52e00d0fe03c76be860ed71fdc58d2f487390ffe"
+    },
+    {
+      "file": "final-apk-q-rank4.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 207644,
+      "sha256": "edf755f1f3a31c013ac406d8e5c93a7dd01e44d51ece40c306076cc12b10e49e"
+    },
+    {
+      "file": "final-apk-ring.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 210857,
+      "sha256": "94ca02130c60bf408f54671c4a47f410ed63f7b0182f0fb7b976d6f4ef37aebd"
+    },
+    {
+      "file": "final-apk-scroll.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 161678,
+      "sha256": "c1da90741ecdb7f8dd2884810af3af79b8ec5e1da792efa5bc7fc1d400a226d7"
+    },
+    {
+      "file": "final-apk-service-up.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 191285,
+      "sha256": "75a27a0b22cb299061cde63e8ed892e5dba0da6c209b224f48b172d518d18cb7"
+    },
+    {
+      "file": "final-apk-startup-matrix.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 186280,
+      "sha256": "65cc8cdee636b071358623e4fb2876b6824089a9cb102416989f9eca6919c304"
+    },
+    {
+      "file": "final-apk-trees-dark-en.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 181387,
+      "sha256": "f217a9462004f614d98c4b898971e5b5b1531e80838afef396b63381cb7837e5"
+    },
+    {
+      "file": "final-apk-trees.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 191388,
+      "sha256": "5b7a9958640e0bd3c45f20ab5c2db8da88534845f685fcb4e45e959991b54243"
+    },
+    {
+      "file": "final-apk-version.jpg",
+      "mimeType": "image/jpeg",
+      "width": 776,
+      "height": 1782,
+      "bytes": 167932,
+      "sha256": "b5bc897e1bcc5796b777fc8966b635df754be5ac34e2d735f5aea58c21b30303"
+    }
+  ]
+}

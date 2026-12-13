@@ -1,0 +1,850 @@
+[
+  {
+    "route": "modelloading",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 1379,
+        "sw": 1137,
+        "w": 1139
+      },
+      {
+        "h": 584,
+        "sw": 1137,
+        "w": 1139
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "modelloading",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 1379,
+        "sw": 1137,
+        "w": 1139
+      },
+      {
+        "h": 584,
+        "sw": 1137,
+        "w": 1139
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "llm",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "llm",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "attention",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "attention",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "rope",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "rope",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "transformerlab",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "transformerlab",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "modelarch",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 194,
+        "sw": 1110,
+        "w": 1110
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "modelarch",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 194,
+        "sw": 1110,
+        "w": 1110
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "ffn",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "ffn",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "gpucudagraph",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 332,
+        "sw": 702,
+        "w": 704
+      },
+      {
+        "h": 290,
+        "sw": 658,
+        "w": 660
+      },
+      {
+        "h": 257,
+        "sw": 621,
+        "w": 623
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "gpucudagraph",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 332,
+        "sw": 702,
+        "w": 704
+      },
+      {
+        "h": 290,
+        "sw": 658,
+        "w": 660
+      },
+      {
+        "h": 257,
+        "sw": 621,
+        "w": 623
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "parallel",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "parallel",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "flash",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "flash",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "sparseattn",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "sparseattn",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "cachearch",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "cachearch",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "flashdecode",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "flashdecode",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "speculative",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "speculative",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "quantization",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "quantization",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "pagedkv",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 243,
+        "sw": 647,
+        "w": 649
+      },
+      {
+        "h": 268,
+        "sw": 1115,
+        "w": 1117
+      },
+      {
+        "h": 209,
+        "sw": 647,
+        "w": 649
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "pagedkv",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 243,
+        "sw": 647,
+        "w": 649
+      },
+      {
+        "h": 268,
+        "sw": 1115,
+        "w": 1117
+      },
+      {
+        "h": 209,
+        "sw": 647,
+        "w": 649
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "engram",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 110,
+        "sw": 768,
+        "w": 768
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "engram",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 110,
+        "sw": 768,
+        "w": 768
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "radixcache",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "radixcache",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "mooncake",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "mooncake",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "dpattention",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "dpattention",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "commcollective",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 235,
+        "sw": 521,
+        "w": 523
+      },
+      {
+        "h": 229,
+        "sw": 647,
+        "w": 649
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "commcollective",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 235,
+        "sw": 521,
+        "w": 523
+      },
+      {
+        "h": 229,
+        "sw": 647,
+        "w": 649
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "scheduler",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 194,
+        "sw": 625,
+        "w": 627
+      },
+      {
+        "h": 296,
+        "sw": 1141,
+        "w": 1143
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "scheduler",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 194,
+        "sw": 625,
+        "w": 627
+      },
+      {
+        "h": 296,
+        "sw": 1141,
+        "w": 1143
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "pdrouter",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 247,
+        "sw": 625,
+        "w": 627
+      },
+      {
+        "h": 219,
+        "sw": 625,
+        "w": 627
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "pdrouter",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 247,
+        "sw": 625,
+        "w": 627
+      },
+      {
+        "h": 219,
+        "sw": 625,
+        "w": 627
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "structuredoutput",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 225,
+        "sw": 625,
+        "w": 627
+      },
+      {
+        "h": 169,
+        "sw": 474,
+        "w": 476
+      },
+      {
+        "h": 290,
+        "sw": 1141,
+        "w": 1143
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "structuredoutput",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 225,
+        "sw": 625,
+        "w": 627
+      },
+      {
+        "h": 169,
+        "sw": 474,
+        "w": 476
+      },
+      {
+        "h": 290,
+        "sw": 1141,
+        "w": 1143
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "vlmvision",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 220,
+        "sw": 625,
+        "w": 627
+      },
+      {
+        "h": 249,
+        "sw": 1115,
+        "w": 1117
+      },
+      {
+        "h": 169,
+        "sw": 474,
+        "w": 476
+      },
+      {
+        "h": 159,
+        "sw": 474,
+        "w": 476
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "vlmvision",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 220,
+        "sw": 625,
+        "w": 627
+      },
+      {
+        "h": 249,
+        "sw": 1115,
+        "w": 1117
+      },
+      {
+        "h": 169,
+        "sw": 474,
+        "w": 476
+      },
+      {
+        "h": 159,
+        "sw": 474,
+        "w": 476
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "epdserving",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 211,
+        "sw": 625,
+        "w": 627
+      },
+      {
+        "h": 247,
+        "sw": 1141,
+        "w": 1143
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "epdserving",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 211,
+        "sw": 625,
+        "w": 627
+      },
+      {
+        "h": 247,
+        "sw": 1141,
+        "w": 1143
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "diffusiondit",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 301,
+        "sw": 1135,
+        "w": 1135
+      },
+      {
+        "h": 198,
+        "sw": 1109,
+        "w": 1109
+      },
+      {
+        "h": 257,
+        "sw": 1135,
+        "w": 1135
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "diffusiondit",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 301,
+        "sw": 1135,
+        "w": 1135
+      },
+      {
+        "h": 198,
+        "sw": 1109,
+        "w": 1109
+      },
+      {
+        "h": 257,
+        "sw": 1135,
+        "w": 1135
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "linearattn",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 175,
+        "sw": 1137,
+        "w": 1139
+      },
+      {
+        "h": 336,
+        "sw": 1137,
+        "w": 1139
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "linearattn",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [
+      {
+        "h": 175,
+        "sw": 1137,
+        "w": 1139
+      },
+      {
+        "h": 336,
+        "sw": 1137,
+        "w": 1139
+      }
+    ],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "deepinfer",
+    "kind": "before",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  },
+  {
+    "route": "deepinfer",
+    "kind": "after",
+    "cw": 1425,
+    "geometry": [],
+    "katexErrors": 0,
+    "sw": 1425,
+    "w": 1440
+  }
+]

@@ -66,5 +66,5 @@
   #main-content.workbench-content table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   #main-content.workbench-content .katex{font-size:.92em}
   #main-content.workbench-content [class$="-svg-wrap"]{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  #main-content.workbench-content [class$="-svg-wrap"] > svg{min-width:500px}
+  #main-content.workbench-content [class$="-svg-wrap"] > svg{min-width:0}
 }

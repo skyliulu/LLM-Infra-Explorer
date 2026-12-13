@@ -1,3 +1,4 @@
+import DiagramViewport from './diagram/DiagramViewport';
 import React, { useEffect, useMemo, useState } from 'react';
 import { RotateCcw, Layers, Cpu, Network, FastForward, HardDrive, Wrench, Play, Pause, SkipForward } from 'lucide-react';
 import ChapterIcon from './ChapterIcon';
@@ -177,9 +178,9 @@ export default function DiffusionDit() {
           </div>
             <p className="dit-section-lead">{t('s1_lead')}</p>
 
-            <div className="dit-svg-wrap">
+            <DiagramViewport className="dit-svg-wrap">
               <DitArchSvg activeStage={activeStage} onSelectStage={setActiveStage} t={t} />
-            </div>
+            </DiagramViewport>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-slate-500">{t('s1_hint')}</span>
@@ -235,9 +236,9 @@ export default function DiffusionDit() {
                   </button>
                 </div>
               </div>
-              <div className="dit-svg-wrap">
+              <DiagramViewport className="dit-svg-wrap">
                 <DitParadigmSvg paradigm={ditParadigm} lang={lang} />
-              </div>
+              </DiagramViewport>
             </div>
           </section>
 
@@ -463,9 +464,9 @@ export default function DiffusionDit() {
               )}
             </div>
 
-            <div className="dit-svg-wrap">
+            <DiagramViewport className="dit-svg-wrap">
               <DitParallelSvg model={parallelModel} t={t} lang={lang} />
-            </div>
+            </DiagramViewport>
 
             <div className="dit-metric-grid mt-4 mb-3">
               <div className="dit-metric-card">

@@ -5,6 +5,7 @@ import { MathFormula } from './MathFormula';
 import { vectorFor } from './model';
 import { deriveLinearComparison } from './comparison-model';
 import './comparison.css';
+import {usePhoneLayout} from '../diagram/DiagramViewport';
 
 const i18n = {
   zh: {
@@ -92,11 +93,13 @@ function Grid({ label, values, active = false, axis = 'col', limit = Infinity, c
 }
 
 const tr = (a) => a[0].map((_, j) => a.map((r) => r[j]));
-const Op = ({ children }) => (
-  <span className="lc-op">
-    <MathFormula>{children}</MathFormula>
-  </span>
-);
+function Op({children}) {
+  const phone = usePhoneLayout();
+  const prefix = String.raw`\xrightarrow{`;
+  const latex = phone && children.startsWith(prefix) && children.endsWith('}')
+    ? String.raw`\underset{${children.slice(prefix.length, -1)}}{\downarrow}` : children;
+  return <span className="lc-op"><MathFormula>{latex}</MathFormula></span>;
+}
 
 export function ComputeComparison({ targetMode: mode, contextMode: context, contextLength: n, dk, dv, gateStrength }) {
   const [lang] = useLanguage();

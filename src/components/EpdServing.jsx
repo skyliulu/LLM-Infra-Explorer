@@ -1,3 +1,4 @@
+import DiagramViewport from './diagram/DiagramViewport';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import ChapterIcon from './ChapterIcon';
@@ -85,9 +86,9 @@ export default function EpdServing() {
 
           <div className="ep-grid-2">
             <div style={{ display: 'grid', gap: 10 }}>
-              <div className="ep-svg-wrap">
+              <DiagramViewport className="ep-svg-wrap">
                 <EpdArchSvg activePin={archPin} onSelectPin={setArchPin} lang={lang} />
-              </div>
+              </DiagramViewport>
               <div className="ep-box">
                 <p>{t('epRatioNote')}</p>
               </div>
@@ -294,9 +295,9 @@ export default function EpdServing() {
             </div>
           </div>
 
-          <div className="ep-svg-wrap">
+          <DiagramViewport className="ep-svg-wrap">
             <PreprocPipeSvg preprocMode={config.preprocMode} lang={lang} />
-          </div>
+          </DiagramViewport>
 
           <div className="ep-box">
             <span className="ep-ctrl-label">{t('preCodeTitle')}</span>
