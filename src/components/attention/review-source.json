@@ -1,0 +1,261 @@
+{
+  "revision": "49c9d75462ff8b7192c20f117bbd861d4dffd3ad",
+  "entries": {
+    "down": {
+      "path": "python/sglang/srt/models/deepseek_v2.py",
+      "segments": [
+        {
+          "start": 2207,
+          "lines": [
+            "            self.kv_a_proj_with_mqa = ReplicatedLinear(",
+            "                self.hidden_size,",
+            "                self.kv_lora_rank + self.qk_rope_head_dim,",
+            "                bias=False,",
+            "                quant_config=quant_config,",
+            "                prefix=add_prefix(\"kv_a_proj_with_mqa\", prefix),",
+            "            )",
+            ""
+          ]
+        }
+      ]
+    },
+    "norm": {
+      "path": "python/sglang/srt/models/deepseek_common/attention_forward_methods/forward_mla.py",
+      "segments": [
+        {
+          "start": 680,
+          "lines": [
+            "            latent_cache = self.kv_a_proj_with_mqa(hidden_states)[0]",
+            "            k_nope = latent_cache[..., : self.kv_lora_rank]",
+            "            k_nope = self.kv_a_layernorm(k_nope).unsqueeze(1)"
+          ]
+        }
+      ]
+    },
+    "position": {
+      "path": "python/sglang/srt/models/deepseek_common/attention_forward_methods/forward_mla.py",
+      "segments": [
+        {
+          "start": 308,
+          "lines": [
+            "        q_nope, q_pe = q.split([self.qk_nope_head_dim, self.qk_rope_head_dim], dim=-1)",
+            "        k_pe = latent_cache[..., self.kv_lora_rank :].unsqueeze(1)",
+            "        return q_nope, q_pe, k_pe"
+          ]
+        }
+      ]
+    },
+    "recurrence": {
+      "path": "python/sglang/kernels/ops/attention/fla/fused_recurrent.py",
+      "segments": [
+        {
+          "start": 509,
+          "lines": [
+            "    b_h *= exp(b_g)[None, :]",
+            "    b_v -= tl.sum(b_h * b_k[None, :], 1)",
+            "    b_v *= beta_val",
+            "    b_h += b_v[:, None] * b_k[None, :]",
+            "    b_o = tl.sum(b_h * b_q[None, :], 1)"
+          ]
+        }
+      ]
+    },
+    "gate": {
+      "path": "python/sglang/srt/models/kimi_linear.py",
+      "segments": [
+        {
+          "start": 616,
+          "lines": [
+            "        core_attn_out = self.attn(",
+            "            forward_batch,",
+            "            mixed_qkv=mixed_qkv,",
+            "            a=forget_gate,",
+            "            b=beta,",
+            "        )"
+          ]
+        },
+        {
+          "start": 634,
+          "lines": [
+            "            core_attn_out = self.o_norm(core_attn_out, norm_gate)"
+          ]
+        }
+      ]
+    },
+    "convCall": {
+      "path": "python/sglang/srt/layers/attention/linear/kda_backend.py",
+      "segments": [
+        {
+          "start": 812,
+          "lines": [
+            "        layer_cache = self.state_layer_cache(layer.layer_id)",
+            "        conv_states = layer_cache.conv[0]",
+            "        ssm_states = layer_cache.temporal",
+            "        query_start_loc = self.forward_metadata.query_start_loc",
+            "        cache_indices = self.forward_metadata.mamba_cache_indices"
+          ]
+        },
+        {
+          "start": 988,
+          "lines": [
+            "        qkv = causal_conv1d_update(",
+            "            mixed_qkv,",
+            "            conv_states.transpose(-1, -2),",
+            "            layer.conv_weights,",
+            "            layer.bias,",
+            "            activation=\"silu\",",
+            "            conv_state_indices=cache_indices,",
+            "        )"
+          ]
+        },
+        {
+          "start": 1006,
+          "lines": [
+            "            core_attn_out = self.kernel_dispatcher.packed_decode(",
+            "                mixed_qkv=qkv,",
+            "                a=a,",
+            "                b=b,",
+            "                A_log=layer.A_log,",
+            "                dt_bias=layer.dt_bias,",
+            "                scale=layer.head_k_dim**-0.5,",
+            "                ssm_states=ssm_states,",
+            "                cache_indices=cache_indices,",
+            "                num_v_heads=layer.num_v_heads,"
+          ]
+        }
+      ]
+    },
+    "convShift": {
+      "path": "python/sglang/kernels/ops/mamba/causal_conv1d_triton.py",
+      "segments": [
+        {
+          "start": 991,
+          "lines": [
+            "        & ((idx_tokens + seqlen) < state_len)[:, None]",
+            "        & (idx_feats < dim)[None, :]",
+            "    )",
+            "    conv_state = tl.load(conv_state_ptrs_source, mask, other=0.0)",
+            "",
+            "    VAL = state_len - seqlen",
+            "    x_base = x_ptr + (idx_seq * stride_x_seq) + (idx_feats * stride_x_dim)  # [BLOCK_N]",
+            "",
+            "    x_ptrs = (",
+            "        x_base[None, :] + ((idx_tokens - VAL) * stride_x_token)[:, None]",
+            "    )  # [BLOCK_M, BLOCK_N]",
+            "",
+            "    mask_x = (",
+            "        (idx_tokens - VAL >= 0)[:, None]",
+            "        & (idx_tokens - VAL < seqlen)[:, None]",
+            "        & (idx_feats < dim)[None, :]",
+            "    )  # token-index  # token-index  # feature-index",
+            "    loaded_x = tl.load(x_ptrs, mask_x, 0.0)",
+            "    tl.debug_barrier()",
+            "",
+            "    new_conv_state = tl.where(mask, conv_state, loaded_x)",
+            "",
+            "    conv_state_base = (",
+            "        conv_state_ptr",
+            "        + (conv_state_batch_coord * stride_conv_state_seq)",
+            "        + (idx_feats * stride_conv_state_dim)",
+            "    )  # [BLOCK_N,]",
+            "    conv_state_ptrs_target = (",
+            "        conv_state_base + (idx_tokens * stride_conv_state_tok)[:, None]",
+            "    )  # [BLOCK_M, BLOCK_N]",
+            "    mask = (idx_tokens < state_len)[:, None] & (idx_feats < dim)[None, :]",
+            "    tl.store(conv_state_ptrs_target, new_conv_state, mask)"
+          ]
+        }
+      ]
+    },
+    "qkNorm": {
+      "path": "python/sglang/srt/layers/attention/linear/kernels/kda_triton.py",
+      "segments": [
+        {
+          "start": 114,
+          "lines": [
+            "        fused_recurrent_kda_packed_decode(",
+            "            mixed_qkv=mixed_qkv,",
+            "            a=a,",
+            "            b=b,",
+            "            A_log=A_log.reshape(-1),",
+            "            dt_bias=dt_bias.reshape(-1),",
+            "            scale=scale,",
+            "            initial_state=ssm_states,",
+            "            out=out,",
+            "            ssm_state_indices=cache_indices,",
+            "            use_qk_l2norm_in_kernel=True,",
+            "            lower_bound=lower_bound,"
+          ]
+        }
+      ]
+    },
+    "stateShape": {
+      "path": "python/sglang/srt/configs/mamba_utils.py",
+      "segments": [
+        {
+          "start": 334,
+          "lines": [
+            "        if num_k_heads is None:",
+            "            num_k_heads = num_heads",
+            "        if head_k_dim is None:",
+            "            head_k_dim = head_dim"
+          ]
+        },
+        {
+          "start": 344,
+          "lines": [
+            "        proj_size = num_heads * head_dim",
+            "        proj_k_size = num_k_heads * head_k_dim",
+            "",
+            "        conv_state_shape = (divide(proj_size, tp_world_size), conv_kernel_size - 1)",
+            "        conv_state_k_shape = (divide(proj_k_size, tp_world_size), conv_kernel_size - 1)",
+            "        temporal_state_shape = (divide(num_heads, tp_world_size), head_dim, head_dim)",
+            "",
+            "        conv_state_shape = (",
+            "            conv_state_shape[1],",
+            "            conv_state_shape[0] + conv_state_k_shape[0] * 2,",
+            "        )",
+            "",
+            "        return KimiLinearStateShape(",
+            "            conv=[conv_state_shape],",
+            "            temporal=temporal_state_shape,"
+          ]
+        }
+      ]
+    },
+    "convAllocate": {
+      "path": "python/sglang/srt/mem_cache/memory_pool.py",
+      "segments": [
+        {
+          "start": 844,
+          "lines": [
+            "                conv_state = [",
+            "                    torch.zeros(",
+            "                        size=(num_mamba_layers, size + 1) + conv_shape,",
+            "                        dtype=conv_dtype,",
+            "                        device=device,",
+            "                    )",
+            "                    for conv_shape in conv_state_shape",
+            "                ]",
+            ""
+          ]
+        }
+      ]
+    },
+    "temporalAllocate": {
+      "path": "python/sglang/srt/mem_cache/memory_pool.py",
+      "segments": [
+        {
+          "start": 871,
+          "lines": [
+            "                temporal_state = torch.zeros(",
+            "                    size=(num_mamba_layers, size + 1) + temporal_state_shape,",
+            "                    dtype=ssm_dtype,",
+            "                    device=device,",
+            "                )"
+          ]
+        }
+      ]
+    }
+  }
+}

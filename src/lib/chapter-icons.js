@@ -2,6 +2,7 @@ import {Cpu,Network,Zap,Filter,Layers,BrainCircuit,Merge,ListChecks,GitBranch,Re
 
 export const CHAPTER_ICONS = {
   llm: Cpu,
+  ling3adaptation: CircuitBoard,
   modelloading: Boxes,
   rope: RotateCw,
   ffn: GitFork,

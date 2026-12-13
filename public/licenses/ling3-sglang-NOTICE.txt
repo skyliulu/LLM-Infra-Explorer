@@ -1,0 +1,64 @@
+SGLang class excerpts in Ling3 Adaptation
+https://github.com/sgl-project/sglang/tree/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt
+Apache License 2.0. See sglang-APACHE-2.0.txt.
+Selected line ranges are unchanged. Other file contents are omitted.
+
+configs/bailing_hybrid.py
+# Copyright 2024 The Qwen team, Alibaba Group and the HuggingFace Inc. team. All rights reserved.
+
+models/bailing_moe_v3.py
+# Copyright 2023 Antgroup and The HuggingFace Inc. team. All rights reserved.
+
+model_loader/loader.py
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+
+layers/linear.py
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+
+configs/model_config.py
+# Copyright 2023-2024 SGLang Team
+
+model_executor/forward_batch_info.py
+# Copyright 2023-2024 SGLang Team
+
+layers/attention/hybrid_linear_attn_backend.py
+
+configs/mamba_utils.py
+# Copyright 2025 SGLang Team
+
+mem_cache/kv_cache_configurator.py
+
+mem_cache/memory_pool.py
+
+mem_cache/unified_radix_cache.py
+
+layers/moe/topk.py
+# Copyright 2024 SGLang Team
+
+layers/attention/linear/kda_backend.py
+
+layers/attention/linear/kernels/kda_triton.py
+
+layers/quantization/fp8.py
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+
+layers/quantization/mxfp4_flashinfer_cutlass_moe.py
+
+parser/reasoning_parser.py
+
+function_call/ling3_detector.py
+
+models/bailing_moe_nextn.py
+# Copyright 2023 Antgroup and The HuggingFace Inc. team. All rights reserved.
+
+entrypoints/engine.py
+# Copyright 2023-2024 SGLang Team
+
+managers/scheduler.py
+# Copyright 2023-2024 SGLang Team
+
+managers/tokenizer_manager.py
+# Copyright 2023-2024 SGLang Team

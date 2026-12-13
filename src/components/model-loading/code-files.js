@@ -1,4 +1,5 @@
-export const CODE_FILES = [
+import {hf,source} from './model.js';
+export const CODE_FILES=[
   {
     "id": "hf-config",
     "repo": "HF",
@@ -7,17 +8,14 @@ export const CODE_FILES = [
     "note": "codeConfigNote",
     "lines": [
       "{",
-      "  \"model_type\": \"kimi_k3\",",
-      "  \"architectures\": [\"KimiK3ForConditionalGeneration\"],",
+      "  \"model_type\": \"bailing_hybrid\",",
+      "  \"architectures\": [\"BailingMoeV3ForCausalLM\"],",
       "  \"auto_map\": {",
-      "    \"AutoConfig\": \"configuration_kimi_k3.KimiK3Config\",",
-      "    \"AutoModel\": \"modeling_kimi_k3.KimiK3ForConditionalGeneration\"",
+      "    \"AutoConfig\": \"configuration_bailing_moe_v3.BailingMoeV3Config\",",
+      "    \"AutoModelForCausalLM\": \"modeling_bailing_moe_v3.BailingMoeV3ForCausalLM\"",
       "  },",
-      "  \"dtype\": \"bfloat16\",",
-      "  \"text_config\": {",
-      "    \"num_hidden_layers\": 93, \"hidden_size\": 7168,",
-      "    \"quantization_config\": { \"quant_method\": \"compressed-tensors\" }",
-      "  }",
+      "  \"num_hidden_layers\": 42, \"hidden_size\": 2560,",
+      "  \"layer_group_size\": 6, \"torch_dtype\": \"bfloat16\"",
       "}"
     ],
     "edges": [
@@ -37,46 +35,18 @@ export const CODE_FILES = [
         "to": "hf-model"
       }
     ],
-    "url": "https://huggingface.co/moonshotai/Kimi-K3/blob/0352df43ab9ad7b90c37b473adbcdda2d4a7a66b/config.json"
-  },
-  {
-    "id": "hf-tokenizer-config",
-    "repo": "HF",
-    "path": "tokenizer_config.json",
-    "base": null,
-    "note": "codeTokenizerConfigNote",
-    "lines": [
-      "{",
-      "  \"tokenizer_class\": \"TikTokenTokenizer\",",
-      "  \"auto_map\": {",
-      "    \"AutoTokenizer\": [",
-      "      \"tokenization_kimi.TikTokenTokenizer\",",
-      "      null",
-      "    ]",
-      "  }",
-      "}"
-    ],
-    "edges": [
-      {
-        "line": 5,
-        "kind": "customCode",
-        "to": "hf-tokenizer"
-      }
-    ],
-    "url": "https://huggingface.co/moonshotai/Kimi-K3/blob/0352df43ab9ad7b90c37b473adbcdda2d4a7a66b/tokenizer_config.json"
+    "hf": "config.json"
   },
   {
     "id": "hf-model",
     "repo": "HF",
-    "path": "modeling_kimi_k3.py",
-    "base": "KimiK3PreTrainedModel (transformers.PreTrainedModel)",
+    "path": "modeling_bailing_moe_v3.py",
+    "base": "BailingMoeV3PreTrainedModel → PreTrainedModel; GenerationMixin",
     "note": "codeReferenceNote",
     "lines": [
-      "class KimiK3ForConditionalGeneration(KimiK3PreTrainedModel):",
-      "    def __init__(self, config):",
-      "        ...",
-      "        self.language_model = KimiLinearForCausalLM(config.text_config)",
-      "        ..."
+      "class BailingMoeV3ForCausalLM(...):",
+      "    ...",
+      "    # Hugging Face reference implementation"
     ],
     "edges": [
       {
@@ -85,85 +55,73 @@ export const CODE_FILES = [
         "to": "native"
       }
     ],
-    "url": "https://huggingface.co/moonshotai/Kimi-K3/blob/0352df43ab9ad7b90c37b473adbcdda2d4a7a66b/modeling_kimi_k3.py"
+    "hf": "modeling_bailing_moe_v3.py"
   },
   {
     "id": "hf-tokenizer",
     "repo": "HF",
-    "path": "tokenization_kimi.py",
-    "base": "transformers.PreTrainedTokenizer",
+    "path": "tokenizer_config.json / chat_template.jinja",
+    "base": null,
     "note": "codeTokenizerNote",
     "lines": [
-      "from transformers import PreTrainedTokenizer",
-      "from .encoding_k3 import build_chat_segments",
-      "class TikTokenTokenizer(PreTrainedTokenizer):",
-      "    def apply_chat_template(self, conversation, ...):",
-      "        ...",
-      "        segments = build_chat_segments(...)",
-      "        ..."
+      "\"tokenizer_class\": \"PreTrainedTokenizerFast\"",
+      "",
+      "# Separate file: chat_template.jinja",
+      "# AutoTokenizer applies it during request processing."
     ],
-    "edges": [
-      {
-        "line": 2,
-        "kind": "imports",
-        "to": "hf-encoding"
-      },
-      {
-        "line": 4,
-        "kind": "calledBy",
-        "to": "serving"
-      }
-    ],
-    "url": "https://huggingface.co/moonshotai/Kimi-K3/blob/0352df43ab9ad7b90c37b473adbcdda2d4a7a66b/tokenization_kimi.py"
-  },
-  {
-    "id": "hf-encoding",
-    "repo": "HF",
-    "path": "encoding_k3.py",
-    "base": null,
-    "note": "codeEncodingNote",
-    "lines": [
-      "def build_chat_segments(messages, ...):",
-      "    ...",
-      "    # XTML / EncodeSegment",
-      "    ..."
-    ],
-    "edges": [
-      {
-        "line": 1,
-        "kind": "calledBy",
-        "to": "hf-tokenizer"
-      }
-    ],
-    "url": "https://huggingface.co/moonshotai/Kimi-K3/blob/0352df43ab9ad7b90c37b473adbcdda2d4a7a66b/encoding_k3.py"
+    "edges": [],
+    "hf": "tokenizer_config.json"
   },
   {
     "id": "sgl-config",
     "repo": "SGLang",
-    "path": "configs/kimi_k3.py",
+    "path": "configs/bailing_hybrid.py",
     "base": "transformers.PretrainedConfig",
     "note": "bridgeconfigNote",
     "lines": [
-      "class KimiK3Config(PretrainedConfig):",
-      "    model_type = \"kimi_k3\"",
-      "    def __init__(self, text_config=None, vision_config=None, **kwargs):",
+      "class BailingHybridConfig(PretrainedConfig):",
+      "    model_type = \"bailing_hybrid\"",
+      "    ...",
+      "    @property",
+      "    def full_attention_layer_ids(self):",
       "        ...",
-      "        self.text_config = KimiLinearConfig(**text_config)",
-      "        self.vision_config = KimiK3VisionConfig(**vision_config)"
+      "    @property",
+      "    def mamba2_cache_params(self):",
+      "        return KimiLinearCacheParams(...)"
     ],
     "edges": [
       {
         "line": 1,
         "kind": "calledBy",
         "to": "cfg-parser"
-      },
-      {
-        "line": 2,
-        "kind": "registered",
-        "to": "cfg-registry"
       }
     ],
-    "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/kimi_k3.py"
+    "src": "configs/bailing_hybrid.py",
+    "line": 45
+  },
+  {
+    "id": "cfg-parser",
+    "repo": "SGLang",
+    "path": "hf_transformers/config.py / common.py",
+    "base": null,
+    "note": "codeConfigParserNote",
+    "lines": [
+      "config = AutoConfig.from_pretrained(model, ...)",
+      "...",
+      "if config.model_type in _CONFIG_REGISTRY:",
+      "    config = _CONFIG_REGISTRY[config.model_type].from_pretrained(...)",
+      "",
+      "# _CONFIG_REGISTRY includes BailingHybridConfig"
+    ],
+    "edges": [
+      {
+        "line": 4,
+        "kind": "constructs",
+        "to": "sgl-config"
+      }
+    ],
+    "src": "hf_transformers/config.py",
+    "line": 314
   },
   {
     "id": "registry",
@@ -172,27 +130,23 @@ export const CODE_FILES = [
     "base": null,
     "note": "codeRegistryNote",
     "lines": [
-      "# Read EntryClass from native model modules",
-      "for entry in model_module.EntryClass:",
-      "    model_arch_name = entry.__name__",
-      "    model_registry[model_arch_name] = entry",
-      "",
-      "# Resolve the checkpoint architecture name",
+      "# Resolve the native class registered by module EntryClass",
       "model_class = ModelRegistry.resolve_model_cls(architectures)"
     ],
     "edges": [
       {
-        "line": 2,
-        "kind": "imports",
+        "line": 1,
+        "kind": "registered",
         "to": "native"
       },
       {
-        "line": 7,
+        "line": 2,
         "kind": "calledBy",
         "to": "loader"
       }
     ],
-    "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/registry.py"
+    "src": "models/registry.py",
+    "line": 121
   },
   {
     "id": "loader",
@@ -201,105 +155,93 @@ export const CODE_FILES = [
     "base": null,
     "note": "codeLoaderNote",
     "lines": [
-      "def _initialize_model(model_config, load_config, quant_config=None):",
-      "    model_class, _ = get_model_architecture(model_config)",
-      "    model = model_class(",
-      "        config=model_config.hf_config,",
-      "        quant_config=quant_config,",
-      "    )",
-      "    return model",
-      "",
-      "# Weight-loading phase",
+      "model_class, _ = get_model_architecture(model_config)",
+      "model = model_class(config=model_config.hf_config, ...)",
+      "...",
       "model.load_weights(weights_iterator)"
     ],
     "edges": [
       {
-        "line": 3,
+        "line": 2,
         "kind": "constructs",
         "to": "native"
       },
       {
-        "line": 10,
+        "line": 4,
         "kind": "calls",
         "to": "native"
       }
     ],
-    "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/model_loader/loader.py"
+    "src": "model_loader/loader.py",
+    "line": 311
   },
   {
     "id": "native",
     "repo": "SGLang",
-    "path": "models/kimi_k3.py",
+    "path": "models/bailing_moe_v3.py",
     "base": "torch.nn.Module",
     "note": "codeNativeNote",
     "lines": [
-      "class KimiK3ForConditionalGeneration(nn.Module):",
-      "    def __init__(self, config, quant_config=None, ...):",
-      "        ...",
-      "        self.vision_tower = KimiK3VisionTower(config.vision_config)",
-      "        self.language_model = KimiK3LinearForCausalLM(config.text_config, ...)",
-      "        ...",
-      "    def load_weights(self, weights):",
-      "        ...",
-      "        self.language_model.load_weights(stream_language_weights())",
-      "",
-      "EntryClass = [KimiK3ForConditionalGeneration, ...]"
+      "class BailingMoeV3ForCausalLM(nn.Module):",
+      "    ...",
+      "    self.model = BailingMoELinearModel(...)",
+      "    self.lm_head = ParallelLMHead(...)",
+      "    ...",
+      "    def load_weights(self, weights, is_nextn=False):",
+      "        # map names to local or fused parameters",
+      "        ..."
     ],
     "edges": [
       {
-        "line": 5,
+        "line": 3,
         "kind": "contains",
         "to": "native-layers"
       },
       {
-        "line": 9,
-        "kind": "calls",
-        "to": "native-layers"
-      },
-      {
-        "line": 11,
-        "kind": "registered",
-        "to": "registry"
+        "line": 6,
+        "kind": "calledBy",
+        "to": "loader"
       }
     ],
-    "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/kimi_k3.py"
+    "src": "models/bailing_moe_v3.py",
+    "line": 1358
   },
   {
     "id": "native-layers",
     "repo": "SGLang",
-    "path": "models/kimi_k3.py · Decoder / Attention",
-    "base": "nn.Module / DeepseekV2AttentionMLA",
+    "path": "models/bailing_moe_v3.py · Decoder / Attention",
+    "base": "nn.Module / KimiDeltaAttention / DeepseekV2AttentionMLA",
     "note": "codeCompositionNote",
     "lines": [
-      "class KimiK3DecoderLayer(nn.Module):",
+      "class BailingMoELinearDecoderLayer(nn.Module):",
       "    ...",
-      "    # Select and construct one contained attention module",
-      "    self.self_attn = KimiK3DeltaAttention(...)  # KDA",
-      "    # or KimiK3MLAAttention(...)               # MLA",
+      "    self.attention = BailingKDA(...)  # KDA layer",
+      "    # or DsV3MLA(...)                 # MLA layer",
       "",
-      "class KimiK3MLAAttention(DeepseekV2AttentionMLA):",
+      "class BailingKDA(KimiDeltaAttention):",
       "    ..."
     ],
     "edges": [
       {
-        "line": 7,
+        "line": 6,
         "kind": "inherits",
-        "to": "mla-base"
+        "to": "kda-base"
       }
     ],
-    "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/kimi_k3.py#L3212"
+    "src": "models/bailing_moe_v3.py",
+    "line": 1000
   },
   {
-    "id": "mla-base",
+    "id": "kda-base",
     "repo": "SGLang",
-    "path": "models/deepseek_v2.py",
-    "base": "torch.nn.Module + forward mixins",
+    "path": "models/kimi_linear.py",
+    "base": "torch.nn.Module",
     "note": "codeBaseNote",
     "lines": [
-      "class DeepseekV2AttentionMLA(nn.Module, ...):",
+      "class KimiDeltaAttention(nn.Module):",
       "    ...",
-      "    # Shared MLA implementation and forward mixins",
-      "    ..."
+      "    # shared KDA projections and runtime dispatch",
+      "    self.fused_qkvbfg_proj = MergedColumnParallelLinear(...)"
     ],
     "edges": [
       {
@@ -308,74 +250,7 @@ export const CODE_FILES = [
         "to": "native-layers"
       }
     ],
-    "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/deepseek_v2.py"
-  },
-  {
-    "id": "serving",
-    "repo": "SGLang",
-    "path": "entrypoints/openai/serving_kimi_k3.py",
-    "base": null,
-    "note": "codeServingNote",
-    "lines": [
-      "# A request arrives after startup",
-      "prompt_ids = self._tokenizer.apply_chat_template(...)",
-      "...",
-      "# Token IDs later feed the native model"
-    ],
-    "edges": [
-      {
-        "line": 2,
-        "kind": "calls",
-        "to": "hf-tokenizer"
-      }
-    ],
-    "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/openai/serving_kimi_k3.py"
-  },
-  {
-    "id": "cfg-registry",
-    "repo": "SGLang",
-    "path": "hf_transformers/common.py",
-    "base": null,
-    "note": "codeConfigRegistryNote",
-    "lines": [
-      "_CONFIG_REGISTRY = {",
-      "    cls.model_type: cls",
-      "    for cls in [ ..., KimiK3Config, ... ]",
-      "}"
-    ],
-    "edges": [
-      {
-        "line": 3,
-        "kind": "registered",
-        "to": "sgl-config"
-      }
-    ],
-    "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/hf_transformers/common.py#L128"
-  },
-  {
-    "id": "cfg-parser",
-    "repo": "SGLang",
-    "path": "hf_transformers/config.py",
-    "base": null,
-    "note": "codeConfigParserNote",
-    "lines": [
-      "config = AutoConfig.from_pretrained(model, ...)",
-      "...",
-      "if config.model_type in _CONFIG_REGISTRY:",
-      "    config = _CONFIG_REGISTRY[config.model_type].from_pretrained(...)"
-    ],
-    "edges": [
-      {
-        "line": 3,
-        "kind": "imports",
-        "to": "cfg-registry"
-      },
-      {
-        "line": 4,
-        "kind": "constructs",
-        "to": "sgl-config"
-      }
-    ],
-    "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/hf_transformers/config.py#L314"
+    "src": "models/kimi_linear.py",
+    "line": 281
   }
-];
+].map(f=>({...f,url:f.hf?hf(f.hf):source(f.src,f.line)}));

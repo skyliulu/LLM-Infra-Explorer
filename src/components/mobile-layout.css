@@ -1,65 +1,9 @@
-.ml-startup-phone-labels{display:none}
 .eg-phone-context{display:none}
 
 /* Phone reading order: controls and explanations keep their normal text size. */
 @media(max-width:767px){
   #main-content.workbench-content .chapter-page{overflow-x:clip}
   #main-content.workbench-content .chapter-layout>*{min-width:0}
-  #main-content.workbench-content .ml-map-toolbar{align-items:flex-start;flex-wrap:wrap;padding:12px}
-  #main-content.workbench-content .ml-lifecycle-workbench{overflow:visible}
-  #main-content.workbench-content .ml-map-playback{position:sticky;top:52px;z-index:12;padding:8px 10px 0;border-bottom:1px solid #cbd5e1;border-radius:10px 10px 0 0}
-  #main-content.workbench-content .ml-map-playback .ml-stage-copy{font-size:11px;padding:7px;min-height:0}
-  #main-content.workbench-content .ml-map-playback .ml-lifecycle-jumps{gap:4px;margin:6px 0}
-  #main-content.workbench-content .ml-map-playback .ml-lifecycle-jumps button{padding:5px 7px;min-height:32px;font-size:10px}
-  #main-content.workbench-content .ml-startup-controls{flex-wrap:wrap;position:sticky;top:52px;z-index:12;padding:8px;background:#fff;border-bottom:1px solid #cbd5e1}
-  #main-content.workbench-content .ml-startup-scroll{overflow:visible}
-  #main-content.workbench-content .ml-startup-map{min-width:0;grid-template-columns:minmax(0,1fr);padding:10px 24px 10px 10px}
-  #main-content.workbench-content .ml-startup-bridges{min-height:44px;flex-direction:row}
-  #main-content.workbench-content .ml-startup-bridges>.diagram-connector{transform:rotate(90deg)}
-  #main-content.workbench-content .ml-startup-machines{grid-template-columns:minmax(0,1fr)}
-  #main-content.workbench-content .ml-startup-phone-labels{display:grid;grid-template-columns:42px repeat(5,minmax(0,1fr));gap:3px;font-size:10px;line-height:1.35;text-align:center;padding:6px 0;color:#475569}
-  #main-content.workbench-content .ml-startup-matrix{display:block}
-  #main-content.workbench-content .ml-startup-resource-labels{display:none}
-  #main-content.workbench-content .ml-startup-matrix>[data-startup-rank]{display:grid;grid-template-columns:42px repeat(5,minmax(0,1fr));grid-template-rows:none;align-items:center;gap:3px;padding:4px 0;border-top:1px solid #e2e8f0}
-  #main-content.workbench-content .ml-startup-matrix strong small{font-size:9px}
-  #main-content.workbench-content .ml-startup-matrix>[data-startup-rank]>span{min-height:24px}
-  #main-content.workbench-content .ml-startup-request>div{flex-direction:column}
-  #main-content.workbench-content .ml-startup-request .diagram-connector{transform:rotate(90deg)}
-  #main-content.workbench-content .ml-startup-request span{font-size:11px;width:100%;text-align:center}
-
-  .ml-phone-map{display:grid;justify-items:stretch;gap:9px;padding:12px;color:#334155;--phone-border:#cbd5e1;--phone-surface:#fff;--phone-soft:#f8fafc}
-  .ml-phone-map>.diagram-arrow,.ml-phone-loader>.diagram-arrow{justify-self:center;color:#64748b}
-  .ml-phone-map h3,.ml-phone-map h4{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
-  .ml-phone-map p,.ml-phone-map span{font-size:12px;line-height:1.6}
-  .ml-phone-map code{font-size:11px;overflow-wrap:anywhere;white-space:normal}
-  .ml-phone-map small{font-size:11px;color:#64748b}
-  .ml-phone-files,.ml-phone-loader,.ml-phone-fleet{display:grid;gap:9px;min-width:0}
-  .ml-phone-files>a,.ml-phone-loader>article{display:grid;gap:6px;padding:10px;border:1px solid var(--phone-border);border-radius:8px;background:var(--phone-surface);min-width:0}
-  .ml-phone-files details{padding:8px;border:1px solid var(--phone-border);border-radius:7px}
-  .ml-phone-files details a{display:grid;gap:5px;padding:8px 0;border-top:1px solid var(--phone-border);margin-top:8px}
-  .ml-phone-map summary{cursor:pointer;font-size:12px;font-weight:650;overflow-wrap:anywhere;line-height:1.6}
-  .ml-phone-loader details[open]{display:grid;gap:7px}
-  .ml-phone-loader>article>strong{font-size:12px;overflow-wrap:anywhere}
-  .ml-phone-files>a[data-active=true],.ml-phone-loader>article[data-active=true]{border-color:#6366f1;box-shadow:0 0 0 1px #6366f1;background:#eef2ff}
-  .ml-phone-files>a[data-error=true]{border-color:#f43f5e;background:#fff1f2;color:#be123c}
-  .ml-phone-machine{display:grid;gap:9px;padding:10px;border:1px solid var(--phone-border);border-radius:8px;background:var(--phone-soft)}
-  .ml-phone-ranks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .ml-phone-gpu{display:grid;gap:5px;text-align:left;padding:9px;border:1px solid var(--phone-border);border-radius:7px;background:var(--phone-surface);min-width:0}
-  .ml-phone-gpu>strong{font-size:12px}.ml-phone-gpu small{font-size:10px}
-  .ml-phone-gpu>div{display:grid;grid-template-columns:1fr 1fr;gap:3px}
-  .ml-phone-gpu>div>span{display:flex;justify-content:space-between;font-size:10px;padding:3px;border:1px dashed var(--phone-border);border-radius:3px}
-  .ml-phone-gpu>div>.written{background:var(--slot-color);border-color:var(--slot-color);color:white}
-  .ml-phone-gpu .not-owned{opacity:.55}
-  .ml-phone-gpu[aria-pressed=true]{border-color:#6366f1;box-shadow:0 0 0 1px #6366f1}
-  .ml-phone-gpu.receiving{border-color:#0ea5e9;background:#e0f2fe}
-  .ml-phone-gpu:focus-visible{outline:2px solid #6366f1;outline-offset:3px}
-  .ml-phone-rank-result{grid-column:1/-1;display:grid;gap:5px;padding:10px;border:1px solid #818cf8;border-radius:7px;background:var(--phone-surface);min-width:0}
-  html[data-theme=dark] #main-content .ml-startup-controls,html[data-theme=dark] #main-content .ml-map-playback{background:#162033;border-color:#475569}
-  html[data-theme=dark] .ml-phone-map{color:#e2e8f0;--phone-border:#475569;--phone-surface:#162033;--phone-soft:#111b2d}
-  html[data-theme=dark] .ml-phone-map small{color:#94a3b8}
-  html[data-theme=dark] .ml-phone-files>a[data-active=true],html[data-theme=dark] .ml-phone-loader>article[data-active=true]{background:#25274e}
-  html[data-theme=dark] .ml-phone-gpu.receiving{background:#12354c}
-  html[data-theme=dark] #main-content .ml-startup-phone-labels{color:#cbd5e1}
 
   /* The model backbone becomes a vertical rail, retaining every operation. */
   #main-content .ma-backbone-scroll,#main-content .ma-comparison-scroll{overflow:visible}

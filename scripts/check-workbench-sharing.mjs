@@ -9,7 +9,8 @@ assert.deepEqual(readSharedSettings('deepinfer',createShareHash('deepinfer',less
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.lesson':{...LESSON_DEFAULTS,history:9}}),{});
 assert.deepEqual(sanitizeSettings('deepinfer',{'DeepInfer.lesson':{...LESSON_DEFAULTS,step:3}}),{});
 const examples={
- modelloading:{'ModelLoading.config':{tensor:'embed',tp:8,rank:7},'ModelLoading.ep':4,'ModelLoading.expert':895},
+ ling3adaptation:{'LingAdapt.config':{tp:8,layer:5,mode:'decode'},'LingAdapt.precision':'mxfp4','LingAdapt.dispatch':{gpu:'h20',prefill:'triton',batch:8},'LingAdapt.moe':{ep:4,backend:'deepep',duplicateShared:false}},
+ modelloading:{'ModelLoading.startupGraphs':false,'ModelLoading.poolConfig':{tp:8,pageSize:1,tokenCapacity:8}},
  transformerlab:{'TransformerLab.lesson':'attention'},
  modelarch:{'ModelArchitecture.layer':60},
  residual:{'Residual.config':{preset:'contrast',a:.25,f:.75,skip:false,slope:-1,depth:12}},
@@ -17,7 +18,7 @@ const examples={
  rmsnorm:{'RMSNorm.config':{preset:'outlier',scale:2.5,gamma:'unit'}},
  ffn:{'FFN.config':{layer:60,input:'contrast',delta:-1.25}},
  rope:{'RoPE.config':{...ROPE_DEFAULTS,angle:90,distance:6283},'RoPE.projectionConfig':{input:'contrast',query:2,shift:7},'RoPE.typesConfig':{...TYPES_DEFAULTS,type:'longrope',factor:8,pair:7}},
- attention:{'Attention.config':{...ATTENTION_DEFAULTS,query:1,causal:false,shift:12},'RoPE.config':{...ROPE_DEFAULTS,angle:90,gap:6,distance:6283}},
+ attention:{'Attention.config':{...ATTENTION_DEFAULTS,query:1,causal:false,shift:12},'Attention.mlaConfig':{tokens:6,query:-.8,rope:false},'Attention.kdaConfig':{alpha0:.2,alpha1:.85,beta:.5,readKey:0},'RoPE.config':{...ROPE_DEFAULTS,angle:90,gap:6,distance:6283}},
  llm:{'LLMInference.modelType':'dense','LLMInference.topK':2},
  parallel:{'ParallelStrategies.degrees':{dp:2,tp:2,pp:1,cp:1,ep:1,etp:1},'ParallelStrategies.mappingModel':'dcpReuse','ParallelStrategies.attentionMode':'dpAttention'},
  flash:{'FlashAttention.config':{modelType:'flash',version:'v4',direction:'forward',causal:true,sequenceLength:8192,headDim:128,dtype:'bf16'}},
@@ -80,3 +81,5 @@ assert.deepEqual(sanitizeSettings('rmsnorm',{'RMSNorm.config':{preset:'mixed',sc
 
 assert.deepEqual(sanitizeSettings('residual',{'Residual.config':{preset:'base',a:1,f:1,skip:true,slope:0,depth:99}}),{});
 assert.deepEqual(sanitizeSettings('sglangwalkthrough',{'SGLangWalkthrough.config':{prompt:'abc',playing:true}}),{});
+
+assert.deepEqual(sanitizeSettings('attention',{'Attention.mlaConfig':{tokens:7,query:0,rope:true},'Attention.kdaConfig':{alpha0:.2,alpha1:.8,beta:1,readKey:2}}),{});

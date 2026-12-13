@@ -36,13 +36,14 @@
     "check:visual:module": "node scripts/visual-check.js --module",
     "check:workbench": "node scripts/check-workbench-sharing.mjs && node scripts/check-learning-paths.mjs",
     "check:rope": "node scripts/check-rope.mjs",
-    "check:attention": "node scripts/check-attention.mjs",
+    "check:attention": "node scripts/check-attention.mjs && node scripts/check-attention-history.mjs",
     "check:attention-source": "node scripts/check-attention-source.mjs",
     "check:modelarch": "node scripts/check-model-architecture.mjs",
     "check:ffn": "node scripts/check-ffn.mjs",
     "check:rope-types": "node scripts/check-rope-types.mjs",
     "check:transformerlab": "node scripts/check-transformer-lab.mjs",
-    "check:modelloading": "node scripts/check-model-loading.mjs"
+    "check:modelloading": "node scripts/check-model-loading.mjs && node scripts/check-pool-lifecycle.mjs",
+    "check:ling3adaptation": "node scripts/check-ling3-adaptation.mjs && node scripts/check-ling3-kv-journey.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

@@ -1,0 +1,9 @@
+.chapter-outline-links a{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:7px;color:#94a3b8;font-size:12px;line-height:1.5;min-height:42px;font-weight:500;transition:background .15s,color .15s}
+.chapter-outline-links a:hover{background:#1e293b;color:#f1f5f9}
+.chapter-outline-links a[aria-current=page]{background:#1e293b;color:#bae6fd;box-shadow:inset 2px 0 #7dd3fc}
+.chapter-outline-links a:focus-visible{outline:2px solid #67e8f9;outline-offset:1px}
+.chapter-outline-links small{font:10px ui-monospace,monospace;color:#8da7c3;flex:0 0 16px;text-align:center}
+.chapter-outline-links a[aria-current=page] small{color:#7dd3fc}
+.chapter-outline-links svg{flex-shrink:0}
+.chapter-outline-links span{min-width:0;overflow-wrap:anywhere}
+.chapter-outline-links.is-compact a{justify-content:center;padding:10px 0}

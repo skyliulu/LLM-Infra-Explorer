@@ -1,1 +1,3 @@
 /android/gradlew.bat text eol=crlf
+/src/components/ling3-adaptation/offline-source.json linguist-generated=true
+/src/components/model-loading/official-tensors.json linguist-generated=true

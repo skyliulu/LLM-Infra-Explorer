@@ -1,0 +1,1125 @@
+{
+  "classes": {
+    "rev": "49c9d75462ff8b7192c20f117bbd861d4dffd3ad",
+    "excerpts": {
+      "BailingHybridConfig": [
+        {"start": 45, "method": "", "lines": ["class BailingHybridConfig(PretrainedConfig):", "    model_type = \"bailing_hybrid\""]},
+        {"start": 106, "method": "__init__", "lines": ["        self.num_hidden_layers = num_hidden_layers"]},
+        {"start": 141, "method": "__init__", "lines": ["        self.layer_group_size = layer_group_size"]},
+        {"start": 152, "method": "__init__", "lines": ["        self.short_conv_kernel_size = short_conv_kernel_size", "        # KDA is what distinguishes Ling-V3 from the V2.5 / lightning", "        # checkpoints; only the former carries a short conv.", "        self.use_kda = short_conv_kernel_size is not None", "        self.no_kda_lora = no_kda_lora", "        self.kda_safe_gate = kda_safe_gate", "        self.kda_lower_bound = kda_lower_bound if kda_safe_gate else None"]},
+        {"start": 168, "method": "layers_block_type", "lines": ["    @property", "    def layers_block_type(self):", "        if self.for_nextn_model:", "            return [HybridLayerType.full_attention.value]", "", "        layer_type_list = []", "", "        if isinstance(self.layer_group_size, int):", "            for l in range(self.num_hidden_layers):", "                if (l + 1) % self.layer_group_size == 0:", "                    layer_type_list.append(HybridLayerType.full_attention.value)", "                else:", "                    layer_type_list.append(HybridLayerType.linear_attention.value)"]}
+      ],
+      "BailingMoeV3ForCausalLM": [
+        {"start": 1358, "method": "", "lines": ["class BailingMoeV3ForCausalLM(nn.Module):", "    def __init__(", "        self,", "        *,", "        config,", "        quant_config: Optional[QuantizationConfig] = None,", "        prefix: str = \"\",", "    ) -> None:"]},
+        {"start": 1376, "method": "__init__", "lines": ["        self.model = BailingMoELinearModel(", "            self.config,", "            quant_config,", "            prefix=add_prefix(\"model\", prefix),", "        )", "", "        if self.pp_group.is_last_rank:", "            self.lm_head = (", "                self.model.word_embeddings", "                if config.tie_word_embeddings", "                else ParallelLMHead(", "                    config.vocab_size,", "                    config.hidden_size,", "                    # bf16 lm_head (was fp32): fp32 vocab GEMM uses a slow sm80", "                    # path on Hopper; logits are still cast to fp32 for sampling", "                    # in the logits processor. Accuracy-neutral on ling-v3.", "                    params_dtype=torch.bfloat16,", "                    quant_config=quant_config,", "                    use_attn_tp_group=get_parallel().enable_dp_lm_head,", "                )", "            )", "            self.logits_processor = LogitsProcessor(config)"]},
+        {"start": 1731, "method": "forward", "lines": ["    def forward(", "        self,", "        input_ids: torch.Tensor,", "        positions: torch.Tensor,", "        forward_batch: ForwardBatch,", "        input_embeds: Optional[torch.Tensor] = None,", "        pp_proxy_tensors: Optional[PPProxyTensors] = None,", "    ) -> Union[torch.Tensor, PPProxyTensors]:", "        hidden_states = self.model(", "            input_ids=input_ids,", "            positions=positions,", "            input_embeds=input_embeds,", "            forward_batch=forward_batch,", "            pp_proxy_tensors=pp_proxy_tensors,", "        )", "        if self.pp_group.is_last_rank:", "            aux_hidden_states = None", "            if self.capture_aux_hidden_states and isinstance(hidden_states, tuple):", "                hidden_states, aux_hidden_states = hidden_states", "            return self.logits_processor(", "                input_ids,", "                # keep hidden_states in bf16 so the lm_head matmul runs in bf16", "                # (logits are cast to fp32 inside the logits processor)", "                hidden_states,", "                self.lm_head,", "                forward_batch,", "                aux_hidden_states=aux_hidden_states,", "            )"]}
+      ],
+      "BailingMoeV3ForCausalLM:ling-pack": [
+        {"start": 1358, "method": "", "lines": ["class BailingMoeV3ForCausalLM(nn.Module):"]},
+        {"start": 1778, "method": "load_weights", "lines": ["    def load_weights(", "        self, weights: Iterable[Tuple[str, torch.Tensor]], is_nextn=False", "    ) -> Set[str]:"]},
+        {"start": 1794, "method": "load_weights", "lines": ["        stacked_params_mapping = [", "            (\".gate_up_proj\", \".gate_proj\", 0),", "            (\".gate_up_proj\", \".up_proj\", 1),", "            (\".fused_qkvbfg_proj\", \".q_proj\", 0),", "            (\".fused_qkvbfg_proj\", \".k_proj\", 1),", "            (\".fused_qkvbfg_proj\", \".v_proj\", 2),", "            (\".fused_qkvbfg_proj\", \".b_proj\", 3),", "            (\".fused_qkvbfg_proj\", \".f_proj\", 3),", "            (\".fused_qkvbfg_proj\", \".g_proj\", 4),"]},
+        {"start": 1817, "method": "load_weights", "lines": ["        ]"]},
+        {"start": 1872, "method": "load_weights", "lines": ["            for param_name, weight_name, shard_id in stacked_params_mapping:", "                if weight_name not in name:", "                    continue"]},
+        {"start": 1908, "method": "load_weights", "lines": ["                new_name = name.replace(weight_name, param_name)", "                if new_name not in params_dict:", "                    continue", "", "                param = params_dict[new_name]", "                weight_loader = param.weight_loader", "                weight_loader(param, loaded_weight, shard_id)", "                break"]}
+      ],
+      "BailingMoeV3ForCausalLM:ling-debug": [
+        {"start": 1358, "method": "", "lines": ["class BailingMoeV3ForCausalLM(nn.Module):"]},
+        {"start": 1800, "method": "load_weights", "lines": ["            (\".fused_qkvbfg_proj\", \".b_proj\", 3),", "            (\".fused_qkvbfg_proj\", \".f_proj\", 3),", "            (\".fused_qkvbfg_proj\", \".g_proj\", 4),"]},
+        {"start": 1872, "method": "load_weights", "lines": ["            for param_name, weight_name, shard_id in stacked_params_mapping:", "                if weight_name not in name:", "                    continue"]},
+        {"start": 1891, "method": "load_weights", "lines": ["                    layer_attn = layer.attention", "                    if not getattr(layer_attn, \"do_fuse_qkvbfg\", False):", "                        continue", "                    if param_name == \".fused_qkvbfg_proj\":", "                        if not getattr(layer_attn, \"no_kda_lora\", False):", "                            continue", "                        if weight_name == \".b_proj\" and not getattr(", "                            layer_attn, \"fuse_no_lora_beta\", False", "                        ):", "                            continue", "                        if weight_name in {\".f_proj\", \".g_proj\"} and getattr(", "                            layer_attn, \"fuse_no_lora_beta\", False", "                        ):", "                            shard_id += 1", "                    elif getattr(layer_attn, \"no_kda_lora\", False):", "                        continue"]},
+        {"start": 1912, "method": "load_weights", "lines": ["                param = params_dict[new_name]", "                weight_loader = param.weight_loader", "                weight_loader(param, loaded_weight, shard_id)", "                break"]}
+      ],
+      "BailingMoELinearModel": [
+        {"start": 1185, "method": "", "lines": ["class BailingMoELinearModel(nn.Module):"]},
+        {"start": 1197, "method": "__init__", "lines": ["        self.num_layers = config.num_hidden_layers", "", "        self.layer_group_size = getattr(config, \"layer_group_size\", 1)", "        self.decoder_attention_types = [", "            0 if is_linear_layer(i, self.layer_group_size) else 1", "            for i in range(self.num_layers)", "        ]"]},
+        {"start": 1230, "method": "__init__", "lines": ["        def layer_fn(idx, prefix):", "            layer_idx = idx", "            layer_config = copy.deepcopy(config)", "            layer_config.attention_type = self.decoder_attention_types[layer_idx]", "", "            decoder_kwargs = {", "                \"quant_config\": quant_config,", "                \"layer_id\": layer_idx,", "            }", "            return BailingMoELinearDecoderLayer(", "                layer_config,", "                **decoder_kwargs,", "                prefix=prefix,", "                alt_stream=self.alt_stream,", "            )", "", "        self.layers, self.start_layer, self.end_layer = make_pp_layers(", "            self.num_layers,", "            layer_fn,", "            prefix=f\"{prefix}.layers\",", "            stage_facts=lambda idx: BailingMoELinearDecoderLayer.stage_facts(", "                config, idx", "            ),", "        )"]}
+      ],
+      "BailingMoELinearDecoderLayer": [
+        {"start": 1000, "method": "", "lines": ["class BailingMoELinearDecoderLayer(nn.Module):"]},
+        {"start": 1012, "method": "__init__", "lines": ["        self.use_mla = getattr(config, \"full_attention_type\", \"mla\") == \"mla\"", "        self.attention_type = config.attention_type", "        self.config = config", "", "        if config.attention_type == 0:  # Linear layer", "            self.attention = BailingKDA(", "                layer_id=self.layer_id,", "                hidden_size=config.hidden_size,", "                config=config,", "                quant_config=quant_config,", "                prefix=f\"{prefix}.self_attn\",", "                reduce_results=False,", "            )", "        elif config.attention_type == 1:  # softmax layer", "            if self.use_mla:", "                self.attention = DsV3MLA(", "                    config=config,"]},
+        {"start": 1042, "method": "__init__", "lines": ["                    layer_id=layer_id,", "                    reduce_results=False,", "                    prefix=add_prefix(\"attention\", prefix),", "                    alt_stream=alt_stream,", "                    skip_rope=(", "                        getattr(config, \"use_mla_nope\", False)", "                        or config.qk_rope_head_dim == 0", "                    ),", "                )"]},
+        {"start": 1079, "method": "__init__", "lines": ["            if is_nextn or self.layer_id >= config.first_k_dense_replace:", "                self.mlp = BailingMoE(", "                    config,", "                    quant_config=quant_config,", "                    layer_id=self.layer_id,", "                    prefix=prefix,", "                    alt_stream=alt_stream,", "                )", "            else:", "                self.mlp = BailingMLP(", "                    hidden_size=self.hidden_size,", "                    intermediate_size=config.intermediate_size,", "                    config=config,", "                    quant_config=quant_config,", "                    prefix=prefix,", "                    parallel_group=mlp_parallel_group,", "                    reduce_results=False,", "                )"]}
+      ],
+      "BailingKDA": [
+        {"start": 853, "method": "", "lines": ["class BailingKDA(KimiDeltaAttention):"]},
+        {"start": 864, "method": "__init__", "lines": ["        kimi_linear_config = KimiLinearConfig(", "            linear_attn_config={", "                \"head_dim\": config.head_dim,", "                \"num_heads\": config.num_attention_heads,", "                \"short_conv_kernel_size\": config.short_conv_kernel_size,", "                \"kda_layers\": [],", "                \"full_attn_layers\": [],", "            },", "            v_head_dim=config.v_head_dim,", "        )", "        super().__init__(", "            layer_id,", "            hidden_size,", "            kimi_linear_config,", "            quant_config,", "            prefix=prefix,", "            rms_norm_eps=1e-6,", "            no_kda_lora=config.no_kda_lora,", "            safe_gate=config.kda_safe_gate,", "            lower_bound=config.kda_lower_bound,", "            reduce_results=reduce_results,", "            # Ling-V3 shards KDA on the attention-TP group (DP attention) and", "            # carries its own value head dim; upstream Kimi-Linear does neither,", "            # so both are opt-in on KimiDeltaAttention.", "            shard_on_attn_tp=True,", "            v_head_dim=config.v_head_dim,", "        )"]}
+      ],
+      "DsV3MLA": [
+        {"start": 118, "method": "", "lines": ["class DsV3MLA(DeepseekV2AttentionMLA):"]},
+        {"start": 208, "method": "forward", "lines": ["        gate = self._forward_gated(hidden_states)", "        s = (s[0], s[1], s[2], s[3] + (gate,))", "        return self.forward_core(s)", "", "    def _forward_gated(self, hidden_states: torch.Tensor):", "        if self.g_proj:", "            gate, _ = self.g_proj(hidden_states)", "            gate = F.sigmoid(gate.float()).type_as(hidden_states)", "            return gate"]},
+        {"start": 220, "method": "_apply_gated", "lines": ["    def _apply_gated(self, attn_output: torch.Tensor, gate: torch.Tensor):", "        if self.gated_attention_proj_granularity_type == \"head_wise\":", "            attn_output = (", "                attn_output.view(-1, self.num_local_heads, self.v_head_dim)", "                * gate[:, :, None]", "            )", "            attn_output = attn_output.view(-1, self.num_local_heads * self.v_head_dim)", "        else:", "            attn_output = attn_output * gate", "        return attn_output"]}
+      ],
+      "BailingMLP": [
+        {"start": 286, "method": "", "lines": ["class BailingMLP(nn.Module):"]},
+        {"start": 342, "method": "forward", "lines": ["    def forward(", "        self,", "        x,", "        forward_batch: Optional[ForwardBatch] = None,", "    ):", "        x, _ = self.gate_up_proj(x)"]},
+        {"start": 364, "method": "forward", "lines": ["        else:", "            if self.swiglu_limit is not None:", "                d = x.shape[-1] // 2", "                gate = F.silu(x[..., :d]).clamp(max=self.swiglu_limit)", "                up = x[..., d:].clamp(min=-self.swiglu_limit, max=self.swiglu_limit)", "                x = gate * up", "            else:", "                x = self.act_fn(x)", "", "        x, _ = self.down_proj(x)", "        return x"]}
+      ],
+      "BailingMoE": [
+        {"start": 428, "method": "", "lines": ["class BailingMoE(nn.Module):"]},
+        {"start": 574, "method": "__init__", "lines": ["        self.topk = TopK(", "            top_k=self.top_k,", "            layer_id=self.layer_id,", "            use_grouped_topk=self.use_grouped_topk,", "            renormalize=self.norm_expert_prob,", "            num_expert_group=self.num_expert_group,", "            topk_group=self.topk_group,", "            correction_bias=self.correction_bias,", "            scoring_func=self.score_function", "            or (\"sigmoid\" if self.correction_bias is not None else \"softmax\"),", "            routed_scaling_factor=self.routed_scaling_factor,", "            apply_routed_scaling_factor_on_output=(", "                self.experts.should_fuse_routed_scaling_factor_in_topk", "            ),", "            fused_shared_experts_scaling_factor=fused_shared_experts_scaling_factor,", "            is_fp4_experts=(", "                quant_config is not None", "                and getattr(quant_config, \"is_fp4_experts\", False)", "            ),", "        )"]},
+        {"start": 620, "method": "__init__", "lines": ["            shared_tp_size = self.tp_size", "            if self._enable_a2a_moe:", "                shared_tp_size = 1", "            padded_intermediate_size = self._compute_padded_intermediate_size(", "                intermediate_size, quant_config, shared_tp_size", "            )", "            self.shared_experts = BailingMLP(", "                hidden_size=self.hidden_size,", "                intermediate_size=intermediate_size,", "                config=config,", "                reduce_results=False,", "                quant_config=quant_config,", "                prefix=f\"{prefix}.shared_experts\",", "                swiglu_limit=self.share_expert_swiglu_limit,", "                padded_intermediate_size=padded_intermediate_size,", "                parallel_group=\"replicated\" if self._enable_a2a_moe else \"tp\",", "            )"]}
+      ],
+      "BailingMoE:ling-moe": [
+        {"start": 428, "method": "", "lines": ["class BailingMoE(nn.Module):"]},
+        {"start": 703, "method": "forward", "lines": ["        if self._enable_a2a_moe:", "            return self.forward_deepep(hidden_states, forward_batch)", "        return self.forward_normal(hidden_states, forward_batch)"]},
+        {"start": 729, "method": "forward_normal", "lines": ["            shared_output = self._forward_shared_experts(hidden_states)", "            final_hidden_states = self._forward_router_experts(", "                hidden_states, forward_batch", "            )", "", "        if shared_output is not None:", "            final_hidden_states = final_hidden_states + shared_output", "        return final_hidden_states"]},
+        {"start": 832, "method": "forward_deepep", "lines": ["        final_hidden_states = self.experts(hidden_states, topk_output)", "", "        # In DeepEP mode, MoE output is already complete after EP combine.", "        # Apply routed_scaling_factor here since the runner does not apply it", "        # for DeepEP paths (post_permute_deep_gemm_to_deepep_normal/ll).", "        if shared_output is not None:", "            if self._apply_routed_scaling_factor_on_output:", "                shared_output.add_(", "                    final_hidden_states, alpha=self.routed_scaling_factor", "                )", "            else:", "                shared_output.add_(final_hidden_states)", "            final_hidden_states = shared_output", "        elif self._apply_routed_scaling_factor_on_output:", "            final_hidden_states = final_hidden_states * self.routed_scaling_factor", "", "        # No all-reduce needed: both MoE output (complete after EP combine)", "        # and shared output (tp_size=1, complete) are already full results.", "        return final_hidden_states"]}
+      ],
+      "BailingMoEGate": [
+        {"start": 377, "method": "", "lines": ["class BailingMoEGate(nn.Module):"]},
+        {"start": 403, "method": "forward", "lines": ["    def forward(self, hidden_states):", "        if (", "            hidden_states.is_cuda", "            and 0 < hidden_states.shape[0] <= ROUTER_GATE_MATVEC_MAX_M", "            and self.weight.dtype in (torch.float32, torch.bfloat16)", "        ):", "            # Decode-sized M: one fp32-accumulating triton matvec for either", "            # gate dtype. Cold-cache (rotating weights) it beats the library", "            # path up to M=8 — by ~2.6-3x at the bs=1 verify shape (M=4) —", "            # and ties it at M=1; see router_gate_matvec for the numbers.", "            return router_gate_matvec(hidden_states, self.weight)", "        logits = F.linear(hidden_states.to(self.weight.dtype), self.weight, None)", "        return logits"]}
+      ],
+      "DefaultModelLoader": [
+        {"start": 433, "method": "", "lines": ["class DefaultModelLoader(BaseModelLoader):"]},
+        {"start": 1071, "method": "load_model", "lines": ["                model = _initialize_model(", "                    model_config,", "                    self.load_config,", "                    quant_config,", "                )", "", "            self.load_weights_and_postprocess(", "                model, self._get_all_weights(model_config, model), target_device", "            )", "", "        return model.eval()"]},
+        {"start": 1084, "method": "load_weights_and_postprocess", "lines": ["    def load_weights_and_postprocess(model, weights, target_device):", "        DefaultModelLoader.load_weights_only(model, weights, target_device)", "        DefaultModelLoader.postprocess_weights(model, target_device)"]},
+        {"start": 1118, "method": "load_weights_only", "lines": ["        weights = monokernel_weights_iterator(model=model, weights=weights)", "        model.load_weights(weights)"]}
+      ],
+      "MergedColumnParallelLinear": [
+        {"start": 647, "method": "", "lines": ["class MergedColumnParallelLinear(ColumnParallelLinear):"]},
+        {"start": 806, "method": "weight_loader", "lines": ["        assert loaded_shard_id < len(self.output_sizes)", "        if output_dim is not None:", "            shard_offset = sum(self.output_sizes[:loaded_shard_id]) // tp_size", "            shard_size = self.output_sizes[loaded_shard_id] // tp_size"]},
+        {"start": 835, "method": "weight_loader", "lines": ["            param_data = param_data.narrow(output_dim, shard_offset, shard_size)", "            start_idx = tp_rank * shard_size"]},
+        {"start": 862, "method": "weight_loader", "lines": ["                    else:", "                        loaded_weight = loaded_weight.narrow(", "                            output_dim, start_idx, shard_size", "                        )"]},
+        {"start": 882, "method": "weight_loader", "lines": ["        assert param_data.shape == loaded_weight.shape", "        param_data.copy_(loaded_weight)"]}
+      ],
+      "ModelConfig": [
+        {"start": 699, "method": "", "lines": ["class ModelConfig:"]},
+        {"start": 756, "method": "__init__", "lines": ["        self.hf_config = copy.deepcopy(", "            get_config(", "                self.model_path,", "                trust_remote_code=trust_remote_code,", "                revision=revision,", "                model_override_args=self.model_override_args,", "                model_config_parser=model_config_parser,", "                **kwargs,", "            )", "        )"]},
+        {"start": 1752, "method": "_derive_model_shapes", "lines": ["        elif (", "            \"BailingMoeV3ForCausalLM\" in self.hf_config.architectures", "            or \"BailingMoeV3VLForConditionalGeneration\" in self.hf_config.architectures", "        ):", "            self.head_dim = 128", "            self.attention_arch = AttentionArch.MLA", "            self.kv_lora_rank = self.hf_text_config.kv_lora_rank", "            self.qk_rope_head_dim = (", "                0", "                if getattr(self.hf_text_config, \"use_mla_nope\", False)", "                else self.hf_text_config.qk_rope_head_dim", "            )", "            self.v_head_dim = self.hf_text_config.v_head_dim"]}
+      ],
+      "ForwardBatch": [
+        {"start": 454, "method": "", "lines": ["@dataclass", "class ForwardBatch(ForwardBatchDeepSeekMHAMixin):", "    \"\"\"Store all inputs of a forward pass.\"\"\""]},
+        {"start": 459, "method": "", "lines": ["    # The forward mode", "    forward_mode: ForwardMode", "    # The batch size", "    batch_size: int", "    # The input ids", "    input_ids: torch.Tensor", "    # The indices of requests in the req_to_token_pool", "    req_pool_indices: torch.Tensor", "    # The sequence length", "    seq_lens: torch.Tensor", "    # The indices of output tokens in the token_to_kv_pool", "    out_cache_loc: torch.Tensor"]}
+      ],
+      "HybridLinearAttnBackend": [
+        {"start": 1496, "method": "", "lines": ["class HybridLinearAttnBackend(AttentionBackend):"]},
+        {"start": 1503, "method": "__init__", "lines": ["    def __init__(", "        self,", "        full_attn_backend: AttentionBackend,", "        linear_attn_backend: MambaAttnBackendBase,", "        full_attn_layers: list[int],", "    ):", "        self.full_attn_layers = full_attn_layers", "        self.full_attn_backend = full_attn_backend", "        self.linear_attn_backend = linear_attn_backend", "        self.attn_backend_list = [full_attn_backend, linear_attn_backend]"]},
+        {"start": 1568, "method": "_is_full_attn", "lines": ["    def _is_full_attn(", "        self, layer: Optional[RadixAttention], layer_id: Optional[int] = None", "    ) -> bool:", "        if layer is not None:", "            layer_id = layer.layer_id", "        assert layer_id is not None, \"either layer or layer_id must be provided\"", "        return layer_id in self.full_attn_layers"]},
+        {"start": 1733, "method": "forward_decode", "lines": ["        if self._is_full_attn(layer, kwargs.get(\"layer_id\")):", "            return self.full_attn_backend.forward_decode(", "                q, k, v, layer, forward_batch, save_kv_cache, **kwargs", "            )", "        return self.linear_attn_backend.forward_decode(", "            q=q,", "            k=k,", "            v=v,", "            layer=layer,", "            forward_batch=forward_batch,", "            save_kv_cache=save_kv_cache,", "            mixed_qkv=mixed_qkv,", "            a=a,", "            b=b,", "            **kwargs,", "        )"]}
+      ],
+      "HybridLinearAttnBackend:ling-debug": [
+        {"start": 1496, "method": "", "lines": ["class HybridLinearAttnBackend(AttentionBackend):"]},
+        {"start": 1568, "method": "_is_full_attn", "lines": ["    def _is_full_attn(", "        self, layer: Optional[RadixAttention], layer_id: Optional[int] = None", "    ) -> bool:", "        if layer is not None:", "            layer_id = layer.layer_id", "        assert layer_id is not None, \"either layer or layer_id must be provided\"", "        return layer_id in self.full_attn_layers"]},
+        {"start": 1662, "method": "init_forward_metadata", "lines": ["    def init_forward_metadata(self, forward_batch: ForwardBatch):", "        if forward_batch.forward_mode.is_draft_extend_v2():", "            # DRAFT_EXTEND_V2 runs only full-attn layers in the draft model; skip", "            # linear/mamba metadata (it requires query_start_loc).", "            self.full_attn_backend.init_forward_metadata(forward_batch)", "            return", "        for attn_backend in self.attn_backend_list:", "            attn_backend.init_forward_metadata(forward_batch)"]},
+        {"start": 1793, "method": "forward", "lines": ["        is_linear_attn = not self._is_full_attn(layer, kwargs.get(\"layer_id\"))", "", "        # For linear attention, dispatch on the logical mode to match the", "        # built metadata.", "        dispatch_mode = (", "            forward_batch.logical_forward_mode", "            if is_linear_attn", "            else forward_batch.forward_mode", "        )"]}
+      ],
+      "KimiLinearCacheParams": [
+        {"start": 370, "method": "", "lines": ["@dataclass(kw_only=True, frozen=True)", "class KimiLinearCacheParams(BaseLinearStateParams):", "    shape: KimiLinearStateShape", "", "    @property", "    def is_kda(self) -> bool:", "        return True"]}
+      ],
+      "KVCacheConfigurator": [
+        {"start": 410, "method": "", "lines": ["@dataclass(slots=True, kw_only=True)", "class KVCacheConfigurator:"]},
+        {"start": 620, "method": "configure", "lines": ["            config = self._resolve_memory_pool_config(pre_model_load_memory)", "", "        sizes = self._derive_pool_sizes(config=config)", "", "        pools = self._init_pools(", "            sizes=sizes,", "            req_to_token_pool=self.req_to_token_pool,", "            token_to_kv_pool_allocator=self.token_to_kv_pool_allocator,", "        )"]},
+        {"start": 1675, "method": "_get_mamba_layer_ids_for_req_pool", "lines": ["    def _get_mamba_layer_ids_for_req_pool(self) -> list:", "        # Target layers on this rank only; a draft holding linear state gets its own", "        # pool via clone_with_new_mamba.", "        return [", "            i", "            for i in self.mambaish_config.mamba2_cache_params.layers", "            if self.layer_info.start_layer <= i < self.layer_info.end_layer", "        ]"]}
+      ],
+      "HybridReqToTokenPool": [
+        {"start": 1573, "method": "", "lines": ["class HybridReqToTokenPool(ReqToTokenPool):"]},
+        {"start": 1697, "method": "_init_mamba_pool", "lines": ["        self.mamba_map = {layer_id: i for i, layer_id in enumerate(mamba_layer_ids)}"]},
+        {"start": 1754, "method": "_init_mamba_pool", "lines": ["        self.req_index_to_mamba_index_mapping: torch.Tensor = torch.zeros(", "            req_pool_size, dtype=torch.int32, device=self.device", "        )"]},
+        {"start": 1851, "method": "get_mamba_indices", "lines": ["    def get_mamba_indices(self, req_indices: torch.Tensor) -> torch.Tensor:", "        return self.req_index_to_mamba_index_mapping[req_indices]"]}
+      ],
+      "MLATokenToKVPool": [
+        {"start": 5076, "method": "", "lines": ["class MLATokenToKVPool(KVCache, MLAKVView):"]},
+        {"start": 5193, "method": "_create_buffers", "lines": ["                # The padded slot 0 is used for writing dummy outputs from padded tokens.", "                self.kv_buffer = [", "                    torch.zeros(", "                        (self.layer_buffer_rows(i), 1, self.kv_cache_dim),", "                        dtype=self.store_dtype,", "                        device=self.device,", "                    )", "                    for i in range(self.layer_num)", "                ]"]},
+        {"start": 5401, "method": "set_mla_kv_buffer", "lines": ["    def set_mla_kv_buffer(", "        self,", "        layer: RadixAttention,", "        loc_info,", "        cache_k_nope: torch.Tensor,", "        cache_k_rope: torch.Tensor,", "        layer_id_override: Optional[int] = None,", "    ):", "        loc, _, _ = unwrap_write_loc(loc_info)"]},
+        {"start": 5418, "method": "set_mla_kv_buffer", "lines": ["        layer_id = (", "            layer_id_override if layer_id_override is not None else layer.layer_id", "        )", "        self._write_mla_kv_buffer(", "            self.kv_buffer[layer_id - self.start_layer],", "            loc,", "            cache_k_nope,", "            cache_k_rope,", "        )"]}
+      ],
+      "MambaPool": [
+        {"start": 613, "method": "", "lines": ["class MambaPool:"]},
+        {"start": 775, "method": "__init__", "lines": ["        conv_state_shape = cache_params.shape.conv", "        temporal_state_shape = cache_params.shape.temporal"]},
+        {"start": 844, "method": "__init__", "lines": ["                conv_state = [", "                    torch.zeros(", "                        size=(num_mamba_layers, size + 1) + conv_shape,", "                        dtype=conv_dtype,", "                        device=device,", "                    )", "                    for conv_shape in conv_state_shape", "                ]"]},
+        {"start": 871, "method": "__init__", "lines": ["                temporal_state = torch.zeros(", "                    size=(num_mamba_layers, size + 1) + temporal_state_shape,", "                    dtype=ssm_dtype,", "                    device=device,", "                )"]}
+      ],
+      "UnifiedRadixCache": [
+        {"start": 225, "method": "", "lines": ["class UnifiedRadixCache(BasePrefixCache):"]},
+        {"start": 728, "method": "match_prefix", "lines": ["    def match_prefix(self, params: MatchPrefixParams) -> MatchResult:", "        result = self.session.try_match_prefix(params)", "        if result is not None:", "            return result", "        return self._match_tree(params)"]},
+        {"start": 734, "method": "_match_tree", "lines": ["    def _match_tree(self, params: MatchPrefixParams) -> MatchResult:", "        if self.disable:", "            return self.tree_core.empty_match_result", "        result = self.tree_core.match_prefix(params)", "        # Apply the walk's actions (e.g. a pending write-through relocation on", "        # a split) before the finalizers, which can evict or raise.", "        self._apply_cache_actions(result.cache_actions)", "        return self._finalize_match_result(params, result)"]},
+        {"start": 743, "method": "_finalize_match_result", "lines": ["    def _finalize_match_result(", "        self, params: MatchPrefixParams, result: MatchResult", "    ) -> MatchResult:", "        for component in self._components_tuple:", "            result = component.finalize_match_result_in_cache(params, result)"]}
+      ],
+      "TopK": [
+        {"start": 707, "method": "", "lines": ["class TopK(BaseFusedOp):"]},
+        {"start": 933, "method": "forward_cuda", "lines": ["        if output_format == TopKOutputFormat.BYPASSED:", "            return BypassedTopKOutput(", "                hidden_states=hidden_states,", "                raw_router_logits=router_logits,", "                topk_config=self.topk_config,", "                num_token_non_padded=num_token_non_padded,", "                expert_location_dispatch_info=(", "                    expert_location_dispatch_info if requires_remapping else None", "                ),", "            )", "        else:", "            self.topk_config.torch_native = False", "            with use_symmetric_memory(", "                get_parallel().tp_group, disabled=not is_allocation_symmetric()", "            ):", "                topk_output = select_experts(", "                    hidden_states=hidden_states,", "                    layer_id=self.layer_id,", "                    router_logits=router_logits,", "                    topk_config=self.topk_config,", "                    num_token_non_padded=num_token_non_padded,", "                    expert_location_dispatch_info=expert_location_dispatch_info,", "                    dynamic_expert_bias=dynamic_expert_bias,", "                    router_logits_partials=router_logits_partials,", "                )", "        return self._apply_waterfill(topk_output, hidden_states.shape[0])"]}
+      ],
+      "KDAAttnBackend": [
+        {"start": 474, "method": "", "lines": ["class KDAAttnBackend(MambaAttnBackendBase):"]},
+        {"start": 988, "method": "forward_decode", "lines": ["        qkv = causal_conv1d_update(", "            mixed_qkv,", "            conv_states.transpose(-1, -2),", "            layer.conv_weights,", "            layer.bias,", "            activation=\"silu\",", "            conv_state_indices=cache_indices,", "        )"]},
+        {"start": 1006, "method": "forward_decode", "lines": ["            core_attn_out = self.kernel_dispatcher.packed_decode(", "                mixed_qkv=qkv,", "                a=a,", "                b=b,", "                A_log=layer.A_log,", "                dt_bias=layer.dt_bias,", "                scale=layer.head_k_dim**-0.5,", "                ssm_states=ssm_states,", "                cache_indices=cache_indices,", "                num_v_heads=layer.num_v_heads,", "                head_v_dim=layer.head_v_dim,", "                lower_bound=layer.lower_bound,", "                replayssm_d=replayssm_d,", "                replayssm_k=replayssm_k,", "                replayssm_g=replayssm_g,", "                replayssm_write_pos=replayssm_write_pos,", "                replayssm_force_flush=replayssm_force_flush,", "            )"]},
+        {"start": 1216, "method": "forward_extend", "lines": ["        core_attn_out = self.kernel_dispatcher.extend(", "            q=q,", "            k=k,", "            v=v,", "            g=a,", "            beta=b,", "            ssm_states=ssm_states,", "            cache_indices=cache_indices,", "            query_start_loc=query_start_loc,", "            query_start_loc_i64=self.forward_metadata.query_start_loc_i64,"]},
+        {"start": 1252, "method": "forward_extend", "lines": ["        )"]}
+      ],
+      "KDAKernelDispatcher": [
+        {"start": 101, "method": "", "lines": ["class KDAKernelDispatcher:"]},
+        {"start": 303, "method": "packed_decode", "lines": ["        if not self.supports_packed_decode:", "            return None", "        return self.decode_kernel.packed_decode(", "            mixed_qkv,", "            a,", "            b,", "            A_log=A_log,", "            dt_bias=dt_bias,", "            scale=scale,", "            ssm_states=ssm_states,", "            cache_indices=cache_indices,", "            num_v_heads=num_v_heads,", "            head_v_dim=head_v_dim,", "            **kwargs,", "        )"]},
+        {"start": 407, "method": "effective_extend_kernel", "lines": ["    def effective_extend_kernel(", "        self, lower_bound: Optional[float], num_tokens: int, num_seqs: int = 1", "    ):", "        \"\"\"The packed FlashInfer prefill kernel requires more than one token per", "        sequence. A batch where every sequence extends exactly one token (e.g.", "        retracted requests re-entering with a fully cached prefix) would fall to", "        FlashInfer's grouped recurrent kernel, which only accepts a bf16 state", "        pool; the KDA pool is fp32, so route those batches to Triton.\"\"\"", "        kernel = self.extend_kernel", "        if self.prefill_backend.is_flashinfer() and num_tokens <= max(num_seqs, 1):", "            return self.triton_kernel", "        if lower_bound is not None and not getattr(kernel, \"supports_safe_gate\", True):", "            kernel = self.triton_kernel", "        return kernel"]}
+      ],
+      "TritonKDAKernel": [
+        {"start": 27, "method": "", "lines": ["class TritonKDAKernel(LinearAttnKernelBase):"]},
+        {"start": 114, "method": "packed_decode", "lines": ["        fused_recurrent_kda_packed_decode(", "            mixed_qkv=mixed_qkv,", "            a=a,", "            b=b,", "            A_log=A_log.reshape(-1),", "            dt_bias=dt_bias.reshape(-1),", "            scale=scale,", "            initial_state=ssm_states,", "            out=out,", "            ssm_state_indices=cache_indices,", "            use_qk_l2norm_in_kernel=True,", "            lower_bound=lower_bound,", "        )"]},
+        {"start": 263, "method": "extend", "lines": ["        return chunk_kda(", "            q=q,", "            k=k,", "            v=v,", "            g=g,", "            beta=beta,", "            initial_state=ssm_states,", "            initial_state_indices=cache_indices,", "            use_qk_l2norm_in_kernel=True,", "            cu_seqlens=query_start_loc,", "            A_log=A_log,", "            dt_bias=dt_bias,", "            lower_bound=lower_bound,", "            beta_is_raw=beta_is_raw,", "            output_intermediate_states=return_intermediate_states,", "            track_state=kwargs.get(\"track_state\"),", "            track_chunk_idx=kwargs.get(\"track_chunk_idx\"),", "            chunk_indices=kwargs.get(\"chunk_indices\"),", "            chunk_offsets=kwargs.get(\"chunk_offsets\"),", "        )"]}
+      ],
+      "Fp8Config": [
+        {"start": 251, "method": "", "lines": ["class Fp8Config(QuantizationConfig):"]},
+        {"start": 269, "method": "__init__", "lines": ["        self.is_fp4_experts = is_fp4_experts"]},
+        {"start": 462, "method": "get_quant_method", "lines": ["            if self.is_fp4_experts and get_moe_runner_backend().is_flashinfer_mxfp4():", "                # SM100 uses TRT-LLM; SM90 uses W4A16 and SM120 uses MXFP8xMXFP4.", "                if get_platform().is_sm90 or get_platform().is_sm120:", "                    from sglang.srt.layers.quantization.mxfp4_flashinfer_cutlass_moe import (", "                        Mxfp4FlashinferCutlassMoEMethod,", "                    )", "", "                    return Mxfp4FlashinferCutlassMoEMethod(fp8_method, prefix=prefix)"]}
+      ],
+      "Fp8MoEMethod": [
+        {"start": 1632, "method": "", "lines": ["class Fp8MoEMethod(FusedMoEMethodBase):"]},
+        {"start": 1742, "method": "create_fp8_moe_weight_", "lines": ["    def create_fp8_moe_weight_(", "        layer: Module,", "        num_experts: int,", "        hidden_size: int,", "        intermediate_size_per_partition: int,", "        block_quant: bool,", "        quant_config,", "        use_mxfp8: bool,", "        is_checkpoint_fp8_serialized: bool,", "        is_fp4_expert: bool,", "        params_dtype: torch.dtype,", "        with_bias: bool = False,", "        fp4_scale_dtype: Optional[torch.dtype] = None,", "        weight_block_size: Optional[List[int]] = None,", "        w2_weight_block_size: Optional[List[int]] = None,", "        allow_fp8_blockwise_tail: bool = False,", "        **extra_weight_attrs,", "    ):"]},
+        {"start": 1899, "method": "create_fp8_moe_weight_", "lines": ["        # WEIGHT_SCALES", "        if is_fp4_expert:", "            fp4_block_k = 32", "            if fp4_scale_dtype is None:", "                fp4_scale_dtype = (", "                    torch.float8_e8m0fnu if _use_aiter or is_xpu() else torch.float32", "                )", "            w13_weight_scale = torch.nn.Parameter(", "                torch.ones(", "                    num_experts,", "                    w13_num_shards * intermediate_size_per_partition,", "                    hidden_size // fp4_block_k,", "                    dtype=fp4_scale_dtype,", "                ),", "                requires_grad=False,", "            )"]}
+      ],
+      "Mxfp4FlashinferCutlassMoEMethod": [
+        {"start": 33, "method": "", "lines": ["class Mxfp4FlashinferCutlassMoEMethod:"]},
+        {"start": 53, "method": "load_up_proj_weight_first", "lines": ["    @property", "    def load_up_proj_weight_first(self) -> bool:", "        \"\"\"Load W13 directly as ``[up; gate]`` for FlashInfer CUTLASS.\"\"\"", "        return True"]},
+        {"start": 67, "method": "create_weights", "lines": ["        # Both CUTLASS paths require dimensions aligned to 128.", "        if hidden_size % 128 != 0 or intermediate_size_per_partition % 128 != 0:", "            raise ValueError(", "                \"Mxfp4FlashinferCutlassMoEMethod requires hidden_size and \"", "                \"intermediate_size_per_partition to be multiples of 128 \"", "                f\"(got hidden={hidden_size}, \"", "                f\"intermediate={intermediate_size_per_partition}).\"", "            )", "        # Keep checkpoint scales in native E8M0 instead of staging them as FP32.", "        self._fp8.create_weights(", "            layer,", "            num_experts,", "            hidden_size,", "            intermediate_size_per_partition,", "            params_dtype,", "            fp4_scale_dtype=torch.float8_e8m0fnu,", "            **extra_weight_attrs,", "        )"]}
+      ],
+      "reasoning_parser.Ling3Detector": [
+        {"start": 1133, "method": "", "lines": ["class Ling3Detector(Glm45Detector):"]},
+        {"start": 1165, "method": "detect_and_parse", "lines": ["    def detect_and_parse(self, text: str) -> StreamingParseResult:", "        ret = super().detect_and_parse(text)", "        if (", "            self._force_nonempty_content", "            and ret.reasoning_text", "            and not ret.normal_text", "            and self.tool_start_token not in text", "        ):", "            ret.normal_text, ret.reasoning_text = ret.reasoning_text, ret.normal_text", "        return ret"]}
+      ],
+      "ling3_detector.Ling3Detector": [
+        {"start": 6, "method": "", "lines": ["class Ling3Detector(Glm4MoeDetector):"]},
+        {"start": 17, "method": "", "lines": ["    _STREAMING_PARTIAL_PATTERN = re.compile(", "        r\"\\A(?:(?!<tool_call>).)*<tool_call>\\s*(.*?)\"", "        r\"(?:(?:\\\\n|\\n)\\s*|(?=<arg_key>)|(?=</tool_call>))\"", "        r\"(.*?)(</tool_call>|$)\",", "        re.DOTALL,", "    )"]},
+        {"start": 24, "method": "__init__", "lines": ["    def __init__(self):", "        super().__init__()", "        self.func_detail_regex = re.compile(", "            r\"\\A<tool_call>\\s*(.*?)(?:(?:\\\\n|\\n)\\s*|(?=<arg_key>)|(?=</tool_call>))\"", "            r\"(<arg_key>.*?)?</tool_call>\",", "            re.DOTALL,", "        )"]}
+      ],
+      "BailingMoeForCausalLMNextN": [
+        {"start": 195, "method": "", "lines": ["class BailingMoeForCausalLMNextN(nn.Module):"]},
+        {"start": 250, "method": "__init__", "lines": ["        if is_bailing_moe_v3:", "            self.base_load_weights_func = BailingMoeV3ForCausalLM.load_weights", "            self.post_load_weights_func = BailingMoeV3ForCausalLM.post_load_weights", "        elif config.model_type == \"bailing_hybrid\":", "            self.base_load_weights_func = BailingMoeV2_5ForCausalLM.load_weights", "            self.post_load_weights_func = BailingMoeV2_5ForCausalLM.post_load_weights"]},
+        {"start": 292, "method": "load_weights", "lines": ["    def load_weights(self, weights: Iterable[Tuple[str, torch.Tensor]]):", "        self.base_load_weights_func(self, weights, is_nextn=True)"]}
+      ],
+      "Engine": [
+        {"start": 259, "method": "", "lines": ["class Engine(EngineScoreMixin, EngineBase):"]},
+        {"start": 1008, "method": "_launch_scheduler_processes", "lines": ["        def wait_for_ready():", "            infos = _wait_for_scheduler_ready(scheduler_pipe_readers, scheduler_procs)"]},
+        {"start": 1271, "method": "_launch_subprocesses", "lines": ["        scheduler_init_result, scheduler_procs = cls._launch_scheduler_processes(", "            server_args, port_args, run_scheduler_process_func, **launch_kwargs", "        )"]},
+        {"start": 1387, "method": "_launch_subprocesses", "lines": ["        startup_complete = False", "        try:", "            # Wait for the model to finish loading", "            scheduler_init_result.wait_for_ready()"]}
+      ],
+      "Scheduler": [
+        {"start": 518, "method": "", "lines": ["class Scheduler(", "    SchedulerDisaggregationDecodeMixin,", "    SchedulerDisaggregationPrefillMixin,", "    SchedulerPPMixin,", "    SchedulerDllmMixin,", "    SchedulerMlxOverlapMixin,", "):"]},
+        {"start": 1235, "method": "init_model_worker", "lines": ["    def init_model_worker(self):", "        # Load model weights.", "        self.init_tp_model_worker()", "        if get_model().is_startup_weight_load_overlap:", "            self.tp_worker.start_startup_weight_load()", "        self.maybe_init_draft_worker()", "", "        # Prepare KV cache pools for all workers", "        tic = time.perf_counter()", "        self.init_memory_pools()"]},
+        {"start": 1252, "method": "init_model_worker", "lines": ["        self.init_all_attention_backends()", "        self.init_all_cuda_graphs()"]},
+        {"start": 2175, "method": "get_init_info", "lines": ["    def get_init_info(self) -> Dict[str, Any]:", "        \"\"\"Return scheduler initialization info for handshake.", "", "        This method provides the initialization info needed by the tokenizer manager", "        and other components to verify the scheduler is ready.", "        \"\"\"", "        result_dict = {", "            \"status\": \"ready\",", "            \"max_total_num_tokens\": self.max_total_num_tokens,", "            \"max_req_len\": self.max_req_len,", "            \"max_req_input_len\": self.max_req_input_len,", "            \"startup_time\": self.startup_time,", "        }"]}
+      ],
+      "TokenizerManager": [
+        {"start": 649, "method": "", "lines": ["class TokenizerManager(TokenizerControlMixin, TokenizerManagerScoreMixin):"]},
+        {"start": 933, "method": "is_healthy", "lines": ["    def is_healthy(self) -> bool:", "        \"\"\"Return whether startup completed and the server is neither unhealthy nor shutting down.\"\"\"", "        return not self.gracefully_exit and self.server_status == ServerStatus.Up"]},
+        {"start": 937, "method": "is_ready", "lines": ["    def is_ready(self) -> bool:", "        \"\"\"Return whether this server should receive new requests.\"\"\"", "        return not self.is_pause and self.is_healthy()"]}
+      ]
+    }
+  },
+  "trace": {
+    "rev": "49c9d75462ff8b7192c20f117bbd861d4dffd3ad",
+    "version": "5.19.0",
+    "entries": {
+      "cli": {
+        "file": "python/pyproject.toml",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/pyproject.toml",
+        "segments": [
+          {"start": 233, "lines": ["sglang = \"sglang.cli.main:main\""]}
+        ]
+      },
+      "main": {
+        "file": "python/sglang/cli/main.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/cli/main.py",
+        "segments": [
+          {"start": 45, "lines": ["    args, extra_argv = parser.parse_known_args()", "", "    if args.subcommand == \"serve\":", "        from sglang.cli.serve import serve", "", "        serve(args, extra_argv)"]}
+        ]
+      },
+      "serve": {
+        "file": "python/sglang/cli/serve.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/cli/serve.py",
+        "segments": [
+          {"start": 255, "lines": ["        registered.backend.run(request)"]},
+          {"start": 103, "lines": ["def _run_llm(request: ServeRequest) -> None:"]},
+          {"start": 108, "lines": ["    from sglang.launch_server import run_server", "    from sglang.srt.server_args import prepare_server_args", "", "    server_args = prepare_server_args(list(request.argv))", "    run_server(server_args)"]}
+        ]
+      },
+      "args": {
+        "file": "python/sglang/srt/server_args.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/server_args.py",
+        "segments": [
+          {"start": 788, "lines": ["    raw_args = parser.parse_args(argv)"]},
+          {"start": 802, "lines": ["    server_args = ServerArgs.from_cli_args(raw_args)"]}
+        ]
+      },
+      "start": {
+        "file": "python/sglang/launch_server.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/launch_server.py",
+        "segments": [
+          {"start": 17, "lines": ["def run_server(server_args):", "    \"\"\"Start the server server_args selects: encoder (HTTP or gRPC), Ray, or HTTP.\"\"\"", "    # `prepare_server_args` returns raw input. Resolve it before any server", "    # starts, so that its checks, among them that `--grpc-mode` requires", "    # `--encoder-only`, run first.", "    server_args.resolve_once()", "    cfg = resolving_view(server_args)"]}
+        ]
+      },
+      "resolve": {
+        "file": "python/sglang/srt/server_args.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/server_args.py",
+        "segments": [
+          {"start": 281, "lines": ["        from sglang.srt.arg_groups.pipeline import run_resolution_pipeline"]},
+          {"start": 299, "lines": ["            run_resolution_pipeline(self)"]}
+        ]
+      },
+      "define": {
+        "file": "python/sglang/srt/configs/bailing_hybrid.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/bailing_hybrid.py",
+        "segments": [
+          {"start": 45, "lines": ["class BailingHybridConfig(PretrainedConfig):", "    model_type = \"bailing_hybrid\""]}
+        ]
+      },
+      "export": {
+        "file": "python/sglang/srt/configs/all_configs.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/all_configs.py",
+        "segments": [
+          {"start": 2, "lines": ["from sglang.srt.configs.bailing_hybrid import BailingHybridConfig, BailingMoeV3VLConfig"]}
+        ]
+      },
+      "register": {
+        "file": "python/sglang/srt/hf_transformers/common.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/hf_transformers/common.py",
+        "segments": [
+          {"start": 128, "lines": ["_CONFIG_REGISTRY: Dict[str, Type[PretrainedConfig]] = {", "    cls.model_type: cls", "    for cls in [", "        AfmoeConfig,", "        BailingHybridConfig,"]},
+          {"start": 304, "lines": ["for name, cls in _CONFIG_REGISTRY.items():", "    try:", "        AutoConfig.register(name, cls)"]}
+        ]
+      },
+      "extra": {
+        "file": "models/auto/configuration_auto.py",
+        "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/models/auto/configuration_auto.py",
+        "segments": [
+          {"start": 135, "lines": ["    def register(self, key: str, value: type[PreTrainedConfig], exist_ok=False) -> None:", "        \"\"\"", "        Register a new configuration in this mapping.", "        \"\"\"", "        if key in self._mapping and not exist_ok:", "            raise ValueError(f\"'{key}' is already used by a Transformers config, pick another name.\")", "        self._extra_content[key] = value"]},
+          {"start": 462, "lines": ["        CONFIG_MAPPING.register(model_type, config, exist_ok=exist_ok)"]}
+        ]
+      },
+      "hook": {
+        "file": "python/sglang/srt/arg_groups/pipeline.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/arg_groups/pipeline.py",
+        "segments": [
+          {"start": 166, "lines": ["    from sglang.srt.arg_groups.muse_spark_hook import apply_muse_spark_env_defaults", "", "    apply_muse_spark_env_defaults(server_args)"]}
+        ]
+      },
+      "probe": {
+        "file": "python/sglang/srt/arg_groups/muse_spark_hook.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/arg_groups/muse_spark_hook.py",
+        "segments": [
+          {"start": 49, "lines": ["    hf_config = get_config(", "        cfg.model_path,", "        trust_remote_code=cfg.trust_remote_code,", "        revision=cfg.revision,", "        model_config_parser=cfg.model_config_parser,", "        **config_kwargs,", "    )", "    arch = _muse_spark_arch_of(hf_config)", "    if arch is None:", "        return"]}
+        ]
+      },
+      "parser": {
+        "file": "python/sglang/srt/hf_transformers/config.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/hf_transformers/config.py",
+        "segments": [
+          {"start": 406, "lines": ["    if model_config_parser == \"auto\":", "        # `model` is post-rewrite (gguf parent / runai uri / remote pull).", "        model_config_parser = \"mistral\" if is_mistral_model(model) else \"hf\"", "", "    parser = get_model_config_parser(model_config_parser)", "    try:", "        config = parser.parse(", "            model, trust_remote_code=trust_remote_code, revision=revision, **kwargs", "        )"]},
+          {"start": 238, "lines": ["        config_dict, unused_kwargs = PretrainedConfig.get_config_dict(", "            model, revision=revision, **kwargs", "        )"]},
+          {"start": 248, "lines": ["        if config is None:", "            config = _try_load_raw_mamba_config(model, revision, **kwargs)", "        if config is None:", "            config = AutoConfig.from_pretrained(", "                model,", "                trust_remote_code=trust_remote_code,", "                revision=revision,", "                **kwargs,", "            )"]},
+          {"start": 200, "lines": ["    config_dict, _ = PretrainedConfig.get_config_dict(", "        model, revision=revision, **kwargs", "    )", "    # Raw state-spaces Mamba: has d_model + ssm_cfg, and no model_type/arch.", "    if config_dict.get(\"model_type\") or config_dict.get(\"architectures\"):", "        return None"]}
+        ]
+      },
+      "read": {
+        "file": "configuration_utils.py",
+        "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/configuration_utils.py",
+        "segments": [
+          {"start": 840, "lines": ["            configuration_file = kwargs.pop(\"_configuration_file\", CONFIG_NAME) if gguf_file is None else gguf_file", "", "            try:", "                # Load from local folder or from cache or download from model Hub and cache", "                resolved_config_file = cached_file(", "                    pretrained_model_name_or_path,", "                    configuration_file,"]},
+          {"start": 884, "lines": ["                config_dict = cls._dict_from_json_file(resolved_config_file)"]},
+          {"start": 987, "lines": ["    @classmethod", "    def _dict_from_json_file(cls, json_file: str | os.PathLike):", "        with open(json_file, encoding=\"utf-8\") as reader:", "            text = reader.read()", "        config_dict = json.loads(text)", "", "        return cls._decode_special_floats(config_dict)"]}
+        ]
+      },
+      "auto": {
+        "file": "models/auto/configuration_auto.py",
+        "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/models/auto/configuration_auto.py",
+        "segments": [
+          {"start": 397, "lines": ["        config_dict, unused_kwargs = PreTrainedConfig.get_config_dict(pretrained_model_name_or_path, **kwargs)", "        has_remote_code = \"auto_map\" in config_dict and \"AutoConfig\" in config_dict[\"auto_map\"]", "        has_local_code = \"model_type\" in config_dict and config_dict[\"model_type\"] in CONFIG_MAPPING", "        explicit_local_code = has_local_code and not CONFIG_MAPPING[config_dict[\"model_type\"]].__module__.startswith(", "            \"transformers.\"", "        )", "        if has_remote_code:", "            class_ref = config_dict[\"auto_map\"][\"AutoConfig\"]", "            if \"--\" in class_ref:"]},
+          {"start": 409, "lines": ["            trust_remote_code = resolve_trust_remote_code(", "                trust_remote_code, pretrained_model_name_or_path, has_local_code, has_remote_code, upstream_repo", "            )", "", "        if has_remote_code and trust_remote_code and not explicit_local_code:"]},
+          {"start": 419, "lines": ["        elif \"model_type\" in config_dict:"]},
+          {"start": 428, "lines": ["                config_class = CONFIG_MAPPING[config_dict[\"model_type\"]]"]},
+          {"start": 440, "lines": ["            return config_class.from_dict(config_dict, **unused_kwargs)"]}
+        ]
+      },
+      "trust": {
+        "file": "dynamic_module_utils.py",
+        "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/dynamic_module_utils.py",
+        "segments": [
+          {"start": 787, "lines": ["    if has_remote_code and not has_local_code and not trust_remote_code:", "        raise ValueError(", "            f\"{error_message} You can inspect the repository content at https://hf.co/{model_name}.\\n\"", "            f\"Please pass the argument `trust_remote_code=True` to allow custom code to be run.\"", "        )"]}
+        ]
+      },
+      "make": {
+        "file": "configuration_utils.py",
+        "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/configuration_utils.py",
+        "segments": [
+          {"start": 946, "lines": ["        config = cls(**config_dict)"]},
+          {"start": 963, "lines": ["        logger.info(f\"Model config {config}\")", "        if return_unused_kwargs:", "            return config, kwargs", "        else:", "            return config"]}
+        ]
+      },
+      "init": {
+        "file": "python/sglang/srt/configs/bailing_hybrid.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/bailing_hybrid.py",
+        "segments": [
+          {"start": 49, "lines": ["    def __init__(", "        self,", "        vocab_size=157184,", "        hidden_size=2048,", "        intermediate_size=5120,", "        num_hidden_layers=20,", "        num_attention_heads=16,"]},
+          {"start": 106, "lines": ["        self.num_hidden_layers = num_hidden_layers"]},
+          {"start": 141, "lines": ["        self.layer_group_size = layer_group_size"]},
+          {"start": 150, "lines": ["        self.qk_head_dim = qk_nope_head_dim + qk_rope_head_dim", "        self.rope_interleave = rope_interleave", "        self.short_conv_kernel_size = short_conv_kernel_size", "        # KDA is what distinguishes Ling-V3 from the V2.5 / lightning", "        # checkpoints; only the former carries a short conv.", "        self.use_kda = short_conv_kernel_size is not None", "        self.no_kda_lora = no_kda_lora", "        self.kda_safe_gate = kda_safe_gate", "        self.kda_lower_bound = kda_lower_bound if kda_safe_gate else None"]}
+        ]
+      },
+      "reload": {
+        "file": "python/sglang/srt/hf_transformers/config.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/hf_transformers/config.py",
+        "segments": [
+          {"start": 314, "lines": ["        elif config.model_type in _CONFIG_REGISTRY:", "            model_type = config.model_type"]},
+          {"start": 325, "lines": ["            if not isinstance(config, (Mamba2Config, MambaConfig, FalconMambaConfig)):", "                config = _CONFIG_REGISTRY[model_type].from_pretrained(", "                    model, revision=revision", "                )"]},
+          {"start": 368, "lines": ["@lru_cache_frozenset(maxsize=32)", "def get_config(", "    model: str,", "    trust_remote_code: bool,", "    revision: Optional[str] = None,", "    model_override_args: Optional[dict] = None,", "    model_config_parser: str = \"auto\",", "    **kwargs,"]}
+        ]
+      },
+      "defaults": {
+        "file": "configuration_utils.py",
+        "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/configuration_utils.py",
+        "segments": [
+          {"start": 1045, "lines": ["    def __repr__(self):", "        return f\"{self.__class__.__name__} {self.to_json_string()}\""]},
+          {"start": 1180, "lines": ["        if use_diff is True:", "            config_dict = self.to_diff_dict()"]},
+          {"start": 1067, "lines": ["        # get class specific config dict", "        class_config_dict = self.__class__().to_dict() if not self.has_no_defaults_at_init else {}"]}
+        ]
+      },
+      "copy": {
+        "file": "python/sglang/srt/configs/model_config.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/model_config.py",
+        "segments": [
+          {"start": 753, "lines": ["        # get_config() is cached. ModelConfig mutates hf_config for draft-model", "        # remapping and architecture-specific normalization, so each instance", "        # must own an isolated copy.", "        self.hf_config = copy.deepcopy(", "            get_config(", "                self.model_path,", "                trust_remote_code=trust_remote_code,", "                revision=revision,", "                model_override_args=self.model_override_args,", "                model_config_parser=model_config_parser,", "                **kwargs,", "            )", "        )"]}
+        ]
+      },
+      "types": {
+        "file": "python/sglang/srt/configs/bailing_hybrid.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/bailing_hybrid.py",
+        "segments": [
+          {"start": 168, "lines": ["    @property", "    def layers_block_type(self):", "        if self.for_nextn_model:", "            return [HybridLayerType.full_attention.value]", "", "        layer_type_list = []", "", "        if isinstance(self.layer_group_size, int):", "            for l in range(self.num_hidden_layers):", "                if (l + 1) % self.layer_group_size == 0:", "                    layer_type_list.append(HybridLayerType.full_attention.value)", "                else:", "                    layer_type_list.append(HybridLayerType.linear_attention.value)"]},
+          {"start": 194, "lines": ["    @property", "    def linear_layer_ids(self):", "        return [", "            i", "            for i, type_value in enumerate(self.layers_block_type)", "            if type_value == HybridLayerType.linear_attention.value", "        ]", "", "    @property", "    def full_attention_layer_ids(self):", "        return [", "            i", "            for i, type_value in enumerate(self.layers_block_type)", "            if type_value == HybridLayerType.full_attention.value", "        ]"]}
+        ]
+      },
+      "layers": {
+        "file": "python/sglang/srt/models/bailing_moe_v3.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 1199, "lines": ["        self.layer_group_size = getattr(config, \"layer_group_size\", 1)", "        self.decoder_attention_types = [", "            0 if is_linear_layer(i, self.layer_group_size) else 1", "            for i in range(self.num_layers)", "        ]"]},
+          {"start": 1230, "lines": ["        def layer_fn(idx, prefix):", "            layer_idx = idx", "            layer_config = copy.deepcopy(config)", "            layer_config.attention_type = self.decoder_attention_types[layer_idx]"]},
+          {"start": 235, "lines": ["def is_linear_layer(layer_idx, layer_group_size):", "    if layer_idx is None:", "        return False", "    if isinstance(layer_group_size, list):", "        return layer_group_size[layer_idx] == 1", "    if layer_group_size > 0:", "        return (layer_idx + 1) % layer_group_size != 0"]},
+          {"start": 1012, "lines": ["        self.use_mla = getattr(config, \"full_attention_type\", \"mla\") == \"mla\"", "        self.attention_type = config.attention_type", "        self.config = config", "", "        if config.attention_type == 0:  # Linear layer", "            self.attention = BailingKDA("]},
+          {"start": 1025, "lines": ["        elif config.attention_type == 1:  # softmax layer", "            if self.use_mla:", "                self.attention = DsV3MLA("]}
+        ]
+      },
+      "pool": {
+        "file": "python/sglang/srt/mem_cache/memory_pool.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/mem_cache/memory_pool.py",
+        "segments": [
+          {"start": 1697, "lines": ["        self.mamba_map = {layer_id: i for i, layer_id in enumerate(mamba_layer_ids)}"]},
+          {"start": 4586, "lines": ["        self.full_attention_layer_id_mapping = {", "            id: i for i, id in enumerate(full_attention_layer_ids)", "        }"]}
+        ]
+      },
+      "route": {
+        "file": "python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+        "segments": [
+          {"start": 176, "lines": ["    def state_layer(self, layer_id: int) -> KVLayer:", "        \"\"\"The layer's recurrent-state route, once a layer-wise host load-back", "        has brought the layer in.\"\"\"", "        return self.token_to_kv_pool.layer_router.read(layer_id, STATE_PART)", "", "    def state_layer_cache(self, layer_id: int):", "        \"\"\"The layer's recurrent state, as the state pool slices it.\"\"\"", "        state = self.state_layer(layer_id)", "        return state.view.mamba2_layer_cache(state.view_layer_id)"]},
+          {"start": 1574, "lines": ["        return layer_id in self.full_attn_layers"]}
+        ]
+      },
+      "http": {
+        "file": "python/sglang/launch_server.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/launch_server.py",
+        "segments": [
+          {"start": 48, "lines": ["    else:", "        # Default mode: HTTP mode.", "        from sglang.srt.entrypoints.http_server import launch_server", "", "        launch_server(server_args)"]}
+        ]
+      },
+      "reserve": {
+        "file": "python/sglang/srt/entrypoints/http_server.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/http_server.py",
+        "segments": [
+          {"start": 3336, "lines": ["    reserved_socket = _reserve_http_socket(server_args)", "    try:", "        # Launch subprocesses", "        (", "            tokenizer_manager,", "            template_manager,", "            port_args,", "            scheduler_init_result,", "            subprocess_watchdog,", "            _weight_cache_daemon_procs,", "        ) = Engine._launch_subprocesses(", "            server_args=server_args,", "            init_tokenizer_manager_func=init_tokenizer_manager_func,", "            run_scheduler_process_func=run_scheduler_process_func,"]}
+        ]
+      },
+      "spawn": {
+        "file": "python/sglang/srt/entrypoints/engine.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/engine.py",
+        "segments": [
+          {"start": 1271, "lines": ["        scheduler_init_result, scheduler_procs = cls._launch_scheduler_processes(", "            server_args, port_args, run_scheduler_process_func, **launch_kwargs", "        )"]},
+          {"start": 1379, "lines": ["            tokenizer_manager, template_manager = init_tokenizer_manager_func(", "                server_args, port_args", "            )", "        else:"]},
+          {"start": 1388, "lines": ["        try:", "            # Wait for the model to finish loading", "            scheduler_init_result.wait_for_ready()"]}
+        ]
+      },
+      "worker": {
+        "file": "python/sglang/srt/managers/tp_worker.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/managers/tp_worker.py",
+        "segments": [
+          {"start": 486, "lines": ["    def _init_model_config(self):", "        from sglang.srt.configs.model_config import ModelConfig", "", "        self.model_config = ModelConfig.from_server_args(", "            self.server_args,", "            model_path=(", "                get_model().model_path", "                if not self.is_draft_worker"]}
+        ]
+      },
+      "entry": {
+        "file": "python/sglang/srt/models/bailing_moe_v3.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 2029, "lines": ["EntryClass = [", "    BailingMoeV3ForCausalLM,", "]"]}
+        ]
+      },
+      "registry": {
+        "file": "python/sglang/srt/models/registry.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/registry.py",
+        "segments": [
+          {"start": 134, "lines": ["            if hasattr(module, \"EntryClass\"):", "                entry = module.EntryClass", "                if isinstance(", "                    entry, list", "                ):  # To support multiple model classes in one module", "                    for tmp in entry:", "                        assert tmp.__name__ not in model_arch_name_to_cls, (", "                            f\"Duplicated model implementation for {tmp.__name__}\"", "                        )", "                        model_arch_name_to_cls[tmp.__name__] = tmp"]}
+        ]
+      },
+      "runner": {
+        "file": "python/sglang/srt/model_executor/model_runner.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/model_executor/model_runner.py",
+        "segments": [
+          {"start": 829, "lines": ["        self.load_model()"]},
+          {"start": 1452, "lines": ["    def load_model(self):"]},
+          {"start": 1496, "lines": ["        try:", "            with self._load_format_scope(draft_load_format):", "                loaded = load_model_with_memory_saver(", "                    model_config=self.model_config,", "                    load_config=self.load_config,", "                    device=self.device,", "                    gpu_id=self.gpu_id,"]},
+          {"start": 1511, "lines": ["        self.loader = loaded.loader", "        self.model = loaded.model"]}
+        ]
+      },
+      "arch": {
+        "file": "python/sglang/srt/model_loader/utils.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/model_loader/utils.py",
+        "segments": [
+          {"start": 201, "lines": ["    architectures = getattr(model_config.hf_config, \"architectures\", [])"]},
+          {"start": 224, "lines": ["    is_native_supported = any(", "        ModelRegistry.is_arch_supported(arch) for arch in architectures", "    )", "", "    if model_config.model_impl == ModelImpl.MINDSPORE:", "        architectures = [\"MindSporeForCausalLM\"]", "    elif not is_native_supported or model_config.model_impl == ModelImpl.TRANSFORMERS:", "        architectures = resolve_transformers_arch(model_config, architectures)", "    model_cls, resolved_arch = ModelRegistry.resolve_model_cls(architectures)"]}
+        ]
+      },
+      "build": {
+        "file": "python/sglang/srt/model_loader/loader.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/model_loader/loader.py",
+        "segments": [
+          {"start": 317, "lines": ["    model_class, _ = get_model_architecture(model_config)", "    shared_experts = resolve_shared_experts_config(", "        model_class, model_config.hf_config, quant_config", "    )", "    kwargs = {", "        \"config\": model_config.hf_config,", "        \"quant_config\": quant_config,", "    }"]},
+          {"start": 334, "lines": ["    with get_model().override(shared_experts=shared_experts):", "        model = model_class(**kwargs)", "        check_stage_producers(model)"]}
+        ]
+      },
+      "weights": {
+        "file": "python/sglang/srt/model_loader/loader.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/model_loader/loader.py",
+        "segments": [
+          {"start": 1071, "lines": ["                model = _initialize_model(", "                    model_config,", "                    self.load_config,", "                    quant_config,", "                )", "", "            self.load_weights_and_postprocess(", "                model, self._get_all_weights(model_config, model), target_device", "            )", "", "        return model.eval()"]},
+          {"start": 1119, "lines": ["        model.load_weights(weights)"]}
+        ]
+      },
+      "allocate": {
+        "file": "python/sglang/srt/managers/scheduler.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/managers/scheduler.py",
+        "segments": [
+          {"start": 1237, "lines": ["        self.init_tp_model_worker()", "        if get_model().is_startup_weight_load_overlap:", "            self.tp_worker.start_startup_weight_load()", "        self.maybe_init_draft_worker()", "", "        # Prepare KV cache pools for all workers", "        tic = time.perf_counter()", "        self.init_memory_pools()"]},
+          {"start": 1252, "lines": ["        self.init_all_attention_backends()", "        self.init_all_cuda_graphs()"]}
+        ]
+      },
+      "size": {
+        "file": "python/sglang/srt/mem_cache/kv_cache_configurator.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/mem_cache/kv_cache_configurator.py",
+        "segments": [
+          {"start": 620, "lines": ["            config = self._resolve_memory_pool_config(pre_model_load_memory)", "", "        sizes = self._derive_pool_sizes(config=config)", "", "        pools = self._init_pools(", "            sizes=sizes,", "            req_to_token_pool=self.req_to_token_pool,", "            token_to_kv_pool_allocator=self.token_to_kv_pool_allocator,", "        )"]},
+          {"start": 1675, "lines": ["    def _get_mamba_layer_ids_for_req_pool(self) -> list:", "        # Target layers on this rank only; a draft holding linear state gets its own", "        # pool via clone_with_new_mamba.", "        return [", "            i", "            for i in self.mambaish_config.mamba2_cache_params.layers", "            if self.layer_info.start_layer <= i < self.layer_info.end_layer", "        ]"]},
+          {"start": 2894, "lines": ["        full_attention_layer_ids = (", "            [0]", "            if self.is_draft_worker", "            else [", "                i", "                for i in self.mambaish_config.full_attention_layer_ids", "                if self.layer_info.start_layer <= i < self.layer_info.end_layer", "            ]", "        )"]}
+        ]
+      },
+      "send": {
+        "file": "python/sglang/srt/managers/scheduler.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/managers/scheduler.py",
+        "segments": [
+          {"start": 2182, "lines": ["            \"status\": \"ready\","]},
+          {"start": 7641, "lines": ["        pipe_writer.send(scheduler.get_init_info())"]}
+        ]
+      },
+      "wait": {
+        "file": "python/sglang/srt/entrypoints/engine.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/engine.py",
+        "segments": [
+          {"start": 1008, "lines": ["        def wait_for_ready():", "            infos = _wait_for_scheduler_ready(scheduler_pipe_readers, scheduler_procs)"]},
+          {"start": 2041, "lines": ["    scheduler_infos = []", "    for i in range(len(scheduler_pipe_readers)):", "        while True:", "            if scheduler_pipe_readers[i].poll(timeout=5.0):", "                try:", "                    data = scheduler_pipe_readers[i].recv()", "                except EOFError:", "                    raise _scheduler_died_error(i, scheduler_procs[i])", "                if data[\"status\"] != \"ready\":", "                    raise RuntimeError(", "                        \"Initialization failed. Please see the error messages above.\"", "                    )", "                scheduler_infos.append(data)", "                break", "", "            # Poll timed out — check all processes for early death", "            for j in range(len(scheduler_procs)):", "                if not scheduler_procs[j].is_alive():"]}
+        ]
+      },
+      "listen": {
+        "file": "python/sglang/srt/entrypoints/http_server.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/http_server.py",
+        "segments": [
+          {"start": 3388, "lines": ["            _setup_and_run_http_server(", "                server_args,", "                tokenizer_manager,", "                template_manager,", "                port_args,", "                scheduler_init_result.scheduler_infos,", "                subprocess_watchdog,", "                execute_warmup_func=execute_warmup_func,", "                launch_callback=launch_callback,", "                reserved_socket=reserved_socket,"]},
+          {"start": 3208, "lines": ["                server = uvicorn.Server(", "                    uvicorn.Config(", "                        app,", "                        host=get_serving().host,", "                        port=get_serving().port,"]},
+          {"start": 3227, "lines": ["                server.run(sockets=_reserved_sockets(server.config, reserved_socket))"]}
+        ]
+      },
+      "warm": {
+        "file": "python/sglang/srt/entrypoints/http_server.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/http_server.py",
+        "segments": [
+          {"start": 2700, "lines": ["    if not get_serving().skip_server_warmup and not skip_elastic_joiner_warmup:", "        if not execute_warmup_func(server_args):", "            return", "    else:", "        _global_state.tokenizer_manager.server_status = ServerStatus.Up"]},
+          {"start": 2611, "lines": ["            assert res.status_code == 200, f\"{res.text}\"", "            _global_state.tokenizer_manager.server_status = ServerStatus.Up"]}
+        ]
+      },
+      "up": {
+        "file": "python/sglang/srt/managers/tokenizer_manager.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/managers/tokenizer_manager.py",
+        "segments": [
+          {"start": 933, "lines": ["    def is_healthy(self) -> bool:", "        \"\"\"Return whether startup completed and the server is neither unhealthy nor shutting down.\"\"\"", "        return not self.gracefully_exit and self.server_status == ServerStatus.Up", "", "    def is_ready(self) -> bool:", "        \"\"\"Return whether this server should receive new requests.\"\"\"", "        return not self.is_pause and self.is_healthy()"]}
+        ]
+      },
+      "ready": {
+        "file": "python/sglang/srt/entrypoints/http_server.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/http_server.py",
+        "segments": [
+          {"start": 755, "lines": ["@app.get(\"/ready\")", "async def ready() -> Response:", "    \"\"\"Report whether the server is ready to receive new requests.\"\"\"", "    status_code = 200 if _global_state.tokenizer_manager.is_ready() else 503", "    return Response(status_code=status_code)"]}
+        ]
+      },
+      "hybrid": {
+        "file": "python/sglang/srt/configs/hybrid_arch.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/hybrid_arch.py",
+        "segments": [
+          {"start": 96, "lines": ["def kimi_linear_config(model_config: ModelConfig):", "    config = model_config.hf_config", "    if isinstance(config, KimiLinearConfig):", "        return config", "    if isinstance(config, BailingHybridConfig) and config.use_kda:", "        return config"]},
+          {"start": 121, "lines": ["def hybrid_kda_config(model_config: ModelConfig):", "    return kimi_linear_config(model_config) or glm5_next_config(model_config)"]}
+        ]
+      },
+      "mlaShape": {
+        "file": "python/sglang/srt/configs/model_config.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/model_config.py",
+        "segments": [
+          {"start": 1752, "lines": ["        elif (", "            \"BailingMoeV3ForCausalLM\" in self.hf_config.architectures", "            or \"BailingMoeV3VLForConditionalGeneration\" in self.hf_config.architectures", "        ):", "            self.head_dim = 128", "            self.attention_arch = AttentionArch.MLA", "            self.kv_lora_rank = self.hf_text_config.kv_lora_rank", "            self.qk_rope_head_dim = (", "                0", "                if getattr(self.hf_text_config, \"use_mla_nope\", False)", "                else self.hf_text_config.qk_rope_head_dim", "            )", "            self.v_head_dim = self.hf_text_config.v_head_dim"]}
+        ]
+      },
+      "state": {
+        "file": "python/sglang/srt/configs/bailing_hybrid.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/bailing_hybrid.py",
+        "segments": [
+          {"start": 210, "lines": ["    @property", "    def mamba2_cache_params(self) -> Union[KimiLinearCacheParams, Mamba2CacheParams]:", "", "        if self.use_kda:", "            shape = KimiLinearStateShape.create(", "                tp_world_size=get_parallel().attn_tp_size,", "                num_heads=self.num_attention_heads,", "                head_dim=self.head_dim,", "                conv_kernel_size=self.short_conv_kernel_size,", "            )", "", "            return KimiLinearCacheParams(shape=shape, layers=self.linear_layer_ids)"]}
+        ]
+      },
+      "kda": {
+        "file": "python/sglang/srt/models/bailing_moe_v3.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 853, "lines": ["class BailingKDA(KimiDeltaAttention):"]},
+          {"start": 874, "lines": ["        super().__init__(", "            layer_id,", "            hidden_size,", "            kimi_linear_config,", "            quant_config,", "            prefix=prefix,", "            rms_norm_eps=1e-6,", "            no_kda_lora=config.no_kda_lora,", "            safe_gate=config.kda_safe_gate,", "            lower_bound=config.kda_lower_bound,", "            reduce_results=reduce_results,", "            # Ling-V3 shards KDA on the attention-TP group (DP attention) and", "            # carries its own value head dim; upstream Kimi-Linear does neither,", "            # so both are opt-in on KimiDeltaAttention.", "            shard_on_attn_tp=True,", "            v_head_dim=config.v_head_dim,", "        )"]}
+        ]
+      },
+      "fg": {
+        "file": "python/sglang/srt/models/kimi_linear.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/kimi_linear.py",
+        "segments": [
+          {"start": 278, "lines": ["        self.no_kda_lora = no_kda_lora", "", "        # TODO: support fusion with quant", "        self.do_fuse_qkvbfg = self.no_kda_lora or quant_config is None", "        # Beta joins the fused GEMM only when nothing is quantized.", "        self.fuse_no_lora_beta = self.no_kda_lora and quant_config is None", "", "        if self.do_fuse_qkvbfg and self.no_kda_lora:", "            # No LoRA: f/g are full-rank, so q, k, v, (beta,) f, g all fuse into", "            # one column-parallel GEMM and the f_a/g_a/f_b/g_b pairs disappear.", "            self.qkvbfg_sizes = [", "                projection_size,", "                projection_size,", "                projection_size,", "                *([self.num_heads] if self.fuse_no_lora_beta else []),", "                projection_size,", "                projection_size,", "            ]", "            self.fused_qkvbfg_proj = MergedColumnParallelLinear("]}
+        ]
+      },
+      "mla": {
+        "file": "python/sglang/srt/models/bailing_moe_v3.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 118, "lines": ["class DsV3MLA(DeepseekV2AttentionMLA):"]},
+          {"start": 158, "lines": ["        self.gated_attention_proj_granularity_type = getattr(", "            config, \"gated_attention_proj_granularity_type\", None", "        )", "        # gated_attn now not support NPU", "        if self.gated_attention_proj_granularity_type == \"head_wise\":", "            self.g_proj = ColumnParallelLinear(", "                self.hidden_size,", "                self.num_heads,", "                bias=False,", "                prefix=f\"{prefix}.output_gate\",", "                quant_config=None,", "                parallel_group=\"attn_tp\",", "            )"]}
+        ]
+      },
+      "ffn": {
+        "file": "python/sglang/srt/models/bailing_moe_v3.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 1079, "lines": ["            if is_nextn or self.layer_id >= config.first_k_dense_replace:", "                self.mlp = BailingMoE(", "                    config,", "                    quant_config=quant_config,", "                    layer_id=self.layer_id,", "                    prefix=prefix,", "                    alt_stream=alt_stream,", "                )", "            else:", "                self.mlp = BailingMLP("]}
+        ]
+      },
+      "forward": {
+        "file": "python/sglang/srt/models/bailing_moe_v3.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 1358, "lines": ["class BailingMoeV3ForCausalLM(nn.Module):"]},
+          {"start": 1731, "lines": ["    def forward(", "        self,", "        input_ids: torch.Tensor,", "        positions: torch.Tensor,", "        forward_batch: ForwardBatch,", "        input_embeds: Optional[torch.Tensor] = None,", "        pp_proxy_tensors: Optional[PPProxyTensors] = None,", "    ) -> Union[torch.Tensor, PPProxyTensors]:", "        hidden_states = self.model(", "            input_ids=input_ids,", "            positions=positions,", "            input_embeds=input_embeds,", "            forward_batch=forward_batch,", "            pp_proxy_tensors=pp_proxy_tensors,", "        )", "        if self.pp_group.is_last_rank:"]},
+          {"start": 1750, "lines": ["            return self.logits_processor(", "                input_ids,", "                # keep hidden_states in bf16 so the lm_head matmul runs in bf16", "                # (logits are cast to fp32 inside the logits processor)", "                hidden_states,", "                self.lm_head,", "                forward_batch,", "                aux_hidden_states=aux_hidden_states,", "            )"]}
+        ]
+      },
+      "shards": {
+        "file": "python/sglang/srt/models/bailing_moe_v3.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 1778, "lines": ["    def load_weights(", "        self, weights: Iterable[Tuple[str, torch.Tensor]], is_nextn=False", "    ) -> Set[str]:", "        def load_linear_attn_weight("]},
+          {"start": 1797, "lines": ["            (\".fused_qkvbfg_proj\", \".q_proj\", 0),", "            (\".fused_qkvbfg_proj\", \".k_proj\", 1),", "            (\".fused_qkvbfg_proj\", \".v_proj\", 2),", "            (\".fused_qkvbfg_proj\", \".b_proj\", 3),", "            (\".fused_qkvbfg_proj\", \".f_proj\", 3),", "            (\".fused_qkvbfg_proj\", \".g_proj\", 4),"]},
+          {"start": 1894, "lines": ["                    if param_name == \".fused_qkvbfg_proj\":", "                        if not getattr(layer_attn, \"no_kda_lora\", False):", "                            continue", "                        if weight_name == \".b_proj\" and not getattr(", "                            layer_attn, \"fuse_no_lora_beta\", False", "                        ):", "                            continue", "                        if weight_name in {\".f_proj\", \".g_proj\"} and getattr(", "                            layer_attn, \"fuse_no_lora_beta\", False", "                        ):", "                            shard_id += 1", "                    elif getattr(layer_attn, \"no_kda_lora\", False):", "                        continue", "", "                new_name = name.replace(weight_name, param_name)", "                if new_name not in params_dict:", "                    continue", "", "                param = params_dict[new_name]", "                weight_loader = param.weight_loader", "                weight_loader(param, loaded_weight, shard_id)"]}
+        ]
+      },
+      "kernel": {
+        "file": "python/sglang/srt/layers/attention/linear/kda_backend.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/layers/attention/linear/kda_backend.py",
+        "segments": [
+          {"start": 76, "lines": ["def flashinfer_kda_prefill_default(model_runner: ModelRunner) -> Optional[str]:", "    \"\"\"Default safe-gate KDA prefill to FlashInfer on SM100/SM103/SM107.\"\"\"", "    from sglang.srt.configs.bailing_hybrid import BailingHybridConfig", "    from sglang.srt.configs.hybrid_arch import hybrid_kda_config", "", "    config = hybrid_kda_config(model_runner.model_config)", "    lower_bound = (", "        config.kda_lower_bound", "        if isinstance(config, BailingHybridConfig)", "        else config.linear_attn_config.get(\"gate_lower_bound\")", "    )", "    execution = get_exec()", "    if (", "        lower_bound is not None", "        and execution.mamba.linear_attn_backend == \"triton\"", "        and not execution.deterministic.enable_deterministic_inference", "        and not execution.overlap.enable_two_batch_overlap", "        and execution.graph.cuda_graph_config.prefill.backend != CudaGraphBackend.FULL", "        and is_cuda()", "        and torch.cuda.get_device_capability() in ((10, 0), (10, 3), (10, 7))", "    ):", "        return \"flashinfer\"", "    return None"]}
+        ]
+      },
+      "quant": {
+        "file": "python/sglang/srt/arg_groups/model_overrides/bailing_moe_v3.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/arg_groups/model_overrides/bailing_moe_v3.py",
+        "segments": [
+          {"start": 16, "lines": ["@_register_for(", "    \"BailingMoeV3ForCausalLM\",", "    \"BailingMoeV3VLForConditionalGeneration\",", ")", "def _bailing_moe_v3_overrides(server_args: Any, hf_config: Any) -> dict:", "    cfg = resolving_view(server_args)", "    if (", "        cfg.moe_runner_backend != \"auto\"", "        or cfg.device != \"cuda\"", "        or cfg.moe_a2a_backend != \"none\"", "        or get_platform().is_hip", "    ):", "        return {}", "    if not (", "        get_platform().is_sm90 or get_platform().is_sm100 or get_platform().is_sm120", "    ):", "        return {}", "", "    model_config = model_config_of(server_args)", "    if model_config.quantization != \"fp8\" or not model_config.is_fp4_experts:", "        return {}"]},
+          {"start": 44, "lines": ["    return {\"moe_runner_backend\": \"flashinfer_mxfp4\"}"]}
+        ]
+      },
+      "parserChoice": {
+        "file": "python/sglang/srt/parser/template_detection.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/parser/template_detection.py",
+        "segments": [
+          {"start": 879, "lines": ["    elif arch in (", "        \"BailingMoeV3ForCausalLM\",", "        \"BailingMoeV3VLForConditionalGeneration\",", "    ) or model_type in (\"bailing_hybrid\", \"bailing_moe_v3_vl\"):", "        reasoning_parser, tool_call_parser = \"ling3\", \"ling3\""]}
+        ]
+      },
+      "history": {
+        "file": "python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+        "segments": [
+          {"start": 255, "lines": ["        mamba_cache_indices = self.req_to_token_pool.get_mamba_indices(", "            forward_batch.req_pool_indices", "        )", "        mamba_cache_indices = self._translate_mamba_indices(mamba_cache_indices)"]},
+          {"start": 1509, "lines": ["        self.full_attn_layers = full_attn_layers"]},
+          {"start": 1572, "lines": ["            layer_id = layer.layer_id", "        assert layer_id is not None, \"either layer or layer_id must be provided\"", "        return layer_id in self.full_attn_layers"]}
+        ]
+      },
+      "mapping": {
+        "file": "python/sglang/srt/mem_cache/memory_pool.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/mem_cache/memory_pool.py",
+        "segments": [
+          {"start": 506, "lines": ["            self.req_to_token = torch.zeros(", "                (self._alloc_size, row_width), dtype=torch.int32, device=device", "            )", "        self.free_slots = list(range(1, self._alloc_size))"]},
+          {"start": 1754, "lines": ["        self.req_index_to_mamba_index_mapping: torch.Tensor = torch.zeros(", "            req_pool_size, dtype=torch.int32, device=self.device", "        )"]},
+          {"start": 1851, "lines": ["    def get_mamba_indices(self, req_indices: torch.Tensor) -> torch.Tensor:", "        return self.req_index_to_mamba_index_mapping[req_indices]"]}
+        ]
+      },
+      "experts": {
+        "file": "python/sglang/srt/models/bailing_moe_v3.py",
+        "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 703, "lines": ["        if self._enable_a2a_moe:", "            return self.forward_deepep(hidden_states, forward_batch)", "        return self.forward_normal(hidden_states, forward_batch)"]},
+          {"start": 729, "lines": ["            shared_output = self._forward_shared_experts(hidden_states)", "            final_hidden_states = self._forward_router_experts(", "                hidden_states, forward_batch", "            )", "", "        if shared_output is not None:", "            final_hidden_states = final_hidden_states + shared_output", "        return final_hidden_states"]},
+          {"start": 823, "lines": ["            shared_output = self._forward_shared_experts(hidden_states)", "            router_logits, dynamic_expert_bias = self._forward_gate(", "                hidden_states, forward_batch", "            )", "            topk_output = self.topk(", "                hidden_states,", "                router_logits,", "                dynamic_expert_bias=dynamic_expert_bias,", "            )", "        final_hidden_states = self.experts(hidden_states, topk_output)", "", "        # In DeepEP mode, MoE output is already complete after EP combine.", "        # Apply routed_scaling_factor here since the runner does not apply it", "        # for DeepEP paths (post_permute_deep_gemm_to_deepep_normal/ll)."]}
+        ]
+      }
+    }
+  },
+  "lessons": {
+    "revision": "49c9d75462ff8b7192c20f117bbd861d4dffd3ad",
+    "entries": [
+      {
+        "id": "config",
+        "work": "ling-architecture",
+        "path": "python/sglang/srt/configs/bailing_hybrid.py",
+        "segments": [
+          {"start": 45, "lines": ["class BailingHybridConfig(PretrainedConfig):", "    model_type = \"bailing_hybrid\"", "    keys_to_ignore_at_inference = [\"past_key_values\"]", ""], "end": 48},
+          {"start": 150, "lines": ["        self.qk_head_dim = qk_nope_head_dim + qk_rope_head_dim", "        self.rope_interleave = rope_interleave", "        self.short_conv_kernel_size = short_conv_kernel_size", "        # KDA is what distinguishes Ling-V3 from the V2.5 / lightning", "        # checkpoints; only the former carries a short conv.", "        self.use_kda = short_conv_kernel_size is not None", "        self.no_kda_lora = no_kda_lora", "        self.kda_safe_gate = kda_safe_gate", "        self.kda_lower_bound = kda_lower_bound if kda_safe_gate else None"], "end": 158},
+          {"start": 211, "lines": ["    def mamba2_cache_params(self) -> Union[KimiLinearCacheParams, Mamba2CacheParams]:", "", "        if self.use_kda:", "            shape = KimiLinearStateShape.create(", "                tp_world_size=get_parallel().attn_tp_size,", "                num_heads=self.num_attention_heads,", "                head_dim=self.head_dim,", "                conv_kernel_size=self.short_conv_kernel_size,", "            )", "", "            return KimiLinearCacheParams(shape=shape, layers=self.linear_layer_ids)", ""], "end": 222}
+        ]
+      },
+      {
+        "id": "config-registry",
+        "work": "ling-architecture",
+        "path": "python/sglang/srt/hf_transformers/common.py",
+        "segments": [
+          {"start": 128, "lines": ["_CONFIG_REGISTRY: Dict[str, Type[PretrainedConfig]] = {", "    cls.model_type: cls", "    for cls in [", "        AfmoeConfig,", "        BailingHybridConfig,", "        BailingMM2Config,", "        BailingMoeV3VLConfig,", "        BeamConfig,", "        ChatGLMConfig,", "        DbrxConfig,"], "end": 137},
+          {"start": 304, "lines": ["for name, cls in _CONFIG_REGISTRY.items():", "    try:", "        AutoConfig.register(name, cls)", "    except ValueError as e:"], "end": 307}
+        ]
+      },
+      {
+        "id": "registration",
+        "work": "ling-architecture",
+        "path": "python/sglang/srt/models/registry.py",
+        "segments": [
+          {"start": 132, "lines": ["                logger.warning(f\"Ignore import error when loading {name}: {e}\")", "                continue", "            if hasattr(module, \"EntryClass\"):", "                entry = module.EntryClass", "                if isinstance(", "                    entry, list", "                ):  # To support multiple model classes in one module", "                    for tmp in entry:", "                        assert tmp.__name__ not in model_arch_name_to_cls, (", "                            f\"Duplicated model implementation for {tmp.__name__}\"", "                        )", "                        model_arch_name_to_cls[tmp.__name__] = tmp", "                else:", "                    assert entry.__name__ not in model_arch_name_to_cls, (", "                        f\"Duplicated model implementation for {entry.__name__}\"", "                    )", "                    model_arch_name_to_cls[entry.__name__] = entry", "", "    return model_arch_name_to_cls"], "end": 150}
+        ]
+      },
+      {
+        "id": "entry",
+        "work": "ling-architecture",
+        "path": "python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 1358, "lines": ["class BailingMoeV3ForCausalLM(nn.Module):", "    def __init__(", "        self,", "        *,", "        config,", "        quant_config: Optional[QuantizationConfig] = None,", "        prefix: str = \"\",", "    ) -> None:", "        super().__init__()", "", "        self.pp_group = get_parallel().pp_group", "        self.config = config", "        self.quant_config = quant_config", "", "        # The weight loader reads this after the build.", "        self.num_fused_shared_experts = get_num_fused_shared_experts()", "        self.log_shared_experts_fusion()", "", "        self.model = BailingMoELinearModel(", "            self.config,", "            quant_config,", "            prefix=add_prefix(\"model\", prefix),", "        )", ""], "end": 1381},
+          {"start": 1731, "lines": ["    def forward(", "        self,", "        input_ids: torch.Tensor,", "        positions: torch.Tensor,", "        forward_batch: ForwardBatch,", "        input_embeds: Optional[torch.Tensor] = None,", "        pp_proxy_tensors: Optional[PPProxyTensors] = None,", "    ) -> Union[torch.Tensor, PPProxyTensors]:", "        hidden_states = self.model(", "            input_ids=input_ids,", "            positions=positions,", "            input_embeds=input_embeds,", "            forward_batch=forward_batch,", "            pp_proxy_tensors=pp_proxy_tensors,", "        )", "        if self.pp_group.is_last_rank:", "            aux_hidden_states = None", "            if self.capture_aux_hidden_states and isinstance(hidden_states, tuple):", "                hidden_states, aux_hidden_states = hidden_states", "            return self.logits_processor(", "                input_ids,", "                # keep hidden_states in bf16 so the lm_head matmul runs in bf16", "                # (logits are cast to fp32 inside the logits processor)", "                hidden_states,", "                self.lm_head,", "                forward_batch,", "                aux_hidden_states=aux_hidden_states,"], "end": 1757},
+          {"start": 2029, "lines": ["EntryClass = [", "    BailingMoeV3ForCausalLM,", "]"], "end": 2031}
+        ]
+      },
+      {
+        "id": "decoder",
+        "work": "ling-architecture",
+        "path": "python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 1016, "lines": ["        if config.attention_type == 0:  # Linear layer", "            self.attention = BailingKDA(", "                layer_id=self.layer_id,", "                hidden_size=config.hidden_size,", "                config=config,", "                quant_config=quant_config,", "                prefix=f\"{prefix}.self_attn\",", "                reduce_results=False,", "            )", "        elif config.attention_type == 1:  # softmax layer", "            if self.use_mla:", "                self.attention = DsV3MLA(", "                    config=config,", "                    hidden_size=config.hidden_size,", "                    num_heads=config.num_attention_heads,", "                    qk_nope_head_dim=config.qk_nope_head_dim,", "                    qk_rope_head_dim=config.qk_rope_head_dim,", "                    v_head_dim=config.v_head_dim,", "                    q_lora_rank=(", "                        config.q_lora_rank if hasattr(config, \"q_lora_rank\") else None", "                    ),", "                    kv_lora_rank=config.kv_lora_rank,", "                    rope_theta=config.rope_parameters.get(\"rope_theta\", 600000),", "                    rope_scaling=config.rope_parameters,", "                    max_position_embeddings=config.max_position_embeddings,", "                    quant_config=quant_config,", "                    layer_id=layer_id,", "                    reduce_results=False,", "                    prefix=add_prefix(\"attention\", prefix),"], "end": 1044},
+          {"start": 1064, "lines": ["        attn, ffn = self.stage_facts(config, self.layer_id, is_nextn=is_nextn)", "        self.is_layer_sparse = ffn.sparse", "        mlp_parallel_group = \"replicated\" if is_dense_ffn_fully_dp() else \"tp\"", "", "        if self.expert_num == 1:", "            self.mlp = BailingMLP(", "                hidden_size=self.hidden_size,", "                intermediate_size=config.intermediate_size,", "                config=config,", "                quant_config=quant_config,", "                prefix=prefix,", "                parallel_group=mlp_parallel_group,", "                reduce_results=False,", "            )", "        else:", "            if is_nextn or self.layer_id >= config.first_k_dense_replace:", "                self.mlp = BailingMoE(", "                    config,", "                    quant_config=quant_config,", "                    layer_id=self.layer_id,", "                    prefix=prefix,", "                    alt_stream=alt_stream,", "                )", "            else:", "                self.mlp = BailingMLP(", "                    hidden_size=self.hidden_size,", "                    intermediate_size=config.intermediate_size,", "                    config=config,", "                    quant_config=quant_config,", "                    prefix=prefix,", "                    parallel_group=mlp_parallel_group,", "                    reduce_results=False,", "                )", "        rms_norm_eps = float(getattr(config, \"rms_norm_eps\", 1e-5))", "        self.input_layernorm = RMSNorm(self.hidden_size, eps=rms_norm_eps)", "        self.post_attention_layernorm = RMSNorm(self.hidden_size, eps=rms_norm_eps)"], "end": 1099}
+        ]
+      },
+      {
+        "id": "kda",
+        "work": "ling-architecture",
+        "path": "python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 853, "lines": ["class BailingKDA(KimiDeltaAttention):", "    def __init__(", "        self,", "        layer_id: int,", "        hidden_size: int,", "        config: PretrainedConfig,", "        quant_config: Optional[QuantizationConfig] = None,", "        prefix: str = \"\",", "        reduce_results: bool = True,", "        **kwargs,", "    ) -> None:", "        kimi_linear_config = KimiLinearConfig(", "            linear_attn_config={", "                \"head_dim\": config.head_dim,", "                \"num_heads\": config.num_attention_heads,", "                \"short_conv_kernel_size\": config.short_conv_kernel_size,", "                \"kda_layers\": [],", "                \"full_attn_layers\": [],", "            },", "            v_head_dim=config.v_head_dim,", "        )", "        super().__init__(", "            layer_id,", "            hidden_size,", "            kimi_linear_config,", "            quant_config,", "            prefix=prefix,", "            rms_norm_eps=1e-6,", "            no_kda_lora=config.no_kda_lora,", "            safe_gate=config.kda_safe_gate,", "            lower_bound=config.kda_lower_bound,", "            reduce_results=reduce_results,", "            # Ling-V3 shards KDA on the attention-TP group (DP attention) and", "            # carries its own value head dim; upstream Kimi-Linear does neither,", "            # so both are opt-in on KimiDeltaAttention.", "            shard_on_attn_tp=True,", "            v_head_dim=config.v_head_dim,", "        )"], "end": 890}
+        ]
+      },
+      {
+        "id": "kda-projection",
+        "work": "ling-architecture",
+        "path": "python/sglang/srt/models/kimi_linear.py",
+        "segments": [
+          {"start": 213, "lines": ["class KimiDeltaAttention(nn.Module):", "    def __init__(", "        self,", "        layer_idx: int,", "        hidden_size: int,", "        config: KimiLinearConfig,", "        quant_config: Optional[QuantizationConfig] = None,", "        rms_norm_eps: float = 1e-5,", "        prefix: str = \"\",", "        no_kda_lora: bool = False,", "        safe_gate: bool = False,", "        lower_bound: Optional[float] = None,", "        reduce_results: bool = True,", "        shard_on_attn_tp: bool = False,", "        v_head_dim: Optional[int] = None,"], "end": 227},
+          {"start": 278, "lines": ["        self.no_kda_lora = no_kda_lora", "", "        # TODO: support fusion with quant", "        self.do_fuse_qkvbfg = self.no_kda_lora or quant_config is None", "        # Beta joins the fused GEMM only when nothing is quantized.", "        self.fuse_no_lora_beta = self.no_kda_lora and quant_config is None", "", "        if self.do_fuse_qkvbfg and self.no_kda_lora:", "            # No LoRA: f/g are full-rank, so q, k, v, (beta,) f, g all fuse into", "            # one column-parallel GEMM and the f_a/g_a/f_b/g_b pairs disappear.", "            self.qkvbfg_sizes = [", "                projection_size,", "                projection_size,", "                projection_size,", "                *([self.num_heads] if self.fuse_no_lora_beta else []),", "                projection_size,", "                projection_size,", "            ]", "            self.fused_qkvbfg_proj = MergedColumnParallelLinear(", "                self.hidden_size,", "                self.qkvbfg_sizes,", "                bias=False,", "                quant_config=quant_config,", "                prefix=f\"{prefix}.fused_qkvbfg_proj\",", "                parallel_group=parallel_group,", "            )"], "end": 303},
+          {"start": 321, "lines": ["        elif self.do_fuse_qkvbfg:", "            # Fuse: q, k, v, beta (column parallel) + f_a, g_a (replicated)", "            self.qkvb_sizes = [", "                projection_size,", "                projection_size,", "                projection_size,", "                self.num_heads,", "            ]", "            self.fg_sizes = [self.head_dim, self.head_dim]", "", "            self.fused_qkvbfg_a_proj = MergedColumnParallelRepeatedLinear(", "                self.hidden_size,", "                self.qkvb_sizes,", "                self.fg_sizes,", "                quant_config=quant_config,", "                prefix=f\"{prefix}.fused_qkvbfg_a_proj\",", "                parallel_group=parallel_group,", "            )", "            self.split_sizes = [", "                3 * projection_size // self.shard_tp_size,", "                self.num_heads // self.shard_tp_size,", "                2 * self.head_dim,", "            ]", "            self.fused_fg_b_proj = ColumnParallelBatchedLinear(", "                2,", "                self.head_dim,", "                projection_size,", "                dtype=config.dtype,", "                parallel_group=parallel_group,", "            )"], "end": 350}
+        ]
+      },
+      {
+        "id": "mapping",
+        "work": "ling-pack",
+        "path": "python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 1781, "lines": ["        def load_linear_attn_weight(", "            name: str, loaded_weight: torch.Tensor, self", "        ) -> None:", "            if is_pp_missing_parameter(name, self):", "                return", "            param = params_dict[name]", "            weight_loader = getattr(param, \"weight_loader\", self.weight_direct_load)", "            if \"A_log\" in name:", "                # A_log param shape differs from Kimi's", "                loaded_weight = loaded_weight[None, None, :, None]", "            weight_loader(param, loaded_weight)", "            return"], "end": 1792},
+          {"start": 1794, "lines": ["        stacked_params_mapping = [", "            (\".gate_up_proj\", \".gate_proj\", 0),", "            (\".gate_up_proj\", \".up_proj\", 1),", "            (\".fused_qkvbfg_proj\", \".q_proj\", 0),", "            (\".fused_qkvbfg_proj\", \".k_proj\", 1),", "            (\".fused_qkvbfg_proj\", \".v_proj\", 2),", "            (\".fused_qkvbfg_proj\", \".b_proj\", 3),", "            (\".fused_qkvbfg_proj\", \".f_proj\", 3),", "            (\".fused_qkvbfg_proj\", \".g_proj\", 4),"], "end": 1802},
+          {"start": 1892, "lines": ["                    if not getattr(layer_attn, \"do_fuse_qkvbfg\", False):", "                        continue", "                    if param_name == \".fused_qkvbfg_proj\":", "                        if not getattr(layer_attn, \"no_kda_lora\", False):", "                            continue", "                        if weight_name == \".b_proj\" and not getattr(", "                            layer_attn, \"fuse_no_lora_beta\", False", "                        ):", "                            continue", "                        if weight_name in {\".f_proj\", \".g_proj\"} and getattr(", "                            layer_attn, \"fuse_no_lora_beta\", False", "                        ):", "                            shard_id += 1", "                    elif getattr(layer_attn, \"no_kda_lora\", False):", "                        continue", "", "                new_name = name.replace(weight_name, param_name)", "                if new_name not in params_dict:", "                    continue", "", "                param = params_dict[new_name]", "                weight_loader = param.weight_loader", "                weight_loader(param, loaded_weight, shard_id)", "                break"], "end": 1915}
+        ]
+      },
+      {
+        "id": "hybrid",
+        "work": "ling-execution",
+        "path": "python/sglang/srt/configs/hybrid_arch.py",
+        "segments": [
+          {"start": 96, "lines": ["def kimi_linear_config(model_config: ModelConfig):", "    config = model_config.hf_config", "    if isinstance(config, KimiLinearConfig):", "        return config", "    if isinstance(config, BailingHybridConfig) and config.use_kda:", "        return config", "    text_config = get_hf_text_config(config)", "    if isinstance(text_config, BailingHybridConfig) and text_config.use_kda:", "        return text_config", "    text_config = getattr(config, \"text_config\", None)", "    if isinstance(text_config, KimiLinearConfig):", "        return text_config", "    return None", ""], "end": 109}
+        ]
+      },
+      {
+        "id": "state",
+        "work": "ling-execution",
+        "path": "python/sglang/srt/mem_cache/kv_cache_configurator.py",
+        "segments": [
+          {"start": 1779, "lines": ["    def _build_hybrid_req_pool(", "        self,", "        *,", "        max_num_reqs: int,", "        req_to_token_row_width: int,", "    ) -> ReqToTokenPool:", "        req_to_token_pool = HybridReqToTokenPool(", "            size=max_num_reqs,", "            mamba_size=get_schedule().max_mamba_cache_size,", "            mamba_spec_state_size=max_num_reqs,", "            row_width=req_to_token_row_width,", "            device=self.device,", "            enable_memory_saver=get_exec().features.enable_memory_saver,", "            cache_params=self.mambaish_config.mamba2_cache_params,", "            mamba_layer_ids=self._get_mamba_layer_ids_for_req_pool(),", "            enable_mamba_extra_buffer=get_exec().mamba.enable_mamba_extra_buffer,", "            enable_mamba_extra_buffer_lazy=get_exec().mamba.enable_mamba_extra_buffer_lazy,"], "end": 1795}
+        ]
+      },
+      {
+        "id": "backend",
+        "work": "ling-execution",
+        "path": "python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+        "segments": [
+          {"start": 1720, "lines": ["    def forward_decode(", "        self,", "        layer: RadixAttention,", "        forward_batch: ForwardBatch,", "        save_kv_cache: bool = True,", "        q: Optional[torch.Tensor] = None,  # For full attention", "        k: Optional[torch.Tensor] = None,  # For full attention", "        v: Optional[torch.Tensor] = None,  # For full attention", "        mixed_qkv: Optional[torch.Tensor] = None,  # For linear attention", "        a: Optional[torch.Tensor] = None,  # For GDN linear attention", "        b: Optional[torch.Tensor] = None,  # For GDN linear attention", "        **kwargs,", "    ):", "        if self._is_full_attn(layer, kwargs.get(\"layer_id\")):", "            return self.full_attn_backend.forward_decode(", "                q, k, v, layer, forward_batch, save_kv_cache, **kwargs", "            )", "        return self.linear_attn_backend.forward_decode(", "            q=q,", "            k=k,", "            v=v,", "            layer=layer,", "            forward_batch=forward_batch,", "            save_kv_cache=save_kv_cache,", "            mixed_qkv=mixed_qkv,", "            a=a,", "            b=b,", "            **kwargs,", "        )"], "end": 1748}
+        ]
+      },
+      {
+        "id": "moe",
+        "work": "ling-moe",
+        "path": "python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 827, "lines": ["            topk_output = self.topk(", "                hidden_states,", "                router_logits,", "                dynamic_expert_bias=dynamic_expert_bias,", "            )", "        final_hidden_states = self.experts(hidden_states, topk_output)", "", "        # In DeepEP mode, MoE output is already complete after EP combine.", "        # Apply routed_scaling_factor here since the runner does not apply it", "        # for DeepEP paths (post_permute_deep_gemm_to_deepep_normal/ll).", "        if shared_output is not None:", "            if self._apply_routed_scaling_factor_on_output:", "                shared_output.add_(", "                    final_hidden_states, alpha=self.routed_scaling_factor", "                )", "            else:", "                shared_output.add_(final_hidden_states)", "            final_hidden_states = shared_output", "        elif self._apply_routed_scaling_factor_on_output:", "            final_hidden_states = final_hidden_states * self.routed_scaling_factor", "", "        # No all-reduce needed: both MoE output (complete after EP combine)", "        # and shared output (tp_size=1, complete) are already full results.", "        return final_hidden_states"], "end": 850}
+        ]
+      },
+      {
+        "id": "kernel",
+        "work": "ling-kernels",
+        "path": "python/sglang/srt/layers/attention/linear/kda_backend.py",
+        "segments": [
+          {"start": 76, "lines": ["def flashinfer_kda_prefill_default(model_runner: ModelRunner) -> Optional[str]:", "    \"\"\"Default safe-gate KDA prefill to FlashInfer on SM100/SM103/SM107.\"\"\"", "    from sglang.srt.configs.bailing_hybrid import BailingHybridConfig", "    from sglang.srt.configs.hybrid_arch import hybrid_kda_config", "", "    config = hybrid_kda_config(model_runner.model_config)", "    lower_bound = (", "        config.kda_lower_bound", "        if isinstance(config, BailingHybridConfig)", "        else config.linear_attn_config.get(\"gate_lower_bound\")", "    )", "    execution = get_exec()", "    if (", "        lower_bound is not None", "        and execution.mamba.linear_attn_backend == \"triton\"", "        and not execution.deterministic.enable_deterministic_inference", "        and not execution.overlap.enable_two_batch_overlap", "        and execution.graph.cuda_graph_config.prefill.backend != CudaGraphBackend.FULL", "        and is_cuda()", "        and torch.cuda.get_device_capability() in ((10, 0), (10, 3), (10, 7))", "    ):", "        return \"flashinfer\"", "    return None", ""], "end": 99}
+        ]
+      },
+      {
+        "id": "precision",
+        "work": "ling-precision",
+        "path": "python/sglang/srt/layers/quantization/fp8.py",
+        "segments": [
+          {"start": 462, "lines": ["            if self.is_fp4_experts and get_moe_runner_backend().is_flashinfer_mxfp4():", "                # SM100 uses TRT-LLM; SM90 uses W4A16 and SM120 uses MXFP8xMXFP4.", "                if get_platform().is_sm90 or get_platform().is_sm120:", "                    from sglang.srt.layers.quantization.mxfp4_flashinfer_cutlass_moe import (", "                        Mxfp4FlashinferCutlassMoEMethod,", "                    )", "", "                    return Mxfp4FlashinferCutlassMoEMethod(fp8_method, prefix=prefix)", "", "                from sglang.srt.layers.quantization.mxfp4_flashinfer_trtllm_moe import (", "                    Mxfp4FlashinferTrtllmMoEMethod,", "                )", "", "                return Mxfp4FlashinferTrtllmMoEMethod(fp8_method, prefix=prefix)", "            return fp8_method", "        elif isinstance(layer, RadixAttention):", "            return Fp8KVCacheMethod(self)"], "end": 478}
+        ]
+      },
+      {
+        "id": "parser",
+        "work": "ling-serving",
+        "path": "python/sglang/srt/function_call/ling3_detector.py",
+        "segments": [
+          {"start": 1, "lines": ["import re", "", "from sglang.srt.function_call.glm4_moe_detector import Glm4MoeDetector", "", "", "class Ling3Detector(Glm4MoeDetector):", "    \"\"\"", "    Detector for Ling3 tool calls.", "", "    Ling3 uses the GLM-4.5 XML format, but model outputs may either put a newline", "    after the function name, emit the first argument tag immediately, or close a", "    no-argument tool call immediately.", "    \"\"\"", "", "    # Anchored at the first opener for the same reason as the parent patterns: a", "    # later opener sees a subset of the text, so it cannot match when the first fails.", "    _STREAMING_PARTIAL_PATTERN = re.compile(", "        r\"\\A(?:(?!<tool_call>).)*<tool_call>\\s*(.*?)\"", "        r\"(?:(?:\\\\n|\\n)\\s*|(?=<arg_key>)|(?=</tool_call>))\"", "        r\"(.*?)(</tool_call>|$)\",", "        re.DOTALL,", "    )", "", "    def __init__(self):", "        super().__init__()", "        self.func_detail_regex = re.compile(", "            r\"\\A<tool_call>\\s*(.*?)(?:(?:\\\\n|\\n)\\s*|(?=<arg_key>)|(?=</tool_call>))\"", "            r\"(<arg_key>.*?)?</tool_call>\",", "            re.DOTALL,"], "end": 29}
+        ]
+      },
+      {
+        "id": "nextn",
+        "work": "ling-serving",
+        "path": "python/sglang/srt/models/bailing_moe_nextn.py",
+        "segments": [
+          {"start": 233, "lines": ["        is_bailing_moe_v3 = _is_bailing_moe_v3_config(config)", "        if is_bailing_moe_v3:", "            BailingMoeV3ForCausalLM.log_shared_experts_fusion(self)", "", "        self.model = BailingMoEModelNextN(", "            config,", "            quant_config,", "            prefix=add_prefix(\"model\", prefix),", "        )", "        self.lm_head = ParallelLMHead(", "            config.vocab_size,", "            config.hidden_size,", "            quant_config=quant_config,", "            prefix=add_prefix(\"model.shared_head.head\", prefix),", "            use_attn_tp_group=get_parallel().enable_dp_lm_head,", "        )", "        self.logits_processor = LogitsProcessor(config)", "        if is_bailing_moe_v3:", "            self.base_load_weights_func = BailingMoeV3ForCausalLM.load_weights", "            self.post_load_weights_func = BailingMoeV3ForCausalLM.post_load_weights", "        elif config.model_type == \"bailing_hybrid\":", "            self.base_load_weights_func = BailingMoeV2_5ForCausalLM.load_weights", "            self.post_load_weights_func = BailingMoeV2_5ForCausalLM.post_load_weights", "        else:", "            self.base_load_weights_func = BailingMoEForCausalLM.load_weights", "            # V1 BailingMoeAttention is standard QKV (no kv_b_proj), no fixup needed.", "            self.post_load_weights_func = None"], "end": 259}
+        ]
+      },
+      {
+        "id": "validation",
+        "work": "ling-debug",
+        "path": "python/sglang/srt/models/registry.py",
+        "segments": [
+          {"start": 135, "lines": ["                entry = module.EntryClass", "                if isinstance(", "                    entry, list", "                ):  # To support multiple model classes in one module", "                    for tmp in entry:", "                        assert tmp.__name__ not in model_arch_name_to_cls, (", "                            f\"Duplicated model implementation for {tmp.__name__}\"", "                        )", "                        model_arch_name_to_cls[tmp.__name__] = tmp"], "end": 143}
+        ]
+      }
+    ]
+  },
+  "kv": {
+    "repository": "sgl-project/sglang",
+    "revision": "49c9d75462ff8b7192c20f117bbd861d4dffd3ad",
+    "entries": {
+      "tp_kda": {
+        "path": "python/sglang/srt/models/kimi_linear.py",
+        "segments": [
+          {"start": 249, "lines": ["        # Group the weights are sharded over. Defaults to the global TP group,", "        # which is what plain Kimi-Linear has always used.", "        parallel_group = \"attn_tp\" if shard_on_attn_tp else \"tp\"", "        if shard_on_attn_tp:", "            self.shard_tp_size = self.attn_tp_size", "        else:", "            self.shard_tp_size = self.tp_size"]},
+          {"start": 272, "lines": ["        self.local_num_heads = _get_kda_local_num_heads(", "            self.num_heads, self.shard_tp_size", "        )"]},
+          {"start": 443, "lines": ["        self.o_proj = RowParallelLinear(", "            projection_size,", "            self.hidden_size,", "            bias=False,", "            quant_config=quant_config,", "            prefix=f\"{prefix}.o_proj\",", "            parallel_group=parallel_group,", "            reduce_results=reduce_results,", "        )"]}
+        ],
+        "fileSha256": "2e4530b6a124c60adedc50b62fad273add89e5dea9911a70abe3a5df7d0be4ea"
+      },
+      "tp_mla": {
+        "path": "python/sglang/srt/models/deepseek_v2.py",
+        "segments": [
+          {"start": 2169, "lines": ["        assert num_heads % attn_tp_size == 0", "        self.num_local_heads = num_heads // attn_tp_size"]},
+          {"start": 2180, "lines": ["        # For tensor parallel attention", "        if self.q_lora_rank is not None:", "            self.fused_qkv_a_proj_with_mqa = ReplicatedLinear(", "                self.hidden_size,", "                self.q_lora_rank + self.kv_lora_rank + self.qk_rope_head_dim,", "                bias=False,"]},
+          {"start": 2198, "lines": ["        else:", "            self.q_proj = ColumnParallelLinear(", "                self.hidden_size,", "                self.num_heads * self.qk_head_dim,", "                bias=False,", "                quant_config=quant_config,", "                prefix=add_prefix(\"q_proj\", prefix),", "                parallel_group=\"attn_tp\",", "            )", "            self.kv_a_proj_with_mqa = ReplicatedLinear(", "                self.hidden_size,", "                self.kv_lora_rank + self.qk_rope_head_dim,", "                bias=False,", "                quant_config=quant_config,", "                prefix=add_prefix(\"kv_a_proj_with_mqa\", prefix),", "            )"]},
+          {"start": 2268, "lines": ["        self.o_proj = RowParallelLinear(", "            self.num_heads * self.v_head_dim,", "            self.hidden_size,", "            bias=False,", "            quant_config=quant_config,", "            reduce_results=reduce_results,", "            prefix=add_prefix(\"o_proj\", prefix),", "            parallel_group=\"attn_tp\",", "        )"]}
+        ],
+        "fileSha256": "df9f450c8002627f471ae409e8a6251366c7918f830b4656a51382e8f0243f3f"
+      },
+      "tp_layer": {
+        "path": "python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 864, "lines": ["        kimi_linear_config = KimiLinearConfig(", "            linear_attn_config={", "                \"head_dim\": config.head_dim,", "                \"num_heads\": config.num_attention_heads,", "                \"short_conv_kernel_size\": config.short_conv_kernel_size,", "                \"kda_layers\": [],"]},
+          {"start": 884, "lines": ["            reduce_results=reduce_results,", "            # Ling-V3 shards KDA on the attention-TP group (DP attention) and", "            # carries its own value head dim; upstream Kimi-Linear does neither,", "            # so both are opt-in on KimiDeltaAttention.", "            shard_on_attn_tp=True,", "            v_head_dim=config.v_head_dim,", "        )"]},
+          {"start": 1016, "lines": ["        if config.attention_type == 0:  # Linear layer", "            self.attention = BailingKDA(", "                layer_id=self.layer_id,", "                hidden_size=config.hidden_size,", "                config=config,", "                quant_config=quant_config,", "                prefix=f\"{prefix}.self_attn\",", "                reduce_results=False,", "            )", "        elif config.attention_type == 1:  # softmax layer", "            if self.use_mla:", "                self.attention = DsV3MLA(", "                    config=config,", "                    hidden_size=config.hidden_size,", "                    num_heads=config.num_attention_heads,"]},
+          {"start": 1041, "lines": ["                    quant_config=quant_config,", "                    layer_id=layer_id,", "                    reduce_results=False,", "                    prefix=add_prefix(\"attention\", prefix),"]},
+          {"start": 1142, "lines": ["        hidden_states = self.attn_boundary.prepare(", "            hidden_states, forward_batch, capture=capture_output", "        )", "", "        if not forward_batch.forward_mode.is_idle():", "            if self.attention_type == 0:", "                hidden_states = self.attention(", "                    hidden_states=hidden_states,", "                    positions=positions,", "                    forward_batch=forward_batch,", "                    zero_allocator=zero_allocator,", "                )", "            elif self.use_mla:", "                hidden_states = self.attention(", "                    positions=positions,", "                    hidden_states=hidden_states,", "                    forward_batch=forward_batch,", "                    zero_allocator=zero_allocator,", "                )"]},
+          {"start": 1168, "lines": ["        hidden_states = self.attn_boundary.finish(hidden_states, forward_batch)", "        hidden_states = self.ffn_boundary.prepare(hidden_states, forward_batch)"]},
+          {"start": 1176, "lines": ["            hidden_states = self.mlp(", "                hidden_states,", "                forward_batch=forward_batch,", "            )", "        hidden_states = self.ffn_boundary.finish(hidden_states, forward_batch)", "", "        return hidden_states"]}
+        ],
+        "fileSha256": "0c4487c98c495fa5771526460fc7aaae2ede0a4eb6b3be1dd7053e299daf5916"
+      },
+      "tp_sum": {
+        "path": "python/sglang/srt/layers/layer_boundary/output.py",
+        "segments": [
+          {"start": 85, "lines": ["", "    def __post_init__(self):", "        if self.complete_sum is not None and self.reduce_to_dp_local is not None:", "            raise ValueError(\"choose a custom sum or a DP redistribution\")", "", "    def complete(self) -> torch.Tensor:", "        \"\"\"Complete the sum, on the destination rows when it moves them.\"\"\"", "        if self.complete_sum is not None:", "            return self.complete_sum(self.partial)", "        if self.reduce_to_dp_local is not None:", "            return self.reduce_to_dp_local(self.partial)", "        return self.group.all_reduce(self.partial)"]}
+        ],
+        "fileSha256": "52162c22b80e0f426c1b9148863262823bfd95679ed5edf6b6a329aa12310cef"
+      },
+      "dispatch": {
+        "path": "python/sglang/srt/layers/attention/flashinfer_mla_backend.py",
+        "segments": [
+          {"start": 256, "lines": ["        self.enable_chunk_kv = (", "            not skip_prefill", "            and get_disagg().disaggregation_mode != \"decode\"", "            and not get_schedule().disable_chunked_prefix_cache", "            and not get_exec().kernel.flashinfer_mla_disable_ragged", "        )"]},
+          {"start": 476, "lines": ["            prefix_lens = forward_batch.extend_prefix_lens", "            extend_no_prefix = not any(forward_batch.extend_prefix_lens_cpu)", "            use_ragged = (", "                not get_exec().kernel.flashinfer_mla_disable_ragged", "                and extend_no_prefix", "                # Captured prefill (tc_piecewise or breakable) must use paged", "                # prefill: it stays compatible with prefix cache, and the ragged", "                # wrapper rejects the absorbed-MLA head dims (qk=576, vo=512).", "                and not is_in_tc_piecewise_cuda_graph()", "                and not is_in_breakable_cuda_graph()", "            )"]}
+        ],
+        "fileSha256": "1d1152d51192ea6173d061611d272dedcab8b3926b7e863a6760463b3dfc2f02"
+      },
+      "capacity": {
+        "path": "python/sglang/srt/mem_cache/kv_cache_configurator.py",
+        "segments": [
+          {"start": 411, "lines": ["class KVCacheConfigurator:", "    device: str", "    gpu_id: int", "    # Capture draft placement at construction; the configurator outlives the scope.", "    attn_dp_size: int", "    pp_size: int", "    pp_group: Any", "    model: Any", "    model_config: ModelConfig", "    server_args: ServerArgs", "    kv_cache_dtype: torch.dtype", "    model_dtype: torch.dtype", "    page_size: int", "    sliding_window_size: Optional[int]", "    spec_algorithm: SpeculativeAlgorithm", "    is_draft_worker: bool", "    post_capture_kv_active: bool", "    spec_aux_config: SpecAuxHiddenStateConfig", "    is_hybrid_swa: bool", "    is_hybrid_swa_compress: bool"]},
+          {"start": 615, "lines": ["            assert self.memory_pool_config is not None, (", "                \"Draft worker requires memory_pool_config\"", "            )", "            config = self.memory_pool_config", "        else:", "            config = self._resolve_memory_pool_config(pre_model_load_memory)", "", "        sizes = self._derive_pool_sizes(config=config)", "", "        pools = self._init_pools(", "            sizes=sizes,", "            req_to_token_pool=self.req_to_token_pool,", "            token_to_kv_pool_allocator=self.token_to_kv_pool_allocator,"]}
+        ],
+        "fileSha256": "ca9b5f901fc9a749fac9b8ba38516a1a235a76d82817daa56002afeb8b12ecf5"
+      },
+      "decoder": {
+        "path": "python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 1313, "lines": ["            and self.pp_group.is_last_rank", "            and self.layers_to_capture is not None", "            and capture_mode is not None", "            and capture_mode.need_capture()", "        )", "        if capture_aux:", "            dspark_aux_hidden_states = AuxHiddenStateList()", "", "            def capture_output(value, *, owned=False):", "                if value.shape[0] != 0:", "                    dspark_aux_hidden_states.capture(value, owned=owned)", "", "        for i in range(self.start_layer, self.end_layer):", "            with get_global_expert_distribution_recorder().with_current_layer(i):", "                layer = self.layers[i]", "                hidden_states = layer(", "                    hidden_states=hidden_states,", "                    positions=positions,", "                    forward_batch=forward_batch,", "                    zero_allocator=zero_allocator,", "                    capture_output=capture_output", "                    if capture_aux", "                    and i > self.start_layer", "                    and (i - 1 in self.layers_to_capture)", "                    else None,"]}
+        ],
+        "fileSha256": "0c4487c98c495fa5771526460fc7aaae2ede0a4eb6b3be1dd7053e299daf5916"
+      },
+      "embedding": {
+        "path": "python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 1276, "lines": ["    def forward(", "        self,", "        input_ids: Optional[torch.Tensor],", "        positions: torch.Tensor,", "        forward_batch: Optional[ForwardBatch] = None,", "        input_embeds: Optional[torch.Tensor] = None,", "        pp_proxy_tensors: Optional[PPProxyTensors] = None,", "    ) -> Union[torch.Tensor, PPProxyTensors]:", "        if self.pp_group.is_first_rank:", "            if input_embeds is None:", "                hidden_states = self.word_embeddings(input_ids)", "            else:", "                hidden_states = input_embeds", "            residual_batch.start(forward_batch)"]}
+        ],
+        "fileSha256": "0c4487c98c495fa5771526460fc7aaae2ede0a4eb6b3be1dd7053e299daf5916"
+      },
+      "head": {
+        "path": "python/sglang/srt/models/bailing_moe_v3.py",
+        "segments": [
+          {"start": 1342, "lines": ["        else:", "            hidden_states = residual_batch.complete_output(hidden_states, forward_batch)", "            if not forward_batch.forward_mode.is_idle():", "                hidden_states = residual_batch.final_norm(", "                    hidden_states,", "                    forward_batch,", "                    self.norm,", "                    capture=capture_output", "                    if capture_aux and self.end_layer - 1 in self.layers_to_capture", "                    else None,", "                )", "            if capture_aux and len(dspark_aux_hidden_states) > 0:"]},
+          {"start": 1739, "lines": ["        hidden_states = self.model(", "            input_ids=input_ids,", "            positions=positions,", "            input_embeds=input_embeds,", "            forward_batch=forward_batch,", "            pp_proxy_tensors=pp_proxy_tensors,", "        )", "        if self.pp_group.is_last_rank:", "            aux_hidden_states = None", "            if self.capture_aux_hidden_states and isinstance(hidden_states, tuple):", "                hidden_states, aux_hidden_states = hidden_states", "            return self.logits_processor(", "                input_ids,", "                # keep hidden_states in bf16 so the lm_head matmul runs in bf16", "                # (logits are cast to fp32 inside the logits processor)", "                hidden_states,", "                self.lm_head,", "                forward_batch,", "                aux_hidden_states=aux_hidden_states,"]}
+        ],
+        "fileSha256": "0c4487c98c495fa5771526460fc7aaae2ede0a4eb6b3be1dd7053e299daf5916"
+      },
+      "request_init": {
+        "path": "python/sglang/srt/mem_cache/memory_pool.py",
+        "segments": [
+          {"start": 500, "lines": ["        self.size = size", "        # +1 padding row at index 0: cuda-graph padded batches default", "        # req_pool_indices to 0, so dummy reads/writes land here harmlessly.", "        self._alloc_size = size + 1", "        self.device = device", "        with memory_saver_adapter.region(GPU_MEMORY_TYPE_KV_CACHE):", "            self.req_to_token = torch.zeros(", "                (self._alloc_size, row_width), dtype=torch.int32, device=device", "            )", "        self.free_slots = list(range(1, self._alloc_size))", "        self.req_generation = torch.zeros(self._alloc_size, dtype=torch.int64)"]}
+        ],
+        "fileSha256": "4e21fa5fd06be889748476d70d39e94ee4adf2cac8e8bf3907aae635b3ca3c75"
+      },
+      "state_init": {
+        "path": "python/sglang/srt/mem_cache/memory_pool.py",
+        "segments": [
+          {"start": 844, "lines": ["                conv_state = [", "                    torch.zeros(", "                        size=(num_mamba_layers, size + 1) + conv_shape,", "                        dtype=conv_dtype,", "                        device=device,", "                    )", "                    for conv_shape in conv_state_shape", "                ]", ""]},
+          {"start": 870, "lines": ["", "                temporal_state = torch.zeros(", "                    size=(num_mamba_layers, size + 1) + temporal_state_shape,", "                    dtype=ssm_dtype,", "                    device=device,", "                )"]}
+        ],
+        "fileSha256": "4e21fa5fd06be889748476d70d39e94ee4adf2cac8e8bf3907aae635b3ca3c75"
+      },
+      "mla_init": {
+        "path": "python/sglang/srt/mem_cache/memory_pool.py",
+        "segments": [
+          {"start": 5194, "lines": ["                self.kv_buffer = [", "                    torch.zeros(", "                        (self.layer_buffer_rows(i), 1, self.kv_cache_dim),", "                        dtype=self.store_dtype,", "                        device=self.device,", "                    )", "                    for i in range(self.layer_num)", "                ]"]}
+        ],
+        "fileSha256": "4e21fa5fd06be889748476d70d39e94ee4adf2cac8e8bf3907aae635b3ca3c75"
+      },
+      "pages_init": {
+        "path": "python/sglang/srt/mem_cache/allocator/paged.py",
+        "segments": [
+          {"start": 436, "lines": ["    def clear(self):", "        # The padded slot 0 is used for writing dummy outputs from padded tokens.", "        self.free_pages = torch.arange(", "            1, self.num_pages + 1, dtype=torch.int64, device=self.device", "        )", "        self.free_group = None", "        self.free_page_ids_group = []"]}
+        ],
+        "fileSha256": "06f261a8ee2c192ddc71904a97b6a24b2117fd9ecbf0374b289396e731ee8873"
+      },
+      "radix": {
+        "path": "python/sglang/srt/mem_cache/unified_cache/unified_tree_core.py",
+        "segments": [
+          {"start": 1046, "lines": ["        validators = self._create_match_validators(", "            params, match_device_only=not separate_device_match", "        )", "        device_validators = (", "            self._create_match_validators(params, match_device_only=True)", "            if separate_device_match", "            else validators", "        )", "", "        def _all_valid(validators, node):", "            return all([validator(node) for validator in validators])", "", "        def _update_best_if_valid(node):", "            nonlocal best_match_node", "            nonlocal best_match_device_value_len, best_match_device_node", "            matched = _all_valid(validators, node)", "            if matched:", "                best_match_node = node", "", "            if not separate_device_match:", "                if matched:", "                    best_match_device_value_len = len(value)", "                    best_match_device_node = node", "                return", "            if _all_valid(device_validators, node):", "                best_match_device_value_len = len(value)", "                best_match_device_node = node", ""]}
+        ],
+        "fileSha256": "58ba8525b5dde3b3524511cc4394c51b993d2f3bb0946e876a30264efbbfc3c1"
+      },
+      "request": {
+        "path": "python/sglang/srt/managers/schedule_batch.py",
+        "segments": [
+          {"start": 823, "lines": ["        input_ids = [r.get_fill_ids()[r.prefix_len :] for r in reqs]", "        extend_num_tokens = sum(len(ids) for ids in input_ids)", "        seq_lens = [r.extend_end for r in reqs]", "        orig_seq_lens = [max(r.extend_end, len(r.origin_input_ids)) for r in reqs]", "        prefix_lens = [r.prefix_len for r in reqs]", "        extend_lens = [r.extend_len for r in reqs]", "        extend_logprob_start_lens = [", "            compute_extend_logprob_start_len(", "                logprob_start_len=r.logprob_start_len,", "                prefix_len=prefix_lens[i],", "                extend_len=extend_lens[i],", "                full_untruncated_fill_len=len(r.full_untruncated_fill_ids),", "            )"]}
+        ],
+        "fileSha256": "d6564a00f5ab678f84ecc8cd67d87dd8ff9c36b5f274c1d8f5f8e170b871fd64"
+      },
+      "pages_alloc": {
+        "path": "python/sglang/kernels/ops/memory/allocator.py",
+        "segments": [
+          {"start": 140, "lines": ["    pre_lens = tl.load(pre_lens_ptr + load_offset, mask=load_offset <= pid, other=0)", "    extend_lens = seq_lens - pre_lens", "    num_new_pages = (seq_lens + page_size - 1) // page_size - (", "        pre_lens + page_size - 1", "    ) // page_size", "    for block_start in range(BLOCK_BS, pid + 1, BLOCK_BS):", "        load_offset = block_start + tl.arange(0, BLOCK_BS)", "        seq_lens = tl.load(seq_lens_ptr + load_offset, mask=load_offset <= pid, other=0)", "        pre_lens = tl.load(pre_lens_ptr + load_offset, mask=load_offset <= pid, other=0)", "        extend_lens += seq_lens - pre_lens", "        num_new_pages += (seq_lens + page_size - 1) // page_size - ("]},
+          {"start": 201, "lines": ["            page_start * page_size + offset % page_size,", "            mask=mask,", "        )", "    if pre_len + num_part1 + num_part2 == seq_len:", "        return", "", "    # Part 3: fill the new partial page", "    num_part3 = seq_len - seq_len // page_size * page_size", "    start_loc = tl.load(", "        free_page_ptr + new_page_start_loc + num_page_start_loc_self - 1", "    )", "    tl.store(", "        out_indices + output_start_loc + num_part1 + num_part2 + offset_one_page,", "        start_loc * page_size + offset_one_page,", "        mask=offset_one_page < num_part3,", "    )"]}
+        ],
+        "fileSha256": "6751c6b1a1fc79afa39c1da02670940fcb64b99739757bf923895eeb437b3187"
+      },
+      "pages_decode": {
+        "path": "python/sglang/srt/mem_cache/allocator/paged.py",
+        "segments": [
+          {"start": 293, "lines": ["    def alloc_decode(", "        self,", "        seq_lens: torch.Tensor,", "        seq_lens_cpu: torch.Tensor,", "        last_loc: Optional[torch.Tensor],", "        req_to_token_write: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,", "        swa: Optional[Tuple[PagedTokenToKVPoolAllocator, torch.Tensor]] = None,", "    ):", "        \"\"\"req_to_token_write=(req_to_token, req_pool_indices): read last_loc from", "        and write the new slot to req_to_token in the same launch (last_loc unused).", "        swa=(swa_allocator, full_to_swa): also allocate and map the SWA slot.\"\"\"", "        if self.debug_mode:", "            assert torch.all(", "                (last_loc + 2) % self.page_size == seq_lens % self.page_size", "            )", "", "        bs = len(seq_lens)", "        allocators = [self] if swa is None else [self, swa[0]]", "        for a in allocators:", "            if bs > len(a.free_pages):", "                a.merge_and_sort_free()", "", "        num_new_pages = get_num_new_pages(", "            seq_lens=seq_lens_cpu,", "            page_size=self.page_size,", "            decode=True,", "        )", "        if any(num_new_pages > len(a.free_pages) for a in allocators):", "            return None", "", "        out_indices = torch.empty((bs,), dtype=torch.int64, device=self.device)", "        if req_to_token_write is not None:", "            req_to_token, req_pool_indices = req_to_token_write", "            alloc_decode_kernel[(bs,)](", "                seq_lens,", "                None,", "                self.free_pages,", "                out_indices,", "                self.page_size,"]}
+        ],
+        "fileSha256": "06f261a8ee2c192ddc71904a97b6a24b2117fd9ecbf0374b289396e731ee8873"
+      },
+      "map": {
+        "path": "python/sglang/kernels/ops/memory/common.py",
+        "segments": [
+          {"start": 24, "lines": ["    seq_len = tl.load(seq_lens + pid)", "    prefix_tensor = tl.load(prefix_tensors + pid).to(tl.pointer_type(tl.int64))", "", "    # write prefix", "    num_loop = tl.cdiv(pre_len, BLOCK_SIZE)", "    for i in range(num_loop):", "        offset = tl.arange(0, BLOCK_SIZE) + i * BLOCK_SIZE", "        mask = offset < pre_len", "        value = tl.load(prefix_tensor + offset, mask=mask)", "        tl.store(", "            req_to_token_ptr + req_pool_index * req_to_token_ptr_stride + offset,", "            value,", "            mask=mask,", "        )", ""]},
+          {"start": 46, "lines": ["        offset = tl.arange(0, BLOCK_SIZE) + i * BLOCK_SIZE", "        mask = offset < (seq_len - pre_len)", "        value = tl.load(out_cache_loc + cumsum_start + offset, mask=mask)", "        tl.store(", "            req_to_token_ptr", "            + req_pool_index * req_to_token_ptr_stride", "            + offset", "            + pre_len,", "            value,", "            mask=mask,", "        )", "", ""]}
+        ],
+        "fileSha256": "3af9a6f1558d8d7bb542dfae8ff809ffaae9c2f70d12a15ea5f80931a14b826e"
+      },
+      "state_alloc": {
+        "path": "python/sglang/srt/mem_cache/allocator/mamba.py",
+        "segments": [
+          {"start": 76, "lines": ["            if slot is not None:", "                return slot", "        return self._do_alloc(need_size)", "", "    def _do_alloc(self, need_size: int) -> Optional[torch.Tensor]:", "        if need_size > len(self.free_slots):", "            return None", "        select_index = self.free_slots[:need_size]", "        self.free_slots = self.free_slots[need_size:]", "        return select_index"]},
+          {"start": 93, "lines": ["    def clear(self):", "        # Slot 0 is reserved as a dummy write target for padded tokens.", "        self.free_slots = torch.arange(", "            1, self.size + 1, dtype=torch.int64, device=self.device", "        )"]}
+        ],
+        "fileSha256": "0ac07958455ad2b62e56d2bc1be3e09f6b76dac44c9d8557f8e48fd38b66a148"
+      },
+      "state_map": {
+        "path": "python/sglang/srt/mem_cache/kv/state_storage.py",
+        "segments": [
+          {"start": 182, "lines": ["        # Device rows: indexing a device tensor with a Python list syncs the host.", "        row_ids = async_h2d(rows, dtype=torch.int64, device=table.device)", "        mamba_index_tensor = (", "            mids", "            if mids is not None and len(needing) == len(reqs)", "            else torch.stack([req.kv.mamba_pool_idx for req in reqs])", "        ).to(dtype=torch.int32)", "        table.req_index_to_mamba_index_mapping[row_ids] = mamba_index_tensor", "        if tracking:"]}
+        ],
+        "fileSha256": "7173799cbc58c0f6c9d0fdf191d961aa88ebc4b3e7a8cf3841c64c0cdb15ba59"
+      },
+      "cow": {
+        "path": "python/sglang/srt/model_executor/model_runner.py",
+        "segments": [
+          {"start": 2153, "lines": ["            forward_batch.mamba_cow_src_indices is not None", "            and len(forward_batch.mamba_cow_src_indices) > 0", "        ):", "            state = self.token_to_kv_pool_allocator.state", "            if state.ckpt_pool is not None:", "                # int8 checkpoints: dequantize src int8 ckpt slot into the active bf16 dst.", "                state.ckpt_pool.load_to_active(", "                    state.pool,", "                    forward_batch.mamba_cow_src_indices,", "                    forward_batch.mamba_cow_dst_indices,", "                )", "            else:", "                # mamba_pool is a pure PHYSICAL store; translate both COW slot ids.", "                state_ids = self.runner_ids.state_ids(pool.state_sub_pool)", "                # The copy reads every state layer of the source slot.", "                self.token_to_kv_pool.layer_router.wait_for_part(STATE_PART)", "                state.copy(", "                    state_ids.ids(forward_batch.mamba_cow_src_indices),", "                    state_ids.ids(forward_batch.mamba_cow_dst_indices),", "                )", "        own_state = self.token_to_kv_pool_allocator.state.own_state"]}
+        ],
+        "fileSha256": "1ce6e5ecd5f0502476b70663a13a0922e1450d811c3a6a3cdf33e166b4605d2c"
+      },
+      "csr": {
+        "path": "python/sglang/srt/layers/attention/flashinfer_mla_backend.py",
+        "segments": [
+          {"start": 1111, "lines": ["            assert len(seq_lens) == len(req_pool_indices)", "            kv_indptr[1 : bs + 1] = torch.cumsum(paged_kernel_lens, dim=0)", "            kv_indptr = kv_indptr[: bs + 1]", "            kv_indices = torch.empty(", "                paged_kernel_lens_sum,", "                dtype=torch.int32,", "                device=req_pool_indices.device,", "            )", "            self.attn_backend.runner_ids.pack_read_stream(", "                plan,", "                req_pool_indices=req_pool_indices,", "                seq_lens=paged_kernel_lens,", "                indptr=kv_indptr,", "                out=kv_indices,", "            )", "            qo_indptr[1 : bs + 1] = torch.cumsum(seq_lens - prefix_lens, dim=0)", "            qo_indptr = qo_indptr[: bs + 1]"]}
+        ],
+        "fileSha256": "1d1152d51192ea6173d061611d272dedcab8b3926b7e863a6760463b3dfc2f02"
+      },
+      "csr_decode": {
+        "path": "python/sglang/srt/layers/attention/flashinfer_mla_backend.py",
+        "segments": [
+          {"start": 939, "lines": ["        if spec_info is None or not spec_info.is_draft_input():", "            kv_indptr[1 : bs + 1] = torch.cumsum(paged_kernel_lens, dim=0)", "            kv_indptr = kv_indptr[: bs + 1]", "            # On replay `kv_indices` IS the capture-stable buffer the captured", "            # wrapper reads -- never rebind it. The builder fills only the", "            # [:paged_kernel_lens_sum] prefix; the stale tail is unread.", "            kv_indices = (", "                torch.empty(paged_kernel_lens_sum, dtype=torch.int32, device=\"cuda\")", "                if not init_metadata_replay", "                else fast_decode_kwargs[\"kv_indices\"]", "            )", "            runner_ids = self.attn_backend.runner_ids", "            is_translated = runner_ids.pack_read_stream(", "                plan,", "                req_pool_indices=req_pool_indices,", "                seq_lens=paged_kernel_lens,", "                indptr=kv_indptr,", "                out=kv_indices,", "            )", "", "            # The stream above is deliberately VIRTUAL under DCP."]}
+        ],
+        "fileSha256": "1d1152d51192ea6173d061611d272dedcab8b3926b7e863a6760463b3dfc2f02"
+      },
+      "mla_write": {
+        "path": "python/sglang/srt/mem_cache/memory_pool.py",
+        "segments": [
+          {"start": 5400, "lines": ["", "    def set_mla_kv_buffer(", "        self,", "        layer: RadixAttention,", "        loc_info,", "        cache_k_nope: torch.Tensor,", "        cache_k_rope: torch.Tensor,", "        layer_id_override: Optional[int] = None,", "    ):", "        loc, _, _ = unwrap_write_loc(loc_info)", "        self._check_physical_write_loc(loc_info, \"set_mla_kv_buffer (MLA)\")", "        # loc is widened under DCP unless the pool declares it resolved.", "        maybe_detect_oob(", "            loc,", "            0,", "            (self.size + self.page_size) * self._write_loc_dcp_span,", "            \"set_mla_kv_buffer (MLA)\",", "        )", "        layer_id = (", "            layer_id_override if layer_id_override is not None else layer.layer_id", "        )", "        self._write_mla_kv_buffer(", "            self.kv_buffer[layer_id - self.start_layer],", "            loc,", "            cache_k_nope,", "            cache_k_rope,", "        )", "", "    def set_mla_kv_buffer_prefix_valid(", "        self,"]}
+        ],
+        "fileSha256": "4e21fa5fd06be889748476d70d39e94ee4adf2cac8e8bf3907aae635b3ca3c75"
+      },
+      "mla_read": {
+        "path": "python/sglang/srt/layers/attention/flashinfer_mla_backend.py",
+        "segments": [
+          {"start": 785, "lines": ["            # mla paged prefill", "            if (", "                forward_batch.attn_dcp_metadata is not None", "                and forward_batch.attn_dcp_metadata.dcp_kv_buffer is not None", "            ):", "                k_buf = forward_batch.attn_dcp_metadata.dcp_kv_buffer.to(q.dtype)", "            else:", "                k_buf = self.kv_layers.read(layer.layer_id).key().to(q.dtype)", "            if q_rope is None:", "                qall = q.view(-1, layer.tp_q_head_num, layer.head_dim)", "                q, q_rope = (", "                    qall[:, :, : layer.v_head_dim],", "                    qall[:, :, layer.v_head_dim :],", "                )", "            o = q.new_empty(q.shape)", "            o = prefill_wrapper_paged.run(", "                q,", "                q_rope,", "                k_buf[:, :, : layer.v_head_dim],", "                k_buf[:, :, layer.v_head_dim :],", "                out=o,", "            )", ""]}
+        ],
+        "fileSha256": "1d1152d51192ea6173d061611d272dedcab8b3926b7e863a6760463b3dfc2f02"
+      },
+      "mla_decode": {
+        "path": "python/sglang/srt/layers/attention/flashinfer_mla_backend.py",
+        "segments": [
+          {"start": 852, "lines": ["", "        k_buffer = self.kv_layers.read(layer.layer_id).key().to(q.dtype)", "", "        o = q_nope.new_empty(q_nope.shape)", "        # for decode and dcp_world_size > 1, lse should be returned to compute final attn_out", "        # Direct call to run without the wrapper", "        o = decode_wrapper.run(", "            q_nope,", "            q_rope,", "            k_buffer[:, :, : layer.v_head_dim],", "            k_buffer[:, :, layer.v_head_dim :],", "            out=o,", "            # for decode forward_batch, each dcp rank computes total q and partial kv, thus, we need to return_lse for online softmax to get final attn_output"]}
+        ],
+        "fileSha256": "1d1152d51192ea6173d061611d272dedcab8b3926b7e863a6760463b3dfc2f02"
+      },
+      "conv_extend": {
+        "path": "python/sglang/srt/layers/attention/linear/kda_backend.py",
+        "segments": [
+          {"start": 1073, "lines": ["            layer.conv_weights,", "            layer.bias,", "            activation=\"silu\",", "            conv_states=conv_states,", "            has_initial_state=forward_batch.extend_prefix_lens > 0,", "            cache_indices=cache_indices,", "            query_start_loc=self.forward_metadata.query_start_loc,", "            seq_lens_cpu=forward_batch.extend_seq_lens_cpu,", "            output_split_size=split_size,", "        )", "        if split_size:", "            return conv_output.unbind(0)", "        return conv_output.transpose(0, 1).split("]}
+        ],
+        "fileSha256": "dab6c9e36f922953e4e1654af199c8bd69c16bd88f32930c80fcd11f46054211"
+      },
+      "conv_decode": {
+        "path": "python/sglang/srt/layers/attention/linear/kda_backend.py",
+        "segments": [
+          {"start": 988, "lines": ["        qkv = causal_conv1d_update(", "            mixed_qkv,", "            conv_states.transpose(-1, -2),", "            layer.conv_weights,", "            layer.bias,", "            activation=\"silu\",", "            conv_state_indices=cache_indices,", "        )", "", "        # The packed kernel assumes one token per request."]}
+        ],
+        "fileSha256": "dab6c9e36f922953e4e1654af199c8bd69c16bd88f32930c80fcd11f46054211"
+      },
+      "state_extend": {
+        "path": "python/sglang/kernels/ops/attention/fla/chunk_delta_h.py",
+        "segments": [
+          {"start": 128, "lines": ["    index = tl.load(initial_state_indices + i_n).to(tl.int64)", "    # Padded rows carry the -1 sentinel; the decode kernel guards on it", "    # (fused_recurrent.py), the chunked extend path did not.", "    valid_state = index >= 0", "    h0 = initial_state + index * stride_init_state", "    ht = initial_state + index * stride_init_state", "    if USE_INITIAL_STATE:", "        h0 = h0 + i_h * V * K", "    if INPLACE_UPDATE:", "        ht = ht + i_h * V * K"]},
+          {"start": 311, "lines": ["    # epilogue", "    if INPLACE_UPDATE and valid_state:", "        p_ht = ht + o_v[:, None] * K + o_k1[None, :]", "        tl.store(p_ht, b_h1.to(p_ht.dtype.element_ty), mask=m_h1)", "        if K > 64:", "            p_ht = ht + o_v[:, None] * K + o_k2[None, :]", "            tl.store(p_ht, b_h2.to(p_ht.dtype.element_ty), mask=m_h2)", "        if K > 128:"]}
+        ],
+        "fileSha256": "996157da24f880798911c363327c4c6a49f91bfb53b4f330e2f7322842c3d34c"
+      },
+      "state_decode": {
+        "path": "python/sglang/kernels/ops/attention/fla/fused_recurrent.py",
+        "segments": [
+          {"start": 509, "lines": ["    b_h *= exp(b_g)[None, :]", "    b_v -= tl.sum(b_h * b_k[None, :], 1)", "    b_v *= beta_val", "    b_h += b_v[:, None] * b_k[None, :]", "    b_o = tl.sum(b_h * b_q[None, :], 1)", "    tl.store(p_o, b_o.to(p_o.dtype.element_ty), mask=mask_v)", "", "    p_ht = ht + state_idx * stride_final_state_token", "    p_ht = p_ht + i_hv * V * K + o_v[:, None] * K + o_k[None, :]", "    tl.store(p_ht, b_h.to(p_ht.dtype.element_ty), mask=mask_h)", "", ""]}
+        ],
+        "fileSha256": "d6e3f4532ac0eae82eb865d52a79867b1640d9a82eece09e0d83e9af95349898"
+      },
+      "sample": {
+        "path": "python/sglang/srt/layers/sampler.py",
+        "segments": [
+          {"start": 143, "lines": ["    def forward(", "        self,", "        logits_output: LogitsProcessorOutput,", "        sampling_info: SamplingBatchInfo,", "        return_logprob: bool,", "        top_logprobs_nums: List[int],", "        token_ids_logprobs: List[List[int]],", "        positions: torch.Tensor,", "        *,", "        logprob_logits: Optional[torch.Tensor] = None,", "    ):", "        \"\"\"Run a sampler & compute logprobs and update logits_output accordingly.", "", "        Args:", "            logits_output: The logits from the model forward, adjusted by every", "                stage of `SamplingPipeline` before the sampler"]}
+        ],
+        "fileSha256": "e44bf1f938ee14f7e22572349b4b5963357ce78bc77a95f04871de1af7586013"
+      }
+    }
+  },
+  "walkthrough": {
+    "revision": "49c9d75462ff8b7192c20f117bbd861d4dffd3ad",
+    "entries": {
+      "allocateWeight": {
+        "path": "python/sglang/srt/layers/quantization/unquant.py",
+        "segments": [
+          {"start": 1050, "lines": ["        weight = Parameter(", "            torch.empty(", "                sum(output_partition_sizes),", "                input_size_per_partition,", "                dtype=params_dtype,", "            ),", "            requires_grad=False,", "        )", "        set_weight_attrs(weight, {\"input_dim\": 1, \"output_dim\": 0})", "        layer.register_parameter(\"weight\", weight)", "        set_weight_attrs(weight, extra_weight_attrs)"]}
+        ]
+      },
+      "iterator": {
+        "path": "python/sglang/srt/model_loader/weight_utils.py",
+        "segments": [
+          {"start": 1360, "lines": ["            with safetensors.safe_open(st_file, framework=\"pt\", device=\"cpu\") as f:", "                for name in f.keys():", "                    yield name, f.get_tensor(name)"]}
+        ]
+      },
+      "split": {
+        "path": "python/sglang/srt/models/kimi_linear.py",
+        "segments": [
+          {"start": 544, "lines": ["        if self.no_kda_lora:", "            # Full-rank f/g: everything comes out of one GEMM, no batched", "            # second-stage matmul.", "            fused = (", "                self._fused_qkvbfg_with_beta(hidden_states)", "                if not self.fuse_no_lora_beta", "                else None", "            )", "            if fused is None:", "                fused_states, _ = self.fused_qkvbfg_proj(hidden_states)", "            else:", "                fused_states, beta = fused", "            split_states = torch.split(fused_states, self.split_sizes, dim=-1)", "            if self.fuse_no_lora_beta:", "                qkv, beta, forget_gate, g_proj_states = split_states", "            else:", "                qkv, forget_gate, g_proj_states = split_states", "                if fused is None:", "                    beta = self.b_proj(hidden_states)[0]"]}
+        ]
+      },
+      "outGate": {
+        "path": "python/sglang/srt/models/kimi_linear.py",
+        "segments": [
+          {"start": 616, "lines": ["        core_attn_out = self.attn(", "            forward_batch,", "            mixed_qkv=mixed_qkv,", "            a=forget_gate,", "            b=beta,", "        )", "", "        norm_gate = g_proj_states.unflatten(", "            -1, (-1, self.head_dim)", "        )  # ... (h d) -> ... h d", "        if self._can_fuse_output_quant(forward_batch, core_attn_out, norm_gate):", "            core_attn_out = fused_kda_output_quant(", "                core_attn_out,", "                norm_gate,", "                self.o_norm.weight,", "                self.o_norm.eps,", "            )", "        else:", "            core_attn_out = self.o_norm(core_attn_out, norm_gate)", "            core_attn_out = core_attn_out.squeeze(0).flatten(-2)  # 1 n h d -> n (h d)", "", "        return self.o_proj(core_attn_out)[0]"]}
+        ]
+      },
+      "metadata": {
+        "path": "python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+        "segments": [
+          {"start": 1662, "lines": ["    def init_forward_metadata(self, forward_batch: ForwardBatch):", "        if forward_batch.forward_mode.is_draft_extend_v2():", "            # DRAFT_EXTEND_V2 runs only full-attn layers in the draft model; skip", "            # linear/mamba metadata (it requires query_start_loc).", "            self.full_attn_backend.init_forward_metadata(forward_batch)", "            return", "        for attn_backend in self.attn_backend_list:", "            attn_backend.init_forward_metadata(forward_batch)"]}
+        ]
+      },
+      "extend": {
+        "path": "python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+        "segments": [
+          {"start": 1750, "lines": ["    def forward_extend(", "        self,", "        layer: RadixAttention,", "        forward_batch: ForwardBatch,", "        save_kv_cache: bool = True,", "        q: Optional[torch.Tensor] = None,  # For full attention", "        k: Optional[torch.Tensor] = None,  # For full attention", "        v: Optional[torch.Tensor] = None,  # For full attention", "        mixed_qkv: Optional[torch.Tensor] = None,  # For linear attention", "        a: Optional[torch.Tensor] = None,  # For GDN linear attention", "        b: Optional[torch.Tensor] = None,  # For GDN linear attention", "        **kwargs,", "    ):", "        if self._is_full_attn(layer, kwargs.get(\"layer_id\")):", "            return self.full_attn_backend.forward_extend(", "                q, k, v, layer, forward_batch, save_kv_cache, **kwargs", "            )", "        return self.linear_attn_backend.forward_extend(", "            q=q,", "            k=k,", "            v=v,", "            layer=layer,", "            forward_batch=forward_batch,", "            save_kv_cache=save_kv_cache,", "            mixed_qkv=mixed_qkv,", "            a=a,", "            b=b,", "            **kwargs,", "        )"]}
+        ]
+      },
+      "fp8": {
+        "path": "python/sglang/srt/layers/quantization/fp8.py",
+        "segments": [
+          {"start": 400, "lines": ["            return Fp8LinearMethod(self)", "        elif isinstance(layer, FusedMoE):", "            if is_layer_skipped(", "                prefix, self.ignored_layers, fused_mapping=self.packed_modules_mapping", "            ):", "                return UnquantizedFusedMoEMethod(layer.use_flashinfer_trtllm_moe)"]}
+        ]
+      },
+      "scheme": {
+        "path": "python/sglang/srt/layers/quantization/compressed_tensors/compressed_tensors.py",
+        "segments": [
+          {"start": 223, "lines": ["    def get_quant_method(", "        self,", "        layer: torch.nn.Module,", "        prefix: str,", "    ) -> Optional[QuantizeMethodBase]:", "        from sglang.srt.layers.linear import LinearBase", "", "        if isinstance(layer, LinearBase):", "            # If linear_fp8_config is set, use FP8 for linear layers", "            # This allows mixed quantization: experts with int4, linear layers with fp8", "            if self.linear_fp8_config is not None:", "                return Fp8LinearMethod(self.linear_fp8_config)", "            scheme = self.get_linear_scheme(layer=layer, layer_name=prefix)", "            if scheme is None:", "                return UnquantizedLinearMethod()", "            layer.scheme = scheme", "            return CompressedTensorsLinearMethod(self)"]}
+        ]
+      }
+    }
+  }
+}

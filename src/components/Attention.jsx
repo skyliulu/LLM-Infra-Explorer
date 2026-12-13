@@ -9,6 +9,7 @@ import { MathFormula } from './linear-attention/MathFormula';
 import { VectorPlane } from './RoPE.jsx';
 import {Formula,Matrix,VectorCells} from './attention/AttentionPrimitives';
 import SGLangKnowledgeGroup from './attention/SGLangKnowledgeGroup';
+import AttentionHistory from './attention/AttentionHistory';
 import { format, pairTex, vectorTex } from './rope/model';
 import { ATTENTION_DEFAULTS, FORMULAS, deriveAttentionModel, deriveKeyInspection, deriveProjectionInspection, deriveScalingComparison, deriveVarianceExplanation } from './attention/model';
 import './attention/attention.css';
@@ -103,7 +104,7 @@ export const i18n = {
     positionBridge: 'RoPE 的旋转、相对位置和多频率已移到下一章；这里保留它在 Q/K 投影之后、点积之前的位置。',
     fixture: '固定样例：4 个 token、隐藏维度 4、2 个头，每头 Q/K/V 维度 2。所有数值由矩阵计算产生；文本标签不代表真实分词或语义预测。',
     shift: '所有 token 的位置一起后移', shiftNote: '保持原始内容不变时，共同平移会改变旋转后的 Q/K 坐标，却不改变相对位置、权重和最终输出。',
-    source: '来源与实验范围', transformerPaper: 'Attention Is All You Need · §3.2', ropePaper: 'RoFormer · §3.2–3.4', scope: '本章展示标准点积多头自注意力及可选的 RoPE，使用确定性小矩阵；不模拟训练、真实模型质量、内核性能或完整 Transformer 层。RoPE 的长上下文缩放与多模态变体留待相应章节。',
+    source: '来源与实验范围', transformerPaper: 'Attention Is All You Need · §3.2', ropePaper: 'RoFormer · §3.2–3.4', scope: '本章用确定性小矩阵展示标准多头自注意力、RoPE、MLA 的等价重排和 KDA 递推；不模拟训练、真实模型质量、内核性能或完整 Transformer 层。RoPE 的长上下文缩放与多模态变体留待相应章节。',
     backWhole: '回到 Attention 全貌', permitted: '可见', unavailable: '不可见',
   },
   en: {
@@ -334,6 +335,7 @@ export default function Attention() {
         <p className="attn-caption">{t('outputNote')}</p><p className="attn-note">{t('positionBridge')}</p>
       </div></section>
       </SGLangKnowledgeGroup>
+<AttentionHistory/>
 <PracticeBridge chapter="attention"/>
       <section className="attn-section attn-sources"><h2 data-section-anchor="attention-sources">{t('source')}</h2><div><a href="https://arxiv.org/html/1706.03762v7#S3.SS2" target="_blank" rel="noreferrer">{t('transformerPaper')}</a><a href="https://arxiv.org/html/2104.09864v5#S3" target="_blank" rel="noreferrer">{t('ropePaper')}</a></div><p>{t('scope')}</p><button className="attn-link" type="button" onClick={() => jumpTo('attention-workbench')}>{t('backWhole')}<ArrowRight size={14}/></button></section>
     </div>

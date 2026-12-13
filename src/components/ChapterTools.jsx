@@ -5,6 +5,7 @@ import {useLanguage} from '../lib/LanguageContext';
 import {createShareHash} from '../lib/experiment-sharing';
 import {getModuleLabel} from '../lib/module-titles';
 import {learningHref} from '../lib/chapter-learning';
+import {outlineHref,resolveOutlineSection} from '../lib/chapter-outlines';
 
 const copy = {
   en: {before:'Helpful foundations',continue:'Continue learning',branches:'Related branches',jump:'On this page', top:'Overview', share:'Share setup', copy:'Copy link', copied:'Copied', manual:'Select the link and copy it', close:'Close', related:'Explore next', note:'Settings kept · playback restarts on return', retention:'Configuration is kept while navigating this page. Use a share link to save it across reloads.', hint:'Shares this chapter, section and primary settings. Playback and inspector selections are not included.', link:'Share link'},
@@ -47,6 +48,8 @@ export default function ChapterTools({chapter, session}) {
     return()=>{document.removeEventListener('keydown',close);document.removeEventListener('pointerdown',outside);};
   },[share]);
   const pendingTarget = useRef(new URLSearchParams(location.hash.split('?')[1]).get('section'));
+  // A focused work page has a route-owned location, independent of scroll timing.
+  const selectedSection=chapter.outline?resolveOutlineSection(chapter.outline,new URLSearchParams(location.hash.split('?')[1]).get('section')):section;
 
   useEffect(() => {
     const content = document.querySelector('[data-chapter]');
@@ -56,7 +59,7 @@ export default function ChapterTools({chapter, session}) {
     const trackScroll = () => {
       const headings = headingsIn(content);
       let current = '';
-      for(const el of headings){if(el.getBoundingClientRect().top<=100)current=el.dataset.sectionAnchor;}
+      for(const el of headings){if(el.getBoundingClientRect().top<=100&&(!chapter.outline||chapter.outline.some(item=>item.id===el.dataset.sectionAnchor)))current=el.dataset.sectionAnchor;}
       setSection(current);
     };
     const onScroll=()=>{cancelAnimationFrame(scrollFrame);scrollFrame=requestAnimationFrame(trackScroll);};
@@ -64,7 +67,7 @@ export default function ChapterTools({chapter, session}) {
     window.addEventListener('resize',onScroll);
     const update = () => {
       const headings = headingsIn(content), seen = new Set();
-      const list = headings.filter(el => {
+      const list = chapter.outline?chapter.outline.map(item=>({id:item.id,label:`${item.number?item.number+' · ':''}${item.label[lang]}`})):headings.filter(el => {
         if (seen.has(el.dataset.sectionAnchor)) return false;
         seen.add(el.dataset.sectionAnchor); return true;
       }).map(el => ({id:el.dataset.sectionAnchor, label:sectionLabel(el)}));
@@ -88,6 +91,11 @@ export default function ChapterTools({chapter, session}) {
   }, [chapter.id, lang]);
 
   const jump = id => {
+    if(chapter.outline){
+      const hash=outlineHref(chapter.id,id);
+      if(location.hash!==hash){location.hash=hash;return;}
+      if(!id){setSection('');window.scrollTo({top:0,behavior:'instant'});document.getElementById('main-content')?.focus({preventScroll:true});return;}
+    }
     setSection(id);
     const content = document.querySelector('[data-chapter]');
     const el = id ? headingsIn(content).find(el => el.dataset.sectionAnchor === id) : content;
@@ -105,14 +113,14 @@ export default function ChapterTools({chapter, session}) {
     {createPortal(<div className="site-breadcrumb">
       <a className="site-chapter-link" href={`#${chapter.id}`} onClick={event=>{event.preventDefault();jump('');}}>{chapter.title}</a>
       <span className="site-breadcrumb-divider" aria-hidden="true">/</span>
-      <select aria-label={t('jump')} title={sections.find(item=>item.id===section)?.label || t('top')} value={section} onChange={event=>jump(event.target.value)}>
-        <option value="">{t('top')}</option>
+      <select aria-label={t('jump')} title={sections.find(item=>item.id===selectedSection)?.label || t('top')} value={selectedSection} onChange={event=>jump(event.target.value)}>
+        {!chapter.outline&&<option value="">{t('top')}</option>}
         {sections.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
       </select>
     </div>,hosts.location)}
     {createPortal(<div ref={root} className="site-share-control">
       <button ref={shareTrigger} className="site-share-button" aria-label={t('share')} title={t('share')} aria-expanded={Boolean(share)} onClick={()=>{
-        setShare(share?'':location.href.split('#')[0]+createShareHash(chapter.id,session.values,section));setCopyStatus('copy');
+        setShare(share?'':location.href.split('#')[0]+createShareHash(chapter.id,session.values,selectedSection));setCopyStatus('copy');
       }}><Share2 size={16}/></button>
       {share&&<div className="site-share-popover" role="region" aria-label={t('share')}>
         <div className="site-share-heading"><strong>{t('share')}</strong><button aria-label={t('close')} onClick={()=>{setShare('');shareTrigger.current?.focus();}}>×</button></div>
