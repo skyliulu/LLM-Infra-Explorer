@@ -1,0 +1,40 @@
+
+> ai-infra-viz@0.1.0 check:ling3adaptation
+> node scripts/check-ling3-adaptation.mjs && node scripts/check-ling3-kv-journey.mjs
+
+PASS 95 paired source annotations and 30 call explanations in both languages
+PASS 37 focused readings
+PASS Ling3 overview: 9 lessons and 33 class definitions verified against 49c9d75462ff8b7192c20f117bbd861d4dffd3ad
+PASS Ling3 map, config trace, two fault stops, four ranks, readiness and source cards
+PASS 12 startup stages, 2 fault breakpoints, 7 construction steps across 42 layers, 7 embedded lessons and 62 source targets
+PASS 420 weight placements, 2520 stage bindings, 61 bilingual readings and 33 pinned files checked
+PASS Ling3 adaptation: 2520 layer/mode/TP snapshots; native clamp map, Q/fused rows, history write order, EP ownership and independent sum oracle, backend eligibility/tiles, official quantization metadata and bilingual keys.
+PASS Ling3 outline: nine work pages, bilingual contracts, all legacy anchors plus precision, adaptation map fallback and share restoration.
+PASS Ling3 KV: 828 snapshots, independent page arithmetic, component-valid prefix, COW ownership, per-layer validity, ordered writes, decode tail reuse, bilingual keys, share validation and 31 pinned excerpts.
+PASS parallel flow / modal content: input IDs versus activations, ordered layer carrier, F feedback versus logits, every card and operation resolves explanatory topics, real shapes/axes and an existing pinned source.
+PASS TP4: identical query rows at all 42 layers in both forwards, disjoint heads, local KDA state, replicated MLA records, causal visibility, reduction before advancement and independent projection sum.
+
+> ai-infra-viz@0.1.0 check:attention
+> node scripts/check-attention.mjs && node scripts/check-attention-history.mjs && node scripts/check-attention-review.mjs && node scripts/check-attention-memory.mjs
+
+PASS Attention: 384 complete configurations, scalar/polar/direct-softmax oracles, both heads/WO, masked keys, V-only invariance, geometric projection, common shifts, strict config, legacy routes/shares and 212 bilingual keys.
+PASS attention history: 60 MLA absorption/cache/rotation fixtures; 1728 KDA staged states against transposed compact recurrence; independent hand oracles and bilingual/config coverage.
+PASS 6 nonorthogonal KDA fixtures distinguish decay/update order.
+PASS original excerpts against pinned SGLang 49c9d754
+PASS discussion review: 36 coupled MLA cases, 25 F/G cases, scale/zero/shape boundaries, bilingual copy and LaTeX.
+PASS memory discussion: 64 convolution/Key/read cases; independent batch & closed-form oracles; causality, raw-window rollover, indirect persistence, TP pool shapes, sharing, i18n and math.
+
+> ai-infra-viz@0.1.0 check:modelloading
+> node scripts/check-model-loading.mjs && node scripts/check-pool-lifecycle.mjs
+
+PASS Ling3 loading: 39 files, all 63,783 tensor shapes/dtypes/bytes, 42-layer map, four parameter layouts, fusion regions, EP ownership, failure gates, startup and sharing.
+PASS Ling3 pools: 1668 snapshots; independent shape/precision, page allocation, per-layer history, recurrent/conv update, sampling feedback and exhaustion oracles.
+PASS native pool anatomy: actual fields, axis order, all-pool bilingual purpose/content/writer/failure explanations, live allocator lists.
+PASS pool reasoning/addressing: page-table and flat-map equivalent locs, prefix vs pending suffix, native ID spaces, per-layer storage and alternative/condition coverage.
+
+> ai-infra-viz@0.1.0 check:attention-source
+> node scripts/check-attention-source.mjs $SGLANG_V056
+
+PASS SGLang source: 8 exact pinned excerpts and 22 complete functions; packed F.linear/weight transpose/split across4 fixtures; QKV→RoPE→attention→output caller order.
+PASS IDE: bilingual explanations, complete function choices and valid pinned line ranges.
+PASS compact IDE excerpts: original source/line numbers, explicit gaps and relevant operations.

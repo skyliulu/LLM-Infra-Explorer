@@ -82,7 +82,7 @@ export const i18n={
  servingRows:[
  ['Chat template / ling3 parser','tokenizer、chat_template 先构造输入；reasoning-parser ling3 与 tool-call-parser ling3 再把生成 token 解成 reasoning_content、content、tool_calls。它们不改变 Attention kernel。'],
  ['NEXTN / MTP','发布包有第42层预测参数，普通主模型 loader 会跳过。开启 NEXTN 才构造对应预测路径；verify 需要可提交 / 回滚的状态，不能直接把所有草稿写进活跃 temporal。'],
- ['CUDA Graph','先加载、分配池、准备 metadata，再 warmup / capture。静态 bucket 与本轮请求 slot / loc 必须重新绑定；“权重就绪”不等于所有 rank 与服务已就绪。'],
+ ['预热与就绪 / CUDA Graph','启用 CUDA Graph 时，worker 在准备好池和 backend 后进行图捕获。回放要绑定本轮请求的 slot 和 loc。图捕获与 HTTP 服务预热是两件事，后者还要等 worker 回报和端口监听。'],
  ['Radix / HiCache / Mooncake','混合前缀复用必须同时恢复 MLA 历史和匹配边界的 KDA temporal / conv。官方当前 cookbook 给 Mooncake L3 组合，并明确限制 KDA 的 host L2 eviction；不能只把一个 KV loc 复制回来。']
  ],
  recipeTitle:'H20-3e 的官方起点与验证边界',recipeText:'固定版本 cookbook 提供 4 卡 H20-3e BF16、TP4 的 high-throughput 配方，标记为 unverified。本机没有 H20，因此这里保留这个状态；主图的 EP 布局实验也不等同于这条未指定 EP 的启动配方。',
@@ -90,7 +90,7 @@ export const i18n={
  debugTitle:'带着故障回到适配接口',debugLead:'先预测哪里不一致，再打开线索；每题都能回到本章的对象或基础章节。',
  debugRows:[
  ['KDA 的 B 区域也按1024行切，会怎样？','beta 每头一项，TP4只有8行；等宽切分会把F/G区域错位。先核对融合 offsets 与 load_weights shard_id。','ling-pack'],
- ['MLA 前缀恢复了，但 Decode 像从头开始，是哪里缺了？','同一前缀还需要匹配长度的 KDA temporal 与 conv；KV loc 不编码递推状态。检查 working slot 与 checkpoint 边界。','ling-execution'],
+ ['MLA 前缀恢复了，但 Decode 像从头开始，是哪里缺了？','同一前缀还需要匹配长度的 KDA temporal 与 conv；KV loc 不编码递推状态。检查 working slot 与 checkpoint 边界。','ling-kv'],
  ['DeepEP 已 combine，再 AllReduce 为什么数值放大？','combine 返回完整 routed 输出，shared 也是完整副本；重复求和会重复计数。检查方法返回的 completeness 与 boundary。','ling-moe'],
  ['H20 上强制 FlashInfer KDA Prefill，为什么没有自动降级？','此显式选择构造 SM100-only kernel，初始化直接拒绝。自动选择和显式选择是不同路径；MLA FlashInfer 不受这个同名条件支配。','ling-kernels'],
  ['MXFP4 checkpoint 的 quant_method 还是 fp8，是不是加载错了？','还要读 routed_experts_quant_method、E2M1数据和E8M0 scales，构造对应 MoE method；它本来就是混合发布物。','ling-precision'],
@@ -179,7 +179,7 @@ export const i18n={
  servingRows:[
  ['Chat template / ling3 parser','Tokenizer/chat_template constructs inputs; reasoning-parser ling3 and tool-call-parser ling3 interpret output tokens as reasoning_content, content or tool_calls. They do not change attention kernels.'],
  ['NEXTN / MTP','The package contains layer42 prediction parameters. Ordinary main-model loading skips them; NEXTN builds a separate prediction path. Verification needs commit/rollback state, not unconditional draft writes into active temporal.'],
- ['CUDA Graph','Weights and pools precede metadata preparation and warmup/capture. Static buckets must rebind current slot/loc metadata. Weights-ready does not imply all-rank or HTTP readiness.'],
+ ['Warmup and readiness / CUDA Graph','When enabled, workers capture graphs after setting up pools and attention backends. Replay rebinds the current slot and loc. HTTP warmup is separate and follows worker reports and listener startup.'],
  ['Radix / HiCache / Mooncake','Hybrid prefix reuse restores both MLA history and KDA temporal/conv at the matching boundary. The current cookbook exposes Mooncake L3 and limits KDA host-L2 eviction. Copying one KV loc is insufficient.']
  ],
  recipeTitle:'Official H20-3e starting point and validation boundary',recipeText:'The pinned cookbook has a four-GPU H20-3e BF16 TP4 high-throughput recipe marked unverified. No H20 is attached here, so that status remains. The expert-placement experiment is not the same recipe, which does not specify EP.',
@@ -187,7 +187,7 @@ export const i18n={
  debugTitle:'Diagnose failures at adaptation interfaces',debugLead:'Predict the mismatch before revealing a clue. Each problem returns to an object or foundation.',
  debugRows:[
  ['What if the B region is sharded into1024 rows too?','Beta has one item per head:8 rows at TP4. An equal-width split shifts F/G regions. Check fused offsets and load_weights shard_id.','ling-pack'],
- ['MLA prefix restored, but Decode behaves as if history is missing?','The same boundary also needs KDA temporal/conv. KV locs do not encode recurrent state. Check working slots and checkpoint lengths.','ling-execution'],
+ ['MLA prefix restored, but Decode behaves as if history is missing?','The same boundary also needs KDA temporal/conv. KV locs do not encode recurrent state. Check working slots and checkpoint lengths.','ling-kv'],
  ['Why does another AllReduce after DeepEP combine amplify output?','Combine and the replicated shared branch already return complete values. Repeating the sum double-counts them. Inspect completeness and boundary transport.','ling-moe'],
  ['Why does forced FlashInfer KDA Prefill on H20 fail instead of falling back?','Explicit selection constructs an SM100-only kernel and rejects initialization. Auto and explicit choices differ; MLA FlashInfer has a separate rule.','ling-kernels'],
  ['Why does an MXFP4 checkpoint still declare quant_method=fp8?','Read routed_experts_quant_method, E2M1 weights and E8M0 scales as well. This is a mixed release with a separate MoE method.','ling-precision'],

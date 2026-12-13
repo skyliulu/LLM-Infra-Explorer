@@ -174,6 +174,16 @@ const extra = {
 };
 // These are source landmarks, not nodes in the data-flow diagram.
 const landmarks = {
+  mapping: ['A_log', 'stacked_params_mapping', 'param.weight_loader'],
+  hybrid: ['hybrid_kda_config'],
+  state: ['mamba2_cache_params', 'HybridReqToTokenPool'],
+  backend: ['full_attention_layer_ids', 'linear_attn_backend'],
+  moe: ['BailingMoE.forward', 'output'],
+  kernel: ['kda_lower_bound', 'flashinfer_kda_prefill_default'],
+  precision: ['is_fp4_experts', 'SM90 · CUTLASS / TRT-LLM'],
+  parser: ['Ling3Detector', '__init__'],
+  nextn: ['NEXTN', 'load_weights'],
+  validation: ['EntryClass'],
   config: ['BailingHybridConfig.model_type', '__init__ · use_kda', 'mamba2_cache_params'],
   'config-registry': ['_CONFIG_REGISTRY', 'AutoConfig.register'],
   registration: ['EntryClass', 'tmp.__name__'],
@@ -186,9 +196,7 @@ const landmarks = {
     'no_kda_lora=False · fused_fg_b_proj',
   ],
 };
-const legacy = Object.fromEntries(
-  lessons.entries.filter((x) => x.work === 'ling-architecture').map((x) => [x.id, x]),
-);
+const legacy = Object.fromEntries(lessons.entries.map((x) => [x.id, x]));
 export function guideSource(ref, lang) {
   const [type, key] = ref.split('/');
   const cues = traceCopy[lang].cues;
@@ -207,7 +215,7 @@ export function guideSource(ref, lang) {
     const { path, segments } = legacy[key];
     const content = lessonCopy[lang].lessons[key];
     const stops = content.points.map(([body, line], i) => {
-      const title = landmarks[key][i];
+      const title = landmarks[key]?.[i] ?? content.nodes[i] ?? content.title;
       return [i ? line : 0, title, body, title, body];
     });
     return {

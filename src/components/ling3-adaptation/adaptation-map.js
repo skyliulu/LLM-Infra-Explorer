@@ -235,7 +235,7 @@ export const mapCopy = {
       ],
       'ling-debug': [
         '沿故障回查适配接口',
-        '从分片错位、历史丢失、重复求和和启动阻塞等六个现象，定位最早出错的环节。',
+        '从分片错位、历史丢失、重复求和和启动阻塞等九种现象，定位最早出错的环节。',
       ],
     },
   },
@@ -382,7 +382,7 @@ export const mapCopy = {
       ],
       'ling-debug': [
         'Trace failures to integration points',
-        'Diagnose six failures including misplaced shards, lost state, duplicate reductions and startup stalls.',
+        'Diagnose nine failures including misplaced shards, lost state, duplicate reductions and startup stalls.',
       ],
     },
   },

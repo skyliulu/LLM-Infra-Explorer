@@ -1,0 +1,15 @@
+# Ling3 Adaptation · final review
+
+The primary Chinese Light reading followed the map through every work page and the source footer. The overview identifies what to implement and what SGLang already provides. The startup path distinguishes model_type from architectures, then hands a constructed parameter to the loader. On the ordinary unsharded BF16 path, the projection selects a destination inside each rank. Changing the rank moves the source rows. Changing Q to F retains those rows but moves the destination. The local F slice on rank 2 is [3080,4104). B instead takes [16,24) into [3072,3080).
+
+The next question is what this parameter computes. Following layer 5 into MLA shows local storage index 0. The request trace connects the prefix match to physical data. A hit on MLA alone cannot recover the recurrent history. The expert exercise shows why an output must be completed once. The dispatch and precision pages separate kernel eligibility from weight representation. The serving page distinguishes CUDA graph setup from HTTP warmup. The final exercises point back to the earliest check, including the missing checkpoint case in the KV lesson. Sources and neighboring chapters remain reachable.
+
+## Friction and repairs
+
+The old standalone listing hid the experiment. Source buttons now open the original lines beside the explanation without losing the selection. The two projection axes now have explicit labels. The blocked H20 path previously left executable-looking decode panels visible. After repair both paths are blank and the tile panel is absent until auto is restored. The previous Top8 sample covered too many expert groups. The corrected EP8 branch has four ranks with no selected expert. Prefill and Decode now resolve different source calls. The web module and its view model have distinct filenames to avoid case-insensitive resolution errors.
+
+## Verification
+
+Revisited the integrated pages after repairs in the local Vite application. Inspected Q, F, B, paired original code, layer 5 Decode, the KV and MoE paths, H20 rejection and recovery, MXFP4, the four service cases and the prefix exercise return. The desktop, tablet and phone captures show the layout changes. The 132 measurements in viewports.json are route-level overflow and rendering checks across 11 pages, 3 widths, 2 languages and 2 explicit themes. They do not imply manual testing of every control in every combination. System resolved to Light. The 390 px model-loading rank grid, selected rank inspector and startup worker table fit their containers.
+
+An independent reviewer tested the chapter in Chrome, recomputed all 84 TP and projection placements, and identified the import collision, missing release fixture, expert grouping and misleading branches. The final source check covers 61 distinct bilingual references from 33 SGLang files. The individual checks and production build also passed using an export of tracked files and the existing dependencies. The build log here comes from the Git checkout so the offline builder can read revision metadata. Browser simulations do not validate actual GPU numerical output, latency or a physical Android device.

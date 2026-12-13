@@ -1,4 +1,5 @@
 import './check-ling3-config-trace.mjs';
+import './check-ling3-walkthrough.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {ADAPT_DEFAULTS,DISPATCH_DEFAULTS,MOE_DEFAULTS,LAYERS,LAST,deriveAdaptState,deriveMoe,deriveDispatch,derivePrecision,validAdapt,validMoe,validDispatch,QUANT_REVISIONS} from '../src/components/ling3-adaptation/model.js';
@@ -39,7 +40,13 @@ for(const ep of [2,4,8])for(const backend of ['standard','deepep']){
  const m=deriveMoe({ep,backend,duplicateShared:false});
  assert.equal(m.expected,12.25);assert.equal(m.observed,12.25);
  const ids=m.ranks.flatMap(r=>r.owned.map(e=>e.expert)).sort((a,b)=>a-b);
- assert.deepEqual(ids,[0,64,128,192,256,320,384,448]);
+ const cfg=RELEASE.config;
+ assert.equal(ids.length,cfg.num_experts_per_tok);
+ assert.equal(new Set(ids).size,ids.length);
+ const groups=new Set(ids.map(id=>Math.floor(id/(cfg.num_experts/cfg.n_group))));
+ assert.equal(groups.size,cfg.topk_group);
+ assert.deepEqual([...groups],[0,2,4,6]);
+ if(ep===8)assert.equal(m.ranks.filter(r=>!r.owned.length).length,4);
  for(const r of m.ranks)for(const e of r.owned){assert(e.expert>=r.start&&e.expert<r.end);assert.equal(e.local,e.expert-r.start);}
  // Independent weighted scalar oracle, does not aggregate model-produced rank totals.
  assert.equal(m.routedTotal,[1,2,3,4,5,6,7,8].reduce((s,v)=>s+v,0)/8*2.5);

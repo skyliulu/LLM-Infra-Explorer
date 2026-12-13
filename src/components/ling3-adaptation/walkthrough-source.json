@@ -1,0 +1,200 @@
+{
+  "revision": "49c9d75462ff8b7192c20f117bbd861d4dffd3ad",
+  "entries": {
+    "allocateWeight": {
+      "path": "python/sglang/srt/layers/quantization/unquant.py",
+      "segments": [
+        {
+          "start": 1050,
+          "lines": [
+            "        weight = Parameter(",
+            "            torch.empty(",
+            "                sum(output_partition_sizes),",
+            "                input_size_per_partition,",
+            "                dtype=params_dtype,",
+            "            ),",
+            "            requires_grad=False,",
+            "        )",
+            "        set_weight_attrs(weight, {\"input_dim\": 1, \"output_dim\": 0})",
+            "        layer.register_parameter(\"weight\", weight)",
+            "        set_weight_attrs(weight, extra_weight_attrs)"
+          ]
+        }
+      ]
+    },
+    "iterator": {
+      "path": "python/sglang/srt/model_loader/weight_utils.py",
+      "segments": [
+        {
+          "start": 1360,
+          "lines": [
+            "            with safetensors.safe_open(st_file, framework=\"pt\", device=\"cpu\") as f:",
+            "                for name in f.keys():",
+            "                    yield name, f.get_tensor(name)"
+          ]
+        }
+      ]
+    },
+    "split": {
+      "path": "python/sglang/srt/models/kimi_linear.py",
+      "segments": [
+        {
+          "start": 544,
+          "lines": [
+            "        if self.no_kda_lora:",
+            "            # Full-rank f/g: everything comes out of one GEMM, no batched",
+            "            # second-stage matmul.",
+            "            fused = (",
+            "                self._fused_qkvbfg_with_beta(hidden_states)",
+            "                if not self.fuse_no_lora_beta",
+            "                else None",
+            "            )",
+            "            if fused is None:",
+            "                fused_states, _ = self.fused_qkvbfg_proj(hidden_states)",
+            "            else:",
+            "                fused_states, beta = fused",
+            "            split_states = torch.split(fused_states, self.split_sizes, dim=-1)",
+            "            if self.fuse_no_lora_beta:",
+            "                qkv, beta, forget_gate, g_proj_states = split_states",
+            "            else:",
+            "                qkv, forget_gate, g_proj_states = split_states",
+            "                if fused is None:",
+            "                    beta = self.b_proj(hidden_states)[0]"
+          ]
+        }
+      ]
+    },
+    "outGate": {
+      "path": "python/sglang/srt/models/kimi_linear.py",
+      "segments": [
+        {
+          "start": 616,
+          "lines": [
+            "        core_attn_out = self.attn(",
+            "            forward_batch,",
+            "            mixed_qkv=mixed_qkv,",
+            "            a=forget_gate,",
+            "            b=beta,",
+            "        )",
+            "",
+            "        norm_gate = g_proj_states.unflatten(",
+            "            -1, (-1, self.head_dim)",
+            "        )  # ... (h d) -> ... h d",
+            "        if self._can_fuse_output_quant(forward_batch, core_attn_out, norm_gate):",
+            "            core_attn_out = fused_kda_output_quant(",
+            "                core_attn_out,",
+            "                norm_gate,",
+            "                self.o_norm.weight,",
+            "                self.o_norm.eps,",
+            "            )",
+            "        else:",
+            "            core_attn_out = self.o_norm(core_attn_out, norm_gate)",
+            "            core_attn_out = core_attn_out.squeeze(0).flatten(-2)  # 1 n h d -> n (h d)",
+            "",
+            "        return self.o_proj(core_attn_out)[0]"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "path": "python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+      "segments": [
+        {
+          "start": 1662,
+          "lines": [
+            "    def init_forward_metadata(self, forward_batch: ForwardBatch):",
+            "        if forward_batch.forward_mode.is_draft_extend_v2():",
+            "            # DRAFT_EXTEND_V2 runs only full-attn layers in the draft model; skip",
+            "            # linear/mamba metadata (it requires query_start_loc).",
+            "            self.full_attn_backend.init_forward_metadata(forward_batch)",
+            "            return",
+            "        for attn_backend in self.attn_backend_list:",
+            "            attn_backend.init_forward_metadata(forward_batch)"
+          ]
+        }
+      ]
+    },
+    "extend": {
+      "path": "python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+      "segments": [
+        {
+          "start": 1750,
+          "lines": [
+            "    def forward_extend(",
+            "        self,",
+            "        layer: RadixAttention,",
+            "        forward_batch: ForwardBatch,",
+            "        save_kv_cache: bool = True,",
+            "        q: Optional[torch.Tensor] = None,  # For full attention",
+            "        k: Optional[torch.Tensor] = None,  # For full attention",
+            "        v: Optional[torch.Tensor] = None,  # For full attention",
+            "        mixed_qkv: Optional[torch.Tensor] = None,  # For linear attention",
+            "        a: Optional[torch.Tensor] = None,  # For GDN linear attention",
+            "        b: Optional[torch.Tensor] = None,  # For GDN linear attention",
+            "        **kwargs,",
+            "    ):",
+            "        if self._is_full_attn(layer, kwargs.get(\"layer_id\")):",
+            "            return self.full_attn_backend.forward_extend(",
+            "                q, k, v, layer, forward_batch, save_kv_cache, **kwargs",
+            "            )",
+            "        return self.linear_attn_backend.forward_extend(",
+            "            q=q,",
+            "            k=k,",
+            "            v=v,",
+            "            layer=layer,",
+            "            forward_batch=forward_batch,",
+            "            save_kv_cache=save_kv_cache,",
+            "            mixed_qkv=mixed_qkv,",
+            "            a=a,",
+            "            b=b,",
+            "            **kwargs,",
+            "        )"
+          ]
+        }
+      ]
+    },
+    "fp8": {
+      "path": "python/sglang/srt/layers/quantization/fp8.py",
+      "segments": [
+        {
+          "start": 400,
+          "lines": [
+            "            return Fp8LinearMethod(self)",
+            "        elif isinstance(layer, FusedMoE):",
+            "            if is_layer_skipped(",
+            "                prefix, self.ignored_layers, fused_mapping=self.packed_modules_mapping",
+            "            ):",
+            "                return UnquantizedFusedMoEMethod(layer.use_flashinfer_trtllm_moe)"
+          ]
+        }
+      ]
+    },
+    "scheme": {
+      "path": "python/sglang/srt/layers/quantization/compressed_tensors/compressed_tensors.py",
+      "segments": [
+        {
+          "start": 223,
+          "lines": [
+            "    def get_quant_method(",
+            "        self,",
+            "        layer: torch.nn.Module,",
+            "        prefix: str,",
+            "    ) -> Optional[QuantizeMethodBase]:",
+            "        from sglang.srt.layers.linear import LinearBase",
+            "",
+            "        if isinstance(layer, LinearBase):",
+            "            # If linear_fp8_config is set, use FP8 for linear layers",
+            "            # This allows mixed quantization: experts with int4, linear layers with fp8",
+            "            if self.linear_fp8_config is not None:",
+            "                return Fp8LinearMethod(self.linear_fp8_config)",
+            "            scheme = self.get_linear_scheme(layer=layer, layer_name=prefix)",
+            "            if scheme is None:",
+            "                return UnquantizedLinearMethod()",
+            "            layer.scheme = scheme",
+            "            return CompressedTensorsLinearMethod(self)"
+          ]
+        }
+      ]
+    }
+  }
+}

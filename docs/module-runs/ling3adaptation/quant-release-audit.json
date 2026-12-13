@@ -1,0 +1,104 @@
+{
+  "Ling-3.0-flash-fp8": {
+    "revision": "88d48c5a46e1b2f609144e83d95b8ac47528b12e",
+    "quantization_config": {
+      "activation_scheme": "dynamic",
+      "fmt": "e4m3",
+      "quant_method": "fp8",
+      "modules_to_not_convert": [
+        "q_a_proj",
+        "q_b_proj",
+        "fused_qkv_a_proj_with_mqa",
+        "kv_a_proj_with_mqa",
+        "kv_b_proj",
+        "lm_head",
+        "word_embeddings",
+        "b_proj",
+        "mlp.gate",
+        "5.attention.g_proj",
+        "11.attention.g_proj",
+        "17.attention.g_proj",
+        "23.attention.g_proj",
+        "29.attention.g_proj",
+        "35.attention.g_proj",
+        "41.attention.g_proj",
+        "42.attention.g_proj"
+      ],
+      "weight_block_size": [
+        128,
+        128
+      ]
+    },
+    "torch_dtype": "bfloat16"
+  },
+  "Ling-3.0-flash-int4": {
+    "revision": "7a27e9eb8179b2c2eb71eb214f0dab14ec6a63f2",
+    "quantization_config": {
+      "quant_method": "compressed-tensors",
+      "format": "pack-quantized",
+      "config_groups": {
+        "group_0": {
+          "targets": [
+            "Linear"
+          ],
+          "weights": {
+            "num_bits": 4,
+            "type": "int",
+            "symmetric": true,
+            "strategy": "group",
+            "dynamic": false,
+            "observer": "minmax",
+            "group_size": 32
+          }
+        }
+      },
+      "ignore": [
+        "re:.*lm_head.*",
+        "re:.*self_attn.*",
+        "re:.*attention.*",
+        "re:.*(mlp|shared_experts)\\.(gate|up|gate_up|down|eh)_proj.*",
+        "re:.*layers\\.\\d+\\.(gate|up|gate_up|down|eh)_proj.*"
+      ],
+      "quantization_status": "compressed"
+    },
+    "torch_dtype": "bfloat16"
+  },
+  "Ling-3.0-flash-fp4": {
+    "revision": "3bae1cf4011b48475b2cc038fff283af49053ebc",
+    "quantization_config": {
+      "activation_scheme": "dynamic",
+      "fmt": "e4m3",
+      "modules_to_not_convert": [
+        "q_a_proj",
+        "q_b_proj",
+        "fused_qkv_a_proj_with_mqa",
+        "kv_a_proj_with_mqa",
+        "kv_b_proj",
+        "lm_head",
+        "word_embeddings",
+        "b_proj",
+        "mlp.gate",
+        "5.attention.g_proj",
+        "11.attention.g_proj",
+        "17.attention.g_proj",
+        "23.attention.g_proj",
+        "29.attention.g_proj",
+        "35.attention.g_proj",
+        "41.attention.g_proj",
+        "42.attention.g_proj"
+      ],
+      "quant_method": "fp8",
+      "routed_experts_group_size": 32,
+      "routed_experts_quant_method": "mxfp4",
+      "routed_experts_scale_dtype": "e8m0",
+      "routed_experts_source_quant_method": "fp8_block_128x128",
+      "routed_experts_weight_dtype": "e2m1",
+      "scale_fmt": "ue8m0",
+      "weight_block_size": [
+        128,
+        128
+      ]
+    },
+    "torch_dtype": "bfloat16"
+  }
+}

@@ -39,7 +39,7 @@ React · Vite · Interactive matrices · Step-by-step execution · AGPL-3.0
 | Parallelism | [**DP Attention ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#dpattention) | KV 所有权、MoE 桥接、负载倾斜与空卡 Dummy、P/D 屏障碰撞及 TBO 双微批交叠。 |
 | Parallelism | [**Collective Comm ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#commcollective) | Ring/Tree/NVLS SHARP 拓扑、MoE All-to-All 倾斜、NVLink/IB 断层、GPUDirect RDMA 与 RoCEv2 PFC、IBGDA 交叠及拓扑放置排障。 |
 | Serving Systems | [**Model Loading ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#modelloading) | 以 Ling3 Flash 串联发布文件、原生类、Safetensors、四卡权重、服务启动与请求状态池。 |
-| Ling3 Adaptation | [**Ling3 Adaptation ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#ling3adaptation) | 独立适配专题：八类工作的左侧目录及逐项阅读，覆盖模型、权重、状态、并行、kernel、量化、服务与验证。 |
+| Ling3 Adaptation | [**Ling3 Adaptation ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#ling3adaptation) | 独立适配专题：从左侧目录逐项阅读九类工作，覆盖模型、权重、状态、并行、kernel、量化、服务与验证。 |
 | Serving Systems | [**Serving Scheduler ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#scheduler) | 迭代级 Continuous Batching、Chunked Prefill Token 预算、FCFS/SJF/LPM 队列调度、KV 水位抢占主循环与生产参数调优。 |
 | Serving Systems | [**PD Disaggregation ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#pdrouter) | 端到端 PD 架构与状态机、Chunked Prefill 预算、逐层 KV 流水与非对称重排、缓存感知路由、动态 P:D Goodput 与生产可观测性。 |
 | Serving Systems | [**Structured Output ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#structuredoutput) | JSON Schema / CFG 语法编译、XGrammar 掩码拆分、FSM 逐词掩码、Jump-Forward 跳步、CPU/GPU 异步交叠与 BPE 排障。 |
