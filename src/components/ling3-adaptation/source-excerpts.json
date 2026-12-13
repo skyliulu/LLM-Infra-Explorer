@@ -1,0 +1,807 @@
+{
+  "revision": "49c9d75462ff8b7192c20f117bbd861d4dffd3ad",
+  "entries": [
+    {
+      "id": "config",
+      "work": "ling-architecture",
+      "path": "python/sglang/srt/configs/bailing_hybrid.py",
+      "segments": [
+        {
+          "start": 45,
+          "end": 48,
+          "lines": [
+            "class BailingHybridConfig(PretrainedConfig):",
+            "    model_type = \"bailing_hybrid\"",
+            "    keys_to_ignore_at_inference = [\"past_key_values\"]",
+            ""
+          ]
+        },
+        {
+          "start": 150,
+          "end": 158,
+          "lines": [
+            "        self.qk_head_dim = qk_nope_head_dim + qk_rope_head_dim",
+            "        self.rope_interleave = rope_interleave",
+            "        self.short_conv_kernel_size = short_conv_kernel_size",
+            "        # KDA is what distinguishes Ling-V3 from the V2.5 / lightning",
+            "        # checkpoints; only the former carries a short conv.",
+            "        self.use_kda = short_conv_kernel_size is not None",
+            "        self.no_kda_lora = no_kda_lora",
+            "        self.kda_safe_gate = kda_safe_gate",
+            "        self.kda_lower_bound = kda_lower_bound if kda_safe_gate else None"
+          ]
+        },
+        {
+          "start": 211,
+          "end": 222,
+          "lines": [
+            "    def mamba2_cache_params(self) -> Union[KimiLinearCacheParams, Mamba2CacheParams]:",
+            "",
+            "        if self.use_kda:",
+            "            shape = KimiLinearStateShape.create(",
+            "                tp_world_size=get_parallel().attn_tp_size,",
+            "                num_heads=self.num_attention_heads,",
+            "                head_dim=self.head_dim,",
+            "                conv_kernel_size=self.short_conv_kernel_size,",
+            "            )",
+            "",
+            "            return KimiLinearCacheParams(shape=shape, layers=self.linear_layer_ids)",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "config-registry",
+      "work": "ling-architecture",
+      "path": "python/sglang/srt/hf_transformers/common.py",
+      "segments": [
+        {
+          "start": 128,
+          "end": 137,
+          "lines": [
+            "_CONFIG_REGISTRY: Dict[str, Type[PretrainedConfig]] = {",
+            "    cls.model_type: cls",
+            "    for cls in [",
+            "        AfmoeConfig,",
+            "        BailingHybridConfig,",
+            "        BailingMM2Config,",
+            "        BailingMoeV3VLConfig,",
+            "        BeamConfig,",
+            "        ChatGLMConfig,",
+            "        DbrxConfig,"
+          ]
+        },
+        {
+          "start": 304,
+          "end": 307,
+          "lines": [
+            "for name, cls in _CONFIG_REGISTRY.items():",
+            "    try:",
+            "        AutoConfig.register(name, cls)",
+            "    except ValueError as e:"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "registration",
+      "work": "ling-architecture",
+      "path": "python/sglang/srt/models/registry.py",
+      "segments": [
+        {
+          "start": 132,
+          "end": 150,
+          "lines": [
+            "                logger.warning(f\"Ignore import error when loading {name}: {e}\")",
+            "                continue",
+            "            if hasattr(module, \"EntryClass\"):",
+            "                entry = module.EntryClass",
+            "                if isinstance(",
+            "                    entry, list",
+            "                ):  # To support multiple model classes in one module",
+            "                    for tmp in entry:",
+            "                        assert tmp.__name__ not in model_arch_name_to_cls, (",
+            "                            f\"Duplicated model implementation for {tmp.__name__}\"",
+            "                        )",
+            "                        model_arch_name_to_cls[tmp.__name__] = tmp",
+            "                else:",
+            "                    assert entry.__name__ not in model_arch_name_to_cls, (",
+            "                        f\"Duplicated model implementation for {entry.__name__}\"",
+            "                    )",
+            "                    model_arch_name_to_cls[entry.__name__] = entry",
+            "",
+            "    return model_arch_name_to_cls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "entry",
+      "work": "ling-architecture",
+      "path": "python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 1358,
+          "end": 1381,
+          "lines": [
+            "class BailingMoeV3ForCausalLM(nn.Module):",
+            "    def __init__(",
+            "        self,",
+            "        *,",
+            "        config,",
+            "        quant_config: Optional[QuantizationConfig] = None,",
+            "        prefix: str = \"\",",
+            "    ) -> None:",
+            "        super().__init__()",
+            "",
+            "        self.pp_group = get_parallel().pp_group",
+            "        self.config = config",
+            "        self.quant_config = quant_config",
+            "",
+            "        # The weight loader reads this after the build.",
+            "        self.num_fused_shared_experts = get_num_fused_shared_experts()",
+            "        self.log_shared_experts_fusion()",
+            "",
+            "        self.model = BailingMoELinearModel(",
+            "            self.config,",
+            "            quant_config,",
+            "            prefix=add_prefix(\"model\", prefix),",
+            "        )",
+            ""
+          ]
+        },
+        {
+          "start": 1731,
+          "end": 1757,
+          "lines": [
+            "    def forward(",
+            "        self,",
+            "        input_ids: torch.Tensor,",
+            "        positions: torch.Tensor,",
+            "        forward_batch: ForwardBatch,",
+            "        input_embeds: Optional[torch.Tensor] = None,",
+            "        pp_proxy_tensors: Optional[PPProxyTensors] = None,",
+            "    ) -> Union[torch.Tensor, PPProxyTensors]:",
+            "        hidden_states = self.model(",
+            "            input_ids=input_ids,",
+            "            positions=positions,",
+            "            input_embeds=input_embeds,",
+            "            forward_batch=forward_batch,",
+            "            pp_proxy_tensors=pp_proxy_tensors,",
+            "        )",
+            "        if self.pp_group.is_last_rank:",
+            "            aux_hidden_states = None",
+            "            if self.capture_aux_hidden_states and isinstance(hidden_states, tuple):",
+            "                hidden_states, aux_hidden_states = hidden_states",
+            "            return self.logits_processor(",
+            "                input_ids,",
+            "                # keep hidden_states in bf16 so the lm_head matmul runs in bf16",
+            "                # (logits are cast to fp32 inside the logits processor)",
+            "                hidden_states,",
+            "                self.lm_head,",
+            "                forward_batch,",
+            "                aux_hidden_states=aux_hidden_states,"
+          ]
+        },
+        {
+          "start": 2029,
+          "end": 2031,
+          "lines": [
+            "EntryClass = [",
+            "    BailingMoeV3ForCausalLM,",
+            "]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decoder",
+      "work": "ling-architecture",
+      "path": "python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 1016,
+          "end": 1044,
+          "lines": [
+            "        if config.attention_type == 0:  # Linear layer",
+            "            self.attention = BailingKDA(",
+            "                layer_id=self.layer_id,",
+            "                hidden_size=config.hidden_size,",
+            "                config=config,",
+            "                quant_config=quant_config,",
+            "                prefix=f\"{prefix}.self_attn\",",
+            "                reduce_results=False,",
+            "            )",
+            "        elif config.attention_type == 1:  # softmax layer",
+            "            if self.use_mla:",
+            "                self.attention = DsV3MLA(",
+            "                    config=config,",
+            "                    hidden_size=config.hidden_size,",
+            "                    num_heads=config.num_attention_heads,",
+            "                    qk_nope_head_dim=config.qk_nope_head_dim,",
+            "                    qk_rope_head_dim=config.qk_rope_head_dim,",
+            "                    v_head_dim=config.v_head_dim,",
+            "                    q_lora_rank=(",
+            "                        config.q_lora_rank if hasattr(config, \"q_lora_rank\") else None",
+            "                    ),",
+            "                    kv_lora_rank=config.kv_lora_rank,",
+            "                    rope_theta=config.rope_parameters.get(\"rope_theta\", 600000),",
+            "                    rope_scaling=config.rope_parameters,",
+            "                    max_position_embeddings=config.max_position_embeddings,",
+            "                    quant_config=quant_config,",
+            "                    layer_id=layer_id,",
+            "                    reduce_results=False,",
+            "                    prefix=add_prefix(\"attention\", prefix),"
+          ]
+        },
+        {
+          "start": 1064,
+          "end": 1099,
+          "lines": [
+            "        attn, ffn = self.stage_facts(config, self.layer_id, is_nextn=is_nextn)",
+            "        self.is_layer_sparse = ffn.sparse",
+            "        mlp_parallel_group = \"replicated\" if is_dense_ffn_fully_dp() else \"tp\"",
+            "",
+            "        if self.expert_num == 1:",
+            "            self.mlp = BailingMLP(",
+            "                hidden_size=self.hidden_size,",
+            "                intermediate_size=config.intermediate_size,",
+            "                config=config,",
+            "                quant_config=quant_config,",
+            "                prefix=prefix,",
+            "                parallel_group=mlp_parallel_group,",
+            "                reduce_results=False,",
+            "            )",
+            "        else:",
+            "            if is_nextn or self.layer_id >= config.first_k_dense_replace:",
+            "                self.mlp = BailingMoE(",
+            "                    config,",
+            "                    quant_config=quant_config,",
+            "                    layer_id=self.layer_id,",
+            "                    prefix=prefix,",
+            "                    alt_stream=alt_stream,",
+            "                )",
+            "            else:",
+            "                self.mlp = BailingMLP(",
+            "                    hidden_size=self.hidden_size,",
+            "                    intermediate_size=config.intermediate_size,",
+            "                    config=config,",
+            "                    quant_config=quant_config,",
+            "                    prefix=prefix,",
+            "                    parallel_group=mlp_parallel_group,",
+            "                    reduce_results=False,",
+            "                )",
+            "        rms_norm_eps = float(getattr(config, \"rms_norm_eps\", 1e-5))",
+            "        self.input_layernorm = RMSNorm(self.hidden_size, eps=rms_norm_eps)",
+            "        self.post_attention_layernorm = RMSNorm(self.hidden_size, eps=rms_norm_eps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kda",
+      "work": "ling-architecture",
+      "path": "python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 853,
+          "end": 890,
+          "lines": [
+            "class BailingKDA(KimiDeltaAttention):",
+            "    def __init__(",
+            "        self,",
+            "        layer_id: int,",
+            "        hidden_size: int,",
+            "        config: PretrainedConfig,",
+            "        quant_config: Optional[QuantizationConfig] = None,",
+            "        prefix: str = \"\",",
+            "        reduce_results: bool = True,",
+            "        **kwargs,",
+            "    ) -> None:",
+            "        kimi_linear_config = KimiLinearConfig(",
+            "            linear_attn_config={",
+            "                \"head_dim\": config.head_dim,",
+            "                \"num_heads\": config.num_attention_heads,",
+            "                \"short_conv_kernel_size\": config.short_conv_kernel_size,",
+            "                \"kda_layers\": [],",
+            "                \"full_attn_layers\": [],",
+            "            },",
+            "            v_head_dim=config.v_head_dim,",
+            "        )",
+            "        super().__init__(",
+            "            layer_id,",
+            "            hidden_size,",
+            "            kimi_linear_config,",
+            "            quant_config,",
+            "            prefix=prefix,",
+            "            rms_norm_eps=1e-6,",
+            "            no_kda_lora=config.no_kda_lora,",
+            "            safe_gate=config.kda_safe_gate,",
+            "            lower_bound=config.kda_lower_bound,",
+            "            reduce_results=reduce_results,",
+            "            # Ling-V3 shards KDA on the attention-TP group (DP attention) and",
+            "            # carries its own value head dim; upstream Kimi-Linear does neither,",
+            "            # so both are opt-in on KimiDeltaAttention.",
+            "            shard_on_attn_tp=True,",
+            "            v_head_dim=config.v_head_dim,",
+            "        )"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kda-projection",
+      "work": "ling-architecture",
+      "path": "python/sglang/srt/models/kimi_linear.py",
+      "segments": [
+        {
+          "start": 213,
+          "end": 227,
+          "lines": [
+            "class KimiDeltaAttention(nn.Module):",
+            "    def __init__(",
+            "        self,",
+            "        layer_idx: int,",
+            "        hidden_size: int,",
+            "        config: KimiLinearConfig,",
+            "        quant_config: Optional[QuantizationConfig] = None,",
+            "        rms_norm_eps: float = 1e-5,",
+            "        prefix: str = \"\",",
+            "        no_kda_lora: bool = False,",
+            "        safe_gate: bool = False,",
+            "        lower_bound: Optional[float] = None,",
+            "        reduce_results: bool = True,",
+            "        shard_on_attn_tp: bool = False,",
+            "        v_head_dim: Optional[int] = None,"
+          ]
+        },
+        {
+          "start": 278,
+          "end": 303,
+          "lines": [
+            "        self.no_kda_lora = no_kda_lora",
+            "",
+            "        # TODO: support fusion with quant",
+            "        self.do_fuse_qkvbfg = self.no_kda_lora or quant_config is None",
+            "        # Beta joins the fused GEMM only when nothing is quantized.",
+            "        self.fuse_no_lora_beta = self.no_kda_lora and quant_config is None",
+            "",
+            "        if self.do_fuse_qkvbfg and self.no_kda_lora:",
+            "            # No LoRA: f/g are full-rank, so q, k, v, (beta,) f, g all fuse into",
+            "            # one column-parallel GEMM and the f_a/g_a/f_b/g_b pairs disappear.",
+            "            self.qkvbfg_sizes = [",
+            "                projection_size,",
+            "                projection_size,",
+            "                projection_size,",
+            "                *([self.num_heads] if self.fuse_no_lora_beta else []),",
+            "                projection_size,",
+            "                projection_size,",
+            "            ]",
+            "            self.fused_qkvbfg_proj = MergedColumnParallelLinear(",
+            "                self.hidden_size,",
+            "                self.qkvbfg_sizes,",
+            "                bias=False,",
+            "                quant_config=quant_config,",
+            "                prefix=f\"{prefix}.fused_qkvbfg_proj\",",
+            "                parallel_group=parallel_group,",
+            "            )"
+          ]
+        },
+        {
+          "start": 321,
+          "end": 350,
+          "lines": [
+            "        elif self.do_fuse_qkvbfg:",
+            "            # Fuse: q, k, v, beta (column parallel) + f_a, g_a (replicated)",
+            "            self.qkvb_sizes = [",
+            "                projection_size,",
+            "                projection_size,",
+            "                projection_size,",
+            "                self.num_heads,",
+            "            ]",
+            "            self.fg_sizes = [self.head_dim, self.head_dim]",
+            "",
+            "            self.fused_qkvbfg_a_proj = MergedColumnParallelRepeatedLinear(",
+            "                self.hidden_size,",
+            "                self.qkvb_sizes,",
+            "                self.fg_sizes,",
+            "                quant_config=quant_config,",
+            "                prefix=f\"{prefix}.fused_qkvbfg_a_proj\",",
+            "                parallel_group=parallel_group,",
+            "            )",
+            "            self.split_sizes = [",
+            "                3 * projection_size // self.shard_tp_size,",
+            "                self.num_heads // self.shard_tp_size,",
+            "                2 * self.head_dim,",
+            "            ]",
+            "            self.fused_fg_b_proj = ColumnParallelBatchedLinear(",
+            "                2,",
+            "                self.head_dim,",
+            "                projection_size,",
+            "                dtype=config.dtype,",
+            "                parallel_group=parallel_group,",
+            "            )"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mapping",
+      "work": "ling-pack",
+      "path": "python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 1781,
+          "end": 1792,
+          "lines": [
+            "        def load_linear_attn_weight(",
+            "            name: str, loaded_weight: torch.Tensor, self",
+            "        ) -> None:",
+            "            if is_pp_missing_parameter(name, self):",
+            "                return",
+            "            param = params_dict[name]",
+            "            weight_loader = getattr(param, \"weight_loader\", self.weight_direct_load)",
+            "            if \"A_log\" in name:",
+            "                # A_log param shape differs from Kimi's",
+            "                loaded_weight = loaded_weight[None, None, :, None]",
+            "            weight_loader(param, loaded_weight)",
+            "            return"
+          ]
+        },
+        {
+          "start": 1794,
+          "end": 1802,
+          "lines": [
+            "        stacked_params_mapping = [",
+            "            (\".gate_up_proj\", \".gate_proj\", 0),",
+            "            (\".gate_up_proj\", \".up_proj\", 1),",
+            "            (\".fused_qkvbfg_proj\", \".q_proj\", 0),",
+            "            (\".fused_qkvbfg_proj\", \".k_proj\", 1),",
+            "            (\".fused_qkvbfg_proj\", \".v_proj\", 2),",
+            "            (\".fused_qkvbfg_proj\", \".b_proj\", 3),",
+            "            (\".fused_qkvbfg_proj\", \".f_proj\", 3),",
+            "            (\".fused_qkvbfg_proj\", \".g_proj\", 4),"
+          ]
+        },
+        {
+          "start": 1892,
+          "end": 1915,
+          "lines": [
+            "                    if not getattr(layer_attn, \"do_fuse_qkvbfg\", False):",
+            "                        continue",
+            "                    if param_name == \".fused_qkvbfg_proj\":",
+            "                        if not getattr(layer_attn, \"no_kda_lora\", False):",
+            "                            continue",
+            "                        if weight_name == \".b_proj\" and not getattr(",
+            "                            layer_attn, \"fuse_no_lora_beta\", False",
+            "                        ):",
+            "                            continue",
+            "                        if weight_name in {\".f_proj\", \".g_proj\"} and getattr(",
+            "                            layer_attn, \"fuse_no_lora_beta\", False",
+            "                        ):",
+            "                            shard_id += 1",
+            "                    elif getattr(layer_attn, \"no_kda_lora\", False):",
+            "                        continue",
+            "",
+            "                new_name = name.replace(weight_name, param_name)",
+            "                if new_name not in params_dict:",
+            "                    continue",
+            "",
+            "                param = params_dict[new_name]",
+            "                weight_loader = param.weight_loader",
+            "                weight_loader(param, loaded_weight, shard_id)",
+            "                break"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid",
+      "work": "ling-execution",
+      "path": "python/sglang/srt/configs/hybrid_arch.py",
+      "segments": [
+        {
+          "start": 96,
+          "end": 109,
+          "lines": [
+            "def kimi_linear_config(model_config: ModelConfig):",
+            "    config = model_config.hf_config",
+            "    if isinstance(config, KimiLinearConfig):",
+            "        return config",
+            "    if isinstance(config, BailingHybridConfig) and config.use_kda:",
+            "        return config",
+            "    text_config = get_hf_text_config(config)",
+            "    if isinstance(text_config, BailingHybridConfig) and text_config.use_kda:",
+            "        return text_config",
+            "    text_config = getattr(config, \"text_config\", None)",
+            "    if isinstance(text_config, KimiLinearConfig):",
+            "        return text_config",
+            "    return None",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "work": "ling-execution",
+      "path": "python/sglang/srt/mem_cache/kv_cache_configurator.py",
+      "segments": [
+        {
+          "start": 1779,
+          "end": 1795,
+          "lines": [
+            "    def _build_hybrid_req_pool(",
+            "        self,",
+            "        *,",
+            "        max_num_reqs: int,",
+            "        req_to_token_row_width: int,",
+            "    ) -> ReqToTokenPool:",
+            "        req_to_token_pool = HybridReqToTokenPool(",
+            "            size=max_num_reqs,",
+            "            mamba_size=get_schedule().max_mamba_cache_size,",
+            "            mamba_spec_state_size=max_num_reqs,",
+            "            row_width=req_to_token_row_width,",
+            "            device=self.device,",
+            "            enable_memory_saver=get_exec().features.enable_memory_saver,",
+            "            cache_params=self.mambaish_config.mamba2_cache_params,",
+            "            mamba_layer_ids=self._get_mamba_layer_ids_for_req_pool(),",
+            "            enable_mamba_extra_buffer=get_exec().mamba.enable_mamba_extra_buffer,",
+            "            enable_mamba_extra_buffer_lazy=get_exec().mamba.enable_mamba_extra_buffer_lazy,"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backend",
+      "work": "ling-execution",
+      "path": "python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+      "segments": [
+        {
+          "start": 1720,
+          "end": 1748,
+          "lines": [
+            "    def forward_decode(",
+            "        self,",
+            "        layer: RadixAttention,",
+            "        forward_batch: ForwardBatch,",
+            "        save_kv_cache: bool = True,",
+            "        q: Optional[torch.Tensor] = None,  # For full attention",
+            "        k: Optional[torch.Tensor] = None,  # For full attention",
+            "        v: Optional[torch.Tensor] = None,  # For full attention",
+            "        mixed_qkv: Optional[torch.Tensor] = None,  # For linear attention",
+            "        a: Optional[torch.Tensor] = None,  # For GDN linear attention",
+            "        b: Optional[torch.Tensor] = None,  # For GDN linear attention",
+            "        **kwargs,",
+            "    ):",
+            "        if self._is_full_attn(layer, kwargs.get(\"layer_id\")):",
+            "            return self.full_attn_backend.forward_decode(",
+            "                q, k, v, layer, forward_batch, save_kv_cache, **kwargs",
+            "            )",
+            "        return self.linear_attn_backend.forward_decode(",
+            "            q=q,",
+            "            k=k,",
+            "            v=v,",
+            "            layer=layer,",
+            "            forward_batch=forward_batch,",
+            "            save_kv_cache=save_kv_cache,",
+            "            mixed_qkv=mixed_qkv,",
+            "            a=a,",
+            "            b=b,",
+            "            **kwargs,",
+            "        )"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moe",
+      "work": "ling-moe",
+      "path": "python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 827,
+          "end": 850,
+          "lines": [
+            "            topk_output = self.topk(",
+            "                hidden_states,",
+            "                router_logits,",
+            "                dynamic_expert_bias=dynamic_expert_bias,",
+            "            )",
+            "        final_hidden_states = self.experts(hidden_states, topk_output)",
+            "",
+            "        # In DeepEP mode, MoE output is already complete after EP combine.",
+            "        # Apply routed_scaling_factor here since the runner does not apply it",
+            "        # for DeepEP paths (post_permute_deep_gemm_to_deepep_normal/ll).",
+            "        if shared_output is not None:",
+            "            if self._apply_routed_scaling_factor_on_output:",
+            "                shared_output.add_(",
+            "                    final_hidden_states, alpha=self.routed_scaling_factor",
+            "                )",
+            "            else:",
+            "                shared_output.add_(final_hidden_states)",
+            "            final_hidden_states = shared_output",
+            "        elif self._apply_routed_scaling_factor_on_output:",
+            "            final_hidden_states = final_hidden_states * self.routed_scaling_factor",
+            "",
+            "        # No all-reduce needed: both MoE output (complete after EP combine)",
+            "        # and shared output (tp_size=1, complete) are already full results.",
+            "        return final_hidden_states"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kernel",
+      "work": "ling-kernels",
+      "path": "python/sglang/srt/layers/attention/linear/kda_backend.py",
+      "segments": [
+        {
+          "start": 76,
+          "end": 99,
+          "lines": [
+            "def flashinfer_kda_prefill_default(model_runner: ModelRunner) -> Optional[str]:",
+            "    \"\"\"Default safe-gate KDA prefill to FlashInfer on SM100/SM103/SM107.\"\"\"",
+            "    from sglang.srt.configs.bailing_hybrid import BailingHybridConfig",
+            "    from sglang.srt.configs.hybrid_arch import hybrid_kda_config",
+            "",
+            "    config = hybrid_kda_config(model_runner.model_config)",
+            "    lower_bound = (",
+            "        config.kda_lower_bound",
+            "        if isinstance(config, BailingHybridConfig)",
+            "        else config.linear_attn_config.get(\"gate_lower_bound\")",
+            "    )",
+            "    execution = get_exec()",
+            "    if (",
+            "        lower_bound is not None",
+            "        and execution.mamba.linear_attn_backend == \"triton\"",
+            "        and not execution.deterministic.enable_deterministic_inference",
+            "        and not execution.overlap.enable_two_batch_overlap",
+            "        and execution.graph.cuda_graph_config.prefill.backend != CudaGraphBackend.FULL",
+            "        and is_cuda()",
+            "        and torch.cuda.get_device_capability() in ((10, 0), (10, 3), (10, 7))",
+            "    ):",
+            "        return \"flashinfer\"",
+            "    return None",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "precision",
+      "work": "ling-precision",
+      "path": "python/sglang/srt/layers/quantization/fp8.py",
+      "segments": [
+        {
+          "start": 462,
+          "end": 478,
+          "lines": [
+            "            if self.is_fp4_experts and get_moe_runner_backend().is_flashinfer_mxfp4():",
+            "                # SM100 uses TRT-LLM; SM90 uses W4A16 and SM120 uses MXFP8xMXFP4.",
+            "                if get_platform().is_sm90 or get_platform().is_sm120:",
+            "                    from sglang.srt.layers.quantization.mxfp4_flashinfer_cutlass_moe import (",
+            "                        Mxfp4FlashinferCutlassMoEMethod,",
+            "                    )",
+            "",
+            "                    return Mxfp4FlashinferCutlassMoEMethod(fp8_method, prefix=prefix)",
+            "",
+            "                from sglang.srt.layers.quantization.mxfp4_flashinfer_trtllm_moe import (",
+            "                    Mxfp4FlashinferTrtllmMoEMethod,",
+            "                )",
+            "",
+            "                return Mxfp4FlashinferTrtllmMoEMethod(fp8_method, prefix=prefix)",
+            "            return fp8_method",
+            "        elif isinstance(layer, RadixAttention):",
+            "            return Fp8KVCacheMethod(self)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parser",
+      "work": "ling-serving",
+      "path": "python/sglang/srt/function_call/ling3_detector.py",
+      "segments": [
+        {
+          "start": 1,
+          "end": 29,
+          "lines": [
+            "import re",
+            "",
+            "from sglang.srt.function_call.glm4_moe_detector import Glm4MoeDetector",
+            "",
+            "",
+            "class Ling3Detector(Glm4MoeDetector):",
+            "    \"\"\"",
+            "    Detector for Ling3 tool calls.",
+            "",
+            "    Ling3 uses the GLM-4.5 XML format, but model outputs may either put a newline",
+            "    after the function name, emit the first argument tag immediately, or close a",
+            "    no-argument tool call immediately.",
+            "    \"\"\"",
+            "",
+            "    # Anchored at the first opener for the same reason as the parent patterns: a",
+            "    # later opener sees a subset of the text, so it cannot match when the first fails.",
+            "    _STREAMING_PARTIAL_PATTERN = re.compile(",
+            "        r\"\\A(?:(?!<tool_call>).)*<tool_call>\\s*(.*?)\"",
+            "        r\"(?:(?:\\\\n|\\n)\\s*|(?=<arg_key>)|(?=</tool_call>))\"",
+            "        r\"(.*?)(</tool_call>|$)\",",
+            "        re.DOTALL,",
+            "    )",
+            "",
+            "    def __init__(self):",
+            "        super().__init__()",
+            "        self.func_detail_regex = re.compile(",
+            "            r\"\\A<tool_call>\\s*(.*?)(?:(?:\\\\n|\\n)\\s*|(?=<arg_key>)|(?=</tool_call>))\"",
+            "            r\"(<arg_key>.*?)?</tool_call>\",",
+            "            re.DOTALL,"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextn",
+      "work": "ling-serving",
+      "path": "python/sglang/srt/models/bailing_moe_nextn.py",
+      "segments": [
+        {
+          "start": 233,
+          "end": 259,
+          "lines": [
+            "        is_bailing_moe_v3 = _is_bailing_moe_v3_config(config)",
+            "        if is_bailing_moe_v3:",
+            "            BailingMoeV3ForCausalLM.log_shared_experts_fusion(self)",
+            "",
+            "        self.model = BailingMoEModelNextN(",
+            "            config,",
+            "            quant_config,",
+            "            prefix=add_prefix(\"model\", prefix),",
+            "        )",
+            "        self.lm_head = ParallelLMHead(",
+            "            config.vocab_size,",
+            "            config.hidden_size,",
+            "            quant_config=quant_config,",
+            "            prefix=add_prefix(\"model.shared_head.head\", prefix),",
+            "            use_attn_tp_group=get_parallel().enable_dp_lm_head,",
+            "        )",
+            "        self.logits_processor = LogitsProcessor(config)",
+            "        if is_bailing_moe_v3:",
+            "            self.base_load_weights_func = BailingMoeV3ForCausalLM.load_weights",
+            "            self.post_load_weights_func = BailingMoeV3ForCausalLM.post_load_weights",
+            "        elif config.model_type == \"bailing_hybrid\":",
+            "            self.base_load_weights_func = BailingMoeV2_5ForCausalLM.load_weights",
+            "            self.post_load_weights_func = BailingMoeV2_5ForCausalLM.post_load_weights",
+            "        else:",
+            "            self.base_load_weights_func = BailingMoEForCausalLM.load_weights",
+            "            # V1 BailingMoeAttention is standard QKV (no kv_b_proj), no fixup needed.",
+            "            self.post_load_weights_func = None"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "validation",
+      "work": "ling-debug",
+      "path": "python/sglang/srt/models/registry.py",
+      "segments": [
+        {
+          "start": 135,
+          "end": 143,
+          "lines": [
+            "                entry = module.EntryClass",
+            "                if isinstance(",
+            "                    entry, list",
+            "                ):  # To support multiple model classes in one module",
+            "                    for tmp in entry:",
+            "                        assert tmp.__name__ not in model_arch_name_to_cls, (",
+            "                            f\"Duplicated model implementation for {tmp.__name__}\"",
+            "                        )",
+            "                        model_arch_name_to_cls[tmp.__name__] = tmp"
+          ]
+        }
+      ]
+    }
+  ]
+}

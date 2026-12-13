@@ -1,0 +1,1699 @@
+{
+  "rev": "49c9d75462ff8b7192c20f117bbd861d4dffd3ad",
+  "excerpts": {
+    "BailingHybridConfig": [
+      {
+        "start": 45,
+        "method": "",
+        "lines": [
+          "class BailingHybridConfig(PretrainedConfig):",
+          "    model_type = \"bailing_hybrid\""
+        ]
+      },
+      {
+        "start": 106,
+        "method": "__init__",
+        "lines": [
+          "        self.num_hidden_layers = num_hidden_layers"
+        ]
+      },
+      {
+        "start": 141,
+        "method": "__init__",
+        "lines": [
+          "        self.layer_group_size = layer_group_size"
+        ]
+      },
+      {
+        "start": 152,
+        "method": "__init__",
+        "lines": [
+          "        self.short_conv_kernel_size = short_conv_kernel_size",
+          "        # KDA is what distinguishes Ling-V3 from the V2.5 / lightning",
+          "        # checkpoints; only the former carries a short conv.",
+          "        self.use_kda = short_conv_kernel_size is not None",
+          "        self.no_kda_lora = no_kda_lora",
+          "        self.kda_safe_gate = kda_safe_gate",
+          "        self.kda_lower_bound = kda_lower_bound if kda_safe_gate else None"
+        ]
+      },
+      {
+        "start": 168,
+        "method": "layers_block_type",
+        "lines": [
+          "    @property",
+          "    def layers_block_type(self):",
+          "        if self.for_nextn_model:",
+          "            return [HybridLayerType.full_attention.value]",
+          "",
+          "        layer_type_list = []",
+          "",
+          "        if isinstance(self.layer_group_size, int):",
+          "            for l in range(self.num_hidden_layers):",
+          "                if (l + 1) % self.layer_group_size == 0:",
+          "                    layer_type_list.append(HybridLayerType.full_attention.value)",
+          "                else:",
+          "                    layer_type_list.append(HybridLayerType.linear_attention.value)"
+        ]
+      }
+    ],
+    "BailingMoeV3ForCausalLM": [
+      {
+        "start": 1358,
+        "method": "",
+        "lines": [
+          "class BailingMoeV3ForCausalLM(nn.Module):",
+          "    def __init__(",
+          "        self,",
+          "        *,",
+          "        config,",
+          "        quant_config: Optional[QuantizationConfig] = None,",
+          "        prefix: str = \"\",",
+          "    ) -> None:"
+        ]
+      },
+      {
+        "start": 1376,
+        "method": "__init__",
+        "lines": [
+          "        self.model = BailingMoELinearModel(",
+          "            self.config,",
+          "            quant_config,",
+          "            prefix=add_prefix(\"model\", prefix),",
+          "        )",
+          "",
+          "        if self.pp_group.is_last_rank:",
+          "            self.lm_head = (",
+          "                self.model.word_embeddings",
+          "                if config.tie_word_embeddings",
+          "                else ParallelLMHead(",
+          "                    config.vocab_size,",
+          "                    config.hidden_size,",
+          "                    # bf16 lm_head (was fp32): fp32 vocab GEMM uses a slow sm80",
+          "                    # path on Hopper; logits are still cast to fp32 for sampling",
+          "                    # in the logits processor. Accuracy-neutral on ling-v3.",
+          "                    params_dtype=torch.bfloat16,",
+          "                    quant_config=quant_config,",
+          "                    use_attn_tp_group=get_parallel().enable_dp_lm_head,",
+          "                )",
+          "            )",
+          "            self.logits_processor = LogitsProcessor(config)"
+        ]
+      },
+      {
+        "start": 1731,
+        "method": "forward",
+        "lines": [
+          "    def forward(",
+          "        self,",
+          "        input_ids: torch.Tensor,",
+          "        positions: torch.Tensor,",
+          "        forward_batch: ForwardBatch,",
+          "        input_embeds: Optional[torch.Tensor] = None,",
+          "        pp_proxy_tensors: Optional[PPProxyTensors] = None,",
+          "    ) -> Union[torch.Tensor, PPProxyTensors]:",
+          "        hidden_states = self.model(",
+          "            input_ids=input_ids,",
+          "            positions=positions,",
+          "            input_embeds=input_embeds,",
+          "            forward_batch=forward_batch,",
+          "            pp_proxy_tensors=pp_proxy_tensors,",
+          "        )",
+          "        if self.pp_group.is_last_rank:",
+          "            aux_hidden_states = None",
+          "            if self.capture_aux_hidden_states and isinstance(hidden_states, tuple):",
+          "                hidden_states, aux_hidden_states = hidden_states",
+          "            return self.logits_processor(",
+          "                input_ids,",
+          "                # keep hidden_states in bf16 so the lm_head matmul runs in bf16",
+          "                # (logits are cast to fp32 inside the logits processor)",
+          "                hidden_states,",
+          "                self.lm_head,",
+          "                forward_batch,",
+          "                aux_hidden_states=aux_hidden_states,",
+          "            )"
+        ]
+      }
+    ],
+    "BailingMoeV3ForCausalLM:ling-pack": [
+      {
+        "start": 1358,
+        "method": "",
+        "lines": [
+          "class BailingMoeV3ForCausalLM(nn.Module):"
+        ]
+      },
+      {
+        "start": 1778,
+        "method": "load_weights",
+        "lines": [
+          "    def load_weights(",
+          "        self, weights: Iterable[Tuple[str, torch.Tensor]], is_nextn=False",
+          "    ) -> Set[str]:"
+        ]
+      },
+      {
+        "start": 1794,
+        "method": "load_weights",
+        "lines": [
+          "        stacked_params_mapping = [",
+          "            (\".gate_up_proj\", \".gate_proj\", 0),",
+          "            (\".gate_up_proj\", \".up_proj\", 1),",
+          "            (\".fused_qkvbfg_proj\", \".q_proj\", 0),",
+          "            (\".fused_qkvbfg_proj\", \".k_proj\", 1),",
+          "            (\".fused_qkvbfg_proj\", \".v_proj\", 2),",
+          "            (\".fused_qkvbfg_proj\", \".b_proj\", 3),",
+          "            (\".fused_qkvbfg_proj\", \".f_proj\", 3),",
+          "            (\".fused_qkvbfg_proj\", \".g_proj\", 4),"
+        ]
+      },
+      {
+        "start": 1817,
+        "method": "load_weights",
+        "lines": [
+          "        ]"
+        ]
+      },
+      {
+        "start": 1872,
+        "method": "load_weights",
+        "lines": [
+          "            for param_name, weight_name, shard_id in stacked_params_mapping:",
+          "                if weight_name not in name:",
+          "                    continue"
+        ]
+      },
+      {
+        "start": 1908,
+        "method": "load_weights",
+        "lines": [
+          "                new_name = name.replace(weight_name, param_name)",
+          "                if new_name not in params_dict:",
+          "                    continue",
+          "",
+          "                param = params_dict[new_name]",
+          "                weight_loader = param.weight_loader",
+          "                weight_loader(param, loaded_weight, shard_id)",
+          "                break"
+        ]
+      }
+    ],
+    "BailingMoeV3ForCausalLM:ling-debug": [
+      {
+        "start": 1358,
+        "method": "",
+        "lines": [
+          "class BailingMoeV3ForCausalLM(nn.Module):"
+        ]
+      },
+      {
+        "start": 1800,
+        "method": "load_weights",
+        "lines": [
+          "            (\".fused_qkvbfg_proj\", \".b_proj\", 3),",
+          "            (\".fused_qkvbfg_proj\", \".f_proj\", 3),",
+          "            (\".fused_qkvbfg_proj\", \".g_proj\", 4),"
+        ]
+      },
+      {
+        "start": 1872,
+        "method": "load_weights",
+        "lines": [
+          "            for param_name, weight_name, shard_id in stacked_params_mapping:",
+          "                if weight_name not in name:",
+          "                    continue"
+        ]
+      },
+      {
+        "start": 1891,
+        "method": "load_weights",
+        "lines": [
+          "                    layer_attn = layer.attention",
+          "                    if not getattr(layer_attn, \"do_fuse_qkvbfg\", False):",
+          "                        continue",
+          "                    if param_name == \".fused_qkvbfg_proj\":",
+          "                        if not getattr(layer_attn, \"no_kda_lora\", False):",
+          "                            continue",
+          "                        if weight_name == \".b_proj\" and not getattr(",
+          "                            layer_attn, \"fuse_no_lora_beta\", False",
+          "                        ):",
+          "                            continue",
+          "                        if weight_name in {\".f_proj\", \".g_proj\"} and getattr(",
+          "                            layer_attn, \"fuse_no_lora_beta\", False",
+          "                        ):",
+          "                            shard_id += 1",
+          "                    elif getattr(layer_attn, \"no_kda_lora\", False):",
+          "                        continue"
+        ]
+      },
+      {
+        "start": 1912,
+        "method": "load_weights",
+        "lines": [
+          "                param = params_dict[new_name]",
+          "                weight_loader = param.weight_loader",
+          "                weight_loader(param, loaded_weight, shard_id)",
+          "                break"
+        ]
+      }
+    ],
+    "BailingMoELinearModel": [
+      {
+        "start": 1185,
+        "method": "",
+        "lines": [
+          "class BailingMoELinearModel(nn.Module):"
+        ]
+      },
+      {
+        "start": 1197,
+        "method": "__init__",
+        "lines": [
+          "        self.num_layers = config.num_hidden_layers",
+          "",
+          "        self.layer_group_size = getattr(config, \"layer_group_size\", 1)",
+          "        self.decoder_attention_types = [",
+          "            0 if is_linear_layer(i, self.layer_group_size) else 1",
+          "            for i in range(self.num_layers)",
+          "        ]"
+        ]
+      },
+      {
+        "start": 1230,
+        "method": "__init__",
+        "lines": [
+          "        def layer_fn(idx, prefix):",
+          "            layer_idx = idx",
+          "            layer_config = copy.deepcopy(config)",
+          "            layer_config.attention_type = self.decoder_attention_types[layer_idx]",
+          "",
+          "            decoder_kwargs = {",
+          "                \"quant_config\": quant_config,",
+          "                \"layer_id\": layer_idx,",
+          "            }",
+          "            return BailingMoELinearDecoderLayer(",
+          "                layer_config,",
+          "                **decoder_kwargs,",
+          "                prefix=prefix,",
+          "                alt_stream=self.alt_stream,",
+          "            )",
+          "",
+          "        self.layers, self.start_layer, self.end_layer = make_pp_layers(",
+          "            self.num_layers,",
+          "            layer_fn,",
+          "            prefix=f\"{prefix}.layers\",",
+          "            stage_facts=lambda idx: BailingMoELinearDecoderLayer.stage_facts(",
+          "                config, idx",
+          "            ),",
+          "        )"
+        ]
+      }
+    ],
+    "BailingMoELinearDecoderLayer": [
+      {
+        "start": 1000,
+        "method": "",
+        "lines": [
+          "class BailingMoELinearDecoderLayer(nn.Module):"
+        ]
+      },
+      {
+        "start": 1012,
+        "method": "__init__",
+        "lines": [
+          "        self.use_mla = getattr(config, \"full_attention_type\", \"mla\") == \"mla\"",
+          "        self.attention_type = config.attention_type",
+          "        self.config = config",
+          "",
+          "        if config.attention_type == 0:  # Linear layer",
+          "            self.attention = BailingKDA(",
+          "                layer_id=self.layer_id,",
+          "                hidden_size=config.hidden_size,",
+          "                config=config,",
+          "                quant_config=quant_config,",
+          "                prefix=f\"{prefix}.self_attn\",",
+          "                reduce_results=False,",
+          "            )",
+          "        elif config.attention_type == 1:  # softmax layer",
+          "            if self.use_mla:",
+          "                self.attention = DsV3MLA(",
+          "                    config=config,"
+        ]
+      },
+      {
+        "start": 1042,
+        "method": "__init__",
+        "lines": [
+          "                    layer_id=layer_id,",
+          "                    reduce_results=False,",
+          "                    prefix=add_prefix(\"attention\", prefix),",
+          "                    alt_stream=alt_stream,",
+          "                    skip_rope=(",
+          "                        getattr(config, \"use_mla_nope\", False)",
+          "                        or config.qk_rope_head_dim == 0",
+          "                    ),",
+          "                )"
+        ]
+      },
+      {
+        "start": 1079,
+        "method": "__init__",
+        "lines": [
+          "            if is_nextn or self.layer_id >= config.first_k_dense_replace:",
+          "                self.mlp = BailingMoE(",
+          "                    config,",
+          "                    quant_config=quant_config,",
+          "                    layer_id=self.layer_id,",
+          "                    prefix=prefix,",
+          "                    alt_stream=alt_stream,",
+          "                )",
+          "            else:",
+          "                self.mlp = BailingMLP(",
+          "                    hidden_size=self.hidden_size,",
+          "                    intermediate_size=config.intermediate_size,",
+          "                    config=config,",
+          "                    quant_config=quant_config,",
+          "                    prefix=prefix,",
+          "                    parallel_group=mlp_parallel_group,",
+          "                    reduce_results=False,",
+          "                )"
+        ]
+      }
+    ],
+    "BailingKDA": [
+      {
+        "start": 853,
+        "method": "",
+        "lines": [
+          "class BailingKDA(KimiDeltaAttention):"
+        ]
+      },
+      {
+        "start": 864,
+        "method": "__init__",
+        "lines": [
+          "        kimi_linear_config = KimiLinearConfig(",
+          "            linear_attn_config={",
+          "                \"head_dim\": config.head_dim,",
+          "                \"num_heads\": config.num_attention_heads,",
+          "                \"short_conv_kernel_size\": config.short_conv_kernel_size,",
+          "                \"kda_layers\": [],",
+          "                \"full_attn_layers\": [],",
+          "            },",
+          "            v_head_dim=config.v_head_dim,",
+          "        )",
+          "        super().__init__(",
+          "            layer_id,",
+          "            hidden_size,",
+          "            kimi_linear_config,",
+          "            quant_config,",
+          "            prefix=prefix,",
+          "            rms_norm_eps=1e-6,",
+          "            no_kda_lora=config.no_kda_lora,",
+          "            safe_gate=config.kda_safe_gate,",
+          "            lower_bound=config.kda_lower_bound,",
+          "            reduce_results=reduce_results,",
+          "            # Ling-V3 shards KDA on the attention-TP group (DP attention) and",
+          "            # carries its own value head dim; upstream Kimi-Linear does neither,",
+          "            # so both are opt-in on KimiDeltaAttention.",
+          "            shard_on_attn_tp=True,",
+          "            v_head_dim=config.v_head_dim,",
+          "        )"
+        ]
+      }
+    ],
+    "DsV3MLA": [
+      {
+        "start": 118,
+        "method": "",
+        "lines": [
+          "class DsV3MLA(DeepseekV2AttentionMLA):"
+        ]
+      },
+      {
+        "start": 208,
+        "method": "forward",
+        "lines": [
+          "        gate = self._forward_gated(hidden_states)",
+          "        s = (s[0], s[1], s[2], s[3] + (gate,))",
+          "        return self.forward_core(s)",
+          "",
+          "    def _forward_gated(self, hidden_states: torch.Tensor):",
+          "        if self.g_proj:",
+          "            gate, _ = self.g_proj(hidden_states)",
+          "            gate = F.sigmoid(gate.float()).type_as(hidden_states)",
+          "            return gate"
+        ]
+      },
+      {
+        "start": 220,
+        "method": "_apply_gated",
+        "lines": [
+          "    def _apply_gated(self, attn_output: torch.Tensor, gate: torch.Tensor):",
+          "        if self.gated_attention_proj_granularity_type == \"head_wise\":",
+          "            attn_output = (",
+          "                attn_output.view(-1, self.num_local_heads, self.v_head_dim)",
+          "                * gate[:, :, None]",
+          "            )",
+          "            attn_output = attn_output.view(-1, self.num_local_heads * self.v_head_dim)",
+          "        else:",
+          "            attn_output = attn_output * gate",
+          "        return attn_output"
+        ]
+      }
+    ],
+    "BailingMLP": [
+      {
+        "start": 286,
+        "method": "",
+        "lines": [
+          "class BailingMLP(nn.Module):"
+        ]
+      },
+      {
+        "start": 342,
+        "method": "forward",
+        "lines": [
+          "    def forward(",
+          "        self,",
+          "        x,",
+          "        forward_batch: Optional[ForwardBatch] = None,",
+          "    ):",
+          "        x, _ = self.gate_up_proj(x)"
+        ]
+      },
+      {
+        "start": 364,
+        "method": "forward",
+        "lines": [
+          "        else:",
+          "            if self.swiglu_limit is not None:",
+          "                d = x.shape[-1] // 2",
+          "                gate = F.silu(x[..., :d]).clamp(max=self.swiglu_limit)",
+          "                up = x[..., d:].clamp(min=-self.swiglu_limit, max=self.swiglu_limit)",
+          "                x = gate * up",
+          "            else:",
+          "                x = self.act_fn(x)",
+          "",
+          "        x, _ = self.down_proj(x)",
+          "        return x"
+        ]
+      }
+    ],
+    "BailingMoE": [
+      {
+        "start": 428,
+        "method": "",
+        "lines": [
+          "class BailingMoE(nn.Module):"
+        ]
+      },
+      {
+        "start": 574,
+        "method": "__init__",
+        "lines": [
+          "        self.topk = TopK(",
+          "            top_k=self.top_k,",
+          "            layer_id=self.layer_id,",
+          "            use_grouped_topk=self.use_grouped_topk,",
+          "            renormalize=self.norm_expert_prob,",
+          "            num_expert_group=self.num_expert_group,",
+          "            topk_group=self.topk_group,",
+          "            correction_bias=self.correction_bias,",
+          "            scoring_func=self.score_function",
+          "            or (\"sigmoid\" if self.correction_bias is not None else \"softmax\"),",
+          "            routed_scaling_factor=self.routed_scaling_factor,",
+          "            apply_routed_scaling_factor_on_output=(",
+          "                self.experts.should_fuse_routed_scaling_factor_in_topk",
+          "            ),",
+          "            fused_shared_experts_scaling_factor=fused_shared_experts_scaling_factor,",
+          "            is_fp4_experts=(",
+          "                quant_config is not None",
+          "                and getattr(quant_config, \"is_fp4_experts\", False)",
+          "            ),",
+          "        )"
+        ]
+      },
+      {
+        "start": 620,
+        "method": "__init__",
+        "lines": [
+          "            shared_tp_size = self.tp_size",
+          "            if self._enable_a2a_moe:",
+          "                shared_tp_size = 1",
+          "            padded_intermediate_size = self._compute_padded_intermediate_size(",
+          "                intermediate_size, quant_config, shared_tp_size",
+          "            )",
+          "            self.shared_experts = BailingMLP(",
+          "                hidden_size=self.hidden_size,",
+          "                intermediate_size=intermediate_size,",
+          "                config=config,",
+          "                reduce_results=False,",
+          "                quant_config=quant_config,",
+          "                prefix=f\"{prefix}.shared_experts\",",
+          "                swiglu_limit=self.share_expert_swiglu_limit,",
+          "                padded_intermediate_size=padded_intermediate_size,",
+          "                parallel_group=\"replicated\" if self._enable_a2a_moe else \"tp\",",
+          "            )"
+        ]
+      }
+    ],
+    "BailingMoE:ling-moe": [
+      {
+        "start": 428,
+        "method": "",
+        "lines": [
+          "class BailingMoE(nn.Module):"
+        ]
+      },
+      {
+        "start": 703,
+        "method": "forward",
+        "lines": [
+          "        if self._enable_a2a_moe:",
+          "            return self.forward_deepep(hidden_states, forward_batch)",
+          "        return self.forward_normal(hidden_states, forward_batch)"
+        ]
+      },
+      {
+        "start": 729,
+        "method": "forward_normal",
+        "lines": [
+          "            shared_output = self._forward_shared_experts(hidden_states)",
+          "            final_hidden_states = self._forward_router_experts(",
+          "                hidden_states, forward_batch",
+          "            )",
+          "",
+          "        if shared_output is not None:",
+          "            final_hidden_states = final_hidden_states + shared_output",
+          "        return final_hidden_states"
+        ]
+      },
+      {
+        "start": 832,
+        "method": "forward_deepep",
+        "lines": [
+          "        final_hidden_states = self.experts(hidden_states, topk_output)",
+          "",
+          "        # In DeepEP mode, MoE output is already complete after EP combine.",
+          "        # Apply routed_scaling_factor here since the runner does not apply it",
+          "        # for DeepEP paths (post_permute_deep_gemm_to_deepep_normal/ll).",
+          "        if shared_output is not None:",
+          "            if self._apply_routed_scaling_factor_on_output:",
+          "                shared_output.add_(",
+          "                    final_hidden_states, alpha=self.routed_scaling_factor",
+          "                )",
+          "            else:",
+          "                shared_output.add_(final_hidden_states)",
+          "            final_hidden_states = shared_output",
+          "        elif self._apply_routed_scaling_factor_on_output:",
+          "            final_hidden_states = final_hidden_states * self.routed_scaling_factor",
+          "",
+          "        # No all-reduce needed: both MoE output (complete after EP combine)",
+          "        # and shared output (tp_size=1, complete) are already full results.",
+          "        return final_hidden_states"
+        ]
+      }
+    ],
+    "BailingMoEGate": [
+      {
+        "start": 377,
+        "method": "",
+        "lines": [
+          "class BailingMoEGate(nn.Module):"
+        ]
+      },
+      {
+        "start": 403,
+        "method": "forward",
+        "lines": [
+          "    def forward(self, hidden_states):",
+          "        if (",
+          "            hidden_states.is_cuda",
+          "            and 0 < hidden_states.shape[0] <= ROUTER_GATE_MATVEC_MAX_M",
+          "            and self.weight.dtype in (torch.float32, torch.bfloat16)",
+          "        ):",
+          "            # Decode-sized M: one fp32-accumulating triton matvec for either",
+          "            # gate dtype. Cold-cache (rotating weights) it beats the library",
+          "            # path up to M=8 — by ~2.6-3x at the bs=1 verify shape (M=4) —",
+          "            # and ties it at M=1; see router_gate_matvec for the numbers.",
+          "            return router_gate_matvec(hidden_states, self.weight)",
+          "        logits = F.linear(hidden_states.to(self.weight.dtype), self.weight, None)",
+          "        return logits"
+        ]
+      }
+    ],
+    "DefaultModelLoader": [
+      {
+        "start": 433,
+        "method": "",
+        "lines": [
+          "class DefaultModelLoader(BaseModelLoader):"
+        ]
+      },
+      {
+        "start": 1071,
+        "method": "load_model",
+        "lines": [
+          "                model = _initialize_model(",
+          "                    model_config,",
+          "                    self.load_config,",
+          "                    quant_config,",
+          "                )",
+          "",
+          "            self.load_weights_and_postprocess(",
+          "                model, self._get_all_weights(model_config, model), target_device",
+          "            )",
+          "",
+          "        return model.eval()"
+        ]
+      },
+      {
+        "start": 1084,
+        "method": "load_weights_and_postprocess",
+        "lines": [
+          "    def load_weights_and_postprocess(model, weights, target_device):",
+          "        DefaultModelLoader.load_weights_only(model, weights, target_device)",
+          "        DefaultModelLoader.postprocess_weights(model, target_device)"
+        ]
+      },
+      {
+        "start": 1118,
+        "method": "load_weights_only",
+        "lines": [
+          "        weights = monokernel_weights_iterator(model=model, weights=weights)",
+          "        model.load_weights(weights)"
+        ]
+      }
+    ],
+    "MergedColumnParallelLinear": [
+      {
+        "start": 647,
+        "method": "",
+        "lines": [
+          "class MergedColumnParallelLinear(ColumnParallelLinear):"
+        ]
+      },
+      {
+        "start": 806,
+        "method": "weight_loader",
+        "lines": [
+          "        assert loaded_shard_id < len(self.output_sizes)",
+          "        if output_dim is not None:",
+          "            shard_offset = sum(self.output_sizes[:loaded_shard_id]) // tp_size",
+          "            shard_size = self.output_sizes[loaded_shard_id] // tp_size"
+        ]
+      },
+      {
+        "start": 835,
+        "method": "weight_loader",
+        "lines": [
+          "            param_data = param_data.narrow(output_dim, shard_offset, shard_size)",
+          "            start_idx = tp_rank * shard_size"
+        ]
+      },
+      {
+        "start": 862,
+        "method": "weight_loader",
+        "lines": [
+          "                    else:",
+          "                        loaded_weight = loaded_weight.narrow(",
+          "                            output_dim, start_idx, shard_size",
+          "                        )"
+        ]
+      },
+      {
+        "start": 882,
+        "method": "weight_loader",
+        "lines": [
+          "        assert param_data.shape == loaded_weight.shape",
+          "        param_data.copy_(loaded_weight)"
+        ]
+      }
+    ],
+    "ModelConfig": [
+      {
+        "start": 699,
+        "method": "",
+        "lines": [
+          "class ModelConfig:"
+        ]
+      },
+      {
+        "start": 756,
+        "method": "__init__",
+        "lines": [
+          "        self.hf_config = copy.deepcopy(",
+          "            get_config(",
+          "                self.model_path,",
+          "                trust_remote_code=trust_remote_code,",
+          "                revision=revision,",
+          "                model_override_args=self.model_override_args,",
+          "                model_config_parser=model_config_parser,",
+          "                **kwargs,",
+          "            )",
+          "        )"
+        ]
+      },
+      {
+        "start": 1752,
+        "method": "_derive_model_shapes",
+        "lines": [
+          "        elif (",
+          "            \"BailingMoeV3ForCausalLM\" in self.hf_config.architectures",
+          "            or \"BailingMoeV3VLForConditionalGeneration\" in self.hf_config.architectures",
+          "        ):",
+          "            self.head_dim = 128",
+          "            self.attention_arch = AttentionArch.MLA",
+          "            self.kv_lora_rank = self.hf_text_config.kv_lora_rank",
+          "            self.qk_rope_head_dim = (",
+          "                0",
+          "                if getattr(self.hf_text_config, \"use_mla_nope\", False)",
+          "                else self.hf_text_config.qk_rope_head_dim",
+          "            )",
+          "            self.v_head_dim = self.hf_text_config.v_head_dim"
+        ]
+      }
+    ],
+    "ForwardBatch": [
+      {
+        "start": 454,
+        "method": "",
+        "lines": [
+          "@dataclass",
+          "class ForwardBatch(ForwardBatchDeepSeekMHAMixin):",
+          "    \"\"\"Store all inputs of a forward pass.\"\"\""
+        ]
+      },
+      {
+        "start": 459,
+        "method": "",
+        "lines": [
+          "    # The forward mode",
+          "    forward_mode: ForwardMode",
+          "    # The batch size",
+          "    batch_size: int",
+          "    # The input ids",
+          "    input_ids: torch.Tensor",
+          "    # The indices of requests in the req_to_token_pool",
+          "    req_pool_indices: torch.Tensor",
+          "    # The sequence length",
+          "    seq_lens: torch.Tensor",
+          "    # The indices of output tokens in the token_to_kv_pool",
+          "    out_cache_loc: torch.Tensor"
+        ]
+      }
+    ],
+    "HybridLinearAttnBackend": [
+      {
+        "start": 1496,
+        "method": "",
+        "lines": [
+          "class HybridLinearAttnBackend(AttentionBackend):"
+        ]
+      },
+      {
+        "start": 1503,
+        "method": "__init__",
+        "lines": [
+          "    def __init__(",
+          "        self,",
+          "        full_attn_backend: AttentionBackend,",
+          "        linear_attn_backend: MambaAttnBackendBase,",
+          "        full_attn_layers: list[int],",
+          "    ):",
+          "        self.full_attn_layers = full_attn_layers",
+          "        self.full_attn_backend = full_attn_backend",
+          "        self.linear_attn_backend = linear_attn_backend",
+          "        self.attn_backend_list = [full_attn_backend, linear_attn_backend]"
+        ]
+      },
+      {
+        "start": 1568,
+        "method": "_is_full_attn",
+        "lines": [
+          "    def _is_full_attn(",
+          "        self, layer: Optional[RadixAttention], layer_id: Optional[int] = None",
+          "    ) -> bool:",
+          "        if layer is not None:",
+          "            layer_id = layer.layer_id",
+          "        assert layer_id is not None, \"either layer or layer_id must be provided\"",
+          "        return layer_id in self.full_attn_layers"
+        ]
+      },
+      {
+        "start": 1733,
+        "method": "forward_decode",
+        "lines": [
+          "        if self._is_full_attn(layer, kwargs.get(\"layer_id\")):",
+          "            return self.full_attn_backend.forward_decode(",
+          "                q, k, v, layer, forward_batch, save_kv_cache, **kwargs",
+          "            )",
+          "        return self.linear_attn_backend.forward_decode(",
+          "            q=q,",
+          "            k=k,",
+          "            v=v,",
+          "            layer=layer,",
+          "            forward_batch=forward_batch,",
+          "            save_kv_cache=save_kv_cache,",
+          "            mixed_qkv=mixed_qkv,",
+          "            a=a,",
+          "            b=b,",
+          "            **kwargs,",
+          "        )"
+        ]
+      }
+    ],
+    "HybridLinearAttnBackend:ling-debug": [
+      {
+        "start": 1496,
+        "method": "",
+        "lines": [
+          "class HybridLinearAttnBackend(AttentionBackend):"
+        ]
+      },
+      {
+        "start": 1568,
+        "method": "_is_full_attn",
+        "lines": [
+          "    def _is_full_attn(",
+          "        self, layer: Optional[RadixAttention], layer_id: Optional[int] = None",
+          "    ) -> bool:",
+          "        if layer is not None:",
+          "            layer_id = layer.layer_id",
+          "        assert layer_id is not None, \"either layer or layer_id must be provided\"",
+          "        return layer_id in self.full_attn_layers"
+        ]
+      },
+      {
+        "start": 1662,
+        "method": "init_forward_metadata",
+        "lines": [
+          "    def init_forward_metadata(self, forward_batch: ForwardBatch):",
+          "        if forward_batch.forward_mode.is_draft_extend_v2():",
+          "            # DRAFT_EXTEND_V2 runs only full-attn layers in the draft model; skip",
+          "            # linear/mamba metadata (it requires query_start_loc).",
+          "            self.full_attn_backend.init_forward_metadata(forward_batch)",
+          "            return",
+          "        for attn_backend in self.attn_backend_list:",
+          "            attn_backend.init_forward_metadata(forward_batch)"
+        ]
+      },
+      {
+        "start": 1793,
+        "method": "forward",
+        "lines": [
+          "        is_linear_attn = not self._is_full_attn(layer, kwargs.get(\"layer_id\"))",
+          "",
+          "        # For linear attention, dispatch on the logical mode to match the",
+          "        # built metadata.",
+          "        dispatch_mode = (",
+          "            forward_batch.logical_forward_mode",
+          "            if is_linear_attn",
+          "            else forward_batch.forward_mode",
+          "        )"
+        ]
+      }
+    ],
+    "KimiLinearCacheParams": [
+      {
+        "start": 370,
+        "method": "",
+        "lines": [
+          "@dataclass(kw_only=True, frozen=True)",
+          "class KimiLinearCacheParams(BaseLinearStateParams):",
+          "    shape: KimiLinearStateShape",
+          "",
+          "    @property",
+          "    def is_kda(self) -> bool:",
+          "        return True"
+        ]
+      }
+    ],
+    "KVCacheConfigurator": [
+      {
+        "start": 410,
+        "method": "",
+        "lines": [
+          "@dataclass(slots=True, kw_only=True)",
+          "class KVCacheConfigurator:"
+        ]
+      },
+      {
+        "start": 620,
+        "method": "configure",
+        "lines": [
+          "            config = self._resolve_memory_pool_config(pre_model_load_memory)",
+          "",
+          "        sizes = self._derive_pool_sizes(config=config)",
+          "",
+          "        pools = self._init_pools(",
+          "            sizes=sizes,",
+          "            req_to_token_pool=self.req_to_token_pool,",
+          "            token_to_kv_pool_allocator=self.token_to_kv_pool_allocator,",
+          "        )"
+        ]
+      },
+      {
+        "start": 1675,
+        "method": "_get_mamba_layer_ids_for_req_pool",
+        "lines": [
+          "    def _get_mamba_layer_ids_for_req_pool(self) -> list:",
+          "        # Target layers on this rank only; a draft holding linear state gets its own",
+          "        # pool via clone_with_new_mamba.",
+          "        return [",
+          "            i",
+          "            for i in self.mambaish_config.mamba2_cache_params.layers",
+          "            if self.layer_info.start_layer <= i < self.layer_info.end_layer",
+          "        ]"
+        ]
+      }
+    ],
+    "HybridReqToTokenPool": [
+      {
+        "start": 1573,
+        "method": "",
+        "lines": [
+          "class HybridReqToTokenPool(ReqToTokenPool):"
+        ]
+      },
+      {
+        "start": 1697,
+        "method": "_init_mamba_pool",
+        "lines": [
+          "        self.mamba_map = {layer_id: i for i, layer_id in enumerate(mamba_layer_ids)}"
+        ]
+      },
+      {
+        "start": 1754,
+        "method": "_init_mamba_pool",
+        "lines": [
+          "        self.req_index_to_mamba_index_mapping: torch.Tensor = torch.zeros(",
+          "            req_pool_size, dtype=torch.int32, device=self.device",
+          "        )"
+        ]
+      },
+      {
+        "start": 1851,
+        "method": "get_mamba_indices",
+        "lines": [
+          "    def get_mamba_indices(self, req_indices: torch.Tensor) -> torch.Tensor:",
+          "        return self.req_index_to_mamba_index_mapping[req_indices]"
+        ]
+      }
+    ],
+    "MLATokenToKVPool": [
+      {
+        "start": 5076,
+        "method": "",
+        "lines": [
+          "class MLATokenToKVPool(KVCache, MLAKVView):"
+        ]
+      },
+      {
+        "start": 5193,
+        "method": "_create_buffers",
+        "lines": [
+          "                # The padded slot 0 is used for writing dummy outputs from padded tokens.",
+          "                self.kv_buffer = [",
+          "                    torch.zeros(",
+          "                        (self.layer_buffer_rows(i), 1, self.kv_cache_dim),",
+          "                        dtype=self.store_dtype,",
+          "                        device=self.device,",
+          "                    )",
+          "                    for i in range(self.layer_num)",
+          "                ]"
+        ]
+      },
+      {
+        "start": 5401,
+        "method": "set_mla_kv_buffer",
+        "lines": [
+          "    def set_mla_kv_buffer(",
+          "        self,",
+          "        layer: RadixAttention,",
+          "        loc_info,",
+          "        cache_k_nope: torch.Tensor,",
+          "        cache_k_rope: torch.Tensor,",
+          "        layer_id_override: Optional[int] = None,",
+          "    ):",
+          "        loc, _, _ = unwrap_write_loc(loc_info)"
+        ]
+      },
+      {
+        "start": 5418,
+        "method": "set_mla_kv_buffer",
+        "lines": [
+          "        layer_id = (",
+          "            layer_id_override if layer_id_override is not None else layer.layer_id",
+          "        )",
+          "        self._write_mla_kv_buffer(",
+          "            self.kv_buffer[layer_id - self.start_layer],",
+          "            loc,",
+          "            cache_k_nope,",
+          "            cache_k_rope,",
+          "        )"
+        ]
+      }
+    ],
+    "MambaPool": [
+      {
+        "start": 613,
+        "method": "",
+        "lines": [
+          "class MambaPool:"
+        ]
+      },
+      {
+        "start": 775,
+        "method": "__init__",
+        "lines": [
+          "        conv_state_shape = cache_params.shape.conv",
+          "        temporal_state_shape = cache_params.shape.temporal"
+        ]
+      },
+      {
+        "start": 844,
+        "method": "__init__",
+        "lines": [
+          "                conv_state = [",
+          "                    torch.zeros(",
+          "                        size=(num_mamba_layers, size + 1) + conv_shape,",
+          "                        dtype=conv_dtype,",
+          "                        device=device,",
+          "                    )",
+          "                    for conv_shape in conv_state_shape",
+          "                ]"
+        ]
+      },
+      {
+        "start": 871,
+        "method": "__init__",
+        "lines": [
+          "                temporal_state = torch.zeros(",
+          "                    size=(num_mamba_layers, size + 1) + temporal_state_shape,",
+          "                    dtype=ssm_dtype,",
+          "                    device=device,",
+          "                )"
+        ]
+      }
+    ],
+    "UnifiedRadixCache": [
+      {
+        "start": 225,
+        "method": "",
+        "lines": [
+          "class UnifiedRadixCache(BasePrefixCache):"
+        ]
+      },
+      {
+        "start": 728,
+        "method": "match_prefix",
+        "lines": [
+          "    def match_prefix(self, params: MatchPrefixParams) -> MatchResult:",
+          "        result = self.session.try_match_prefix(params)",
+          "        if result is not None:",
+          "            return result",
+          "        return self._match_tree(params)"
+        ]
+      },
+      {
+        "start": 734,
+        "method": "_match_tree",
+        "lines": [
+          "    def _match_tree(self, params: MatchPrefixParams) -> MatchResult:",
+          "        if self.disable:",
+          "            return self.tree_core.empty_match_result",
+          "        result = self.tree_core.match_prefix(params)",
+          "        # Apply the walk's actions (e.g. a pending write-through relocation on",
+          "        # a split) before the finalizers, which can evict or raise.",
+          "        self._apply_cache_actions(result.cache_actions)",
+          "        return self._finalize_match_result(params, result)"
+        ]
+      },
+      {
+        "start": 743,
+        "method": "_finalize_match_result",
+        "lines": [
+          "    def _finalize_match_result(",
+          "        self, params: MatchPrefixParams, result: MatchResult",
+          "    ) -> MatchResult:",
+          "        for component in self._components_tuple:",
+          "            result = component.finalize_match_result_in_cache(params, result)"
+        ]
+      }
+    ],
+    "TopK": [
+      {
+        "start": 707,
+        "method": "",
+        "lines": [
+          "class TopK(BaseFusedOp):"
+        ]
+      },
+      {
+        "start": 933,
+        "method": "forward_cuda",
+        "lines": [
+          "        if output_format == TopKOutputFormat.BYPASSED:",
+          "            return BypassedTopKOutput(",
+          "                hidden_states=hidden_states,",
+          "                raw_router_logits=router_logits,",
+          "                topk_config=self.topk_config,",
+          "                num_token_non_padded=num_token_non_padded,",
+          "                expert_location_dispatch_info=(",
+          "                    expert_location_dispatch_info if requires_remapping else None",
+          "                ),",
+          "            )",
+          "        else:",
+          "            self.topk_config.torch_native = False",
+          "            with use_symmetric_memory(",
+          "                get_parallel().tp_group, disabled=not is_allocation_symmetric()",
+          "            ):",
+          "                topk_output = select_experts(",
+          "                    hidden_states=hidden_states,",
+          "                    layer_id=self.layer_id,",
+          "                    router_logits=router_logits,",
+          "                    topk_config=self.topk_config,",
+          "                    num_token_non_padded=num_token_non_padded,",
+          "                    expert_location_dispatch_info=expert_location_dispatch_info,",
+          "                    dynamic_expert_bias=dynamic_expert_bias,",
+          "                    router_logits_partials=router_logits_partials,",
+          "                )",
+          "        return self._apply_waterfill(topk_output, hidden_states.shape[0])"
+        ]
+      }
+    ],
+    "KDAAttnBackend": [
+      {
+        "start": 474,
+        "method": "",
+        "lines": [
+          "class KDAAttnBackend(MambaAttnBackendBase):"
+        ]
+      },
+      {
+        "start": 988,
+        "method": "forward_decode",
+        "lines": [
+          "        qkv = causal_conv1d_update(",
+          "            mixed_qkv,",
+          "            conv_states.transpose(-1, -2),",
+          "            layer.conv_weights,",
+          "            layer.bias,",
+          "            activation=\"silu\",",
+          "            conv_state_indices=cache_indices,",
+          "        )"
+        ]
+      },
+      {
+        "start": 1006,
+        "method": "forward_decode",
+        "lines": [
+          "            core_attn_out = self.kernel_dispatcher.packed_decode(",
+          "                mixed_qkv=qkv,",
+          "                a=a,",
+          "                b=b,",
+          "                A_log=layer.A_log,",
+          "                dt_bias=layer.dt_bias,",
+          "                scale=layer.head_k_dim**-0.5,",
+          "                ssm_states=ssm_states,",
+          "                cache_indices=cache_indices,",
+          "                num_v_heads=layer.num_v_heads,",
+          "                head_v_dim=layer.head_v_dim,",
+          "                lower_bound=layer.lower_bound,",
+          "                replayssm_d=replayssm_d,",
+          "                replayssm_k=replayssm_k,",
+          "                replayssm_g=replayssm_g,",
+          "                replayssm_write_pos=replayssm_write_pos,",
+          "                replayssm_force_flush=replayssm_force_flush,",
+          "            )"
+        ]
+      },
+      {
+        "start": 1216,
+        "method": "forward_extend",
+        "lines": [
+          "        core_attn_out = self.kernel_dispatcher.extend(",
+          "            q=q,",
+          "            k=k,",
+          "            v=v,",
+          "            g=a,",
+          "            beta=b,",
+          "            ssm_states=ssm_states,",
+          "            cache_indices=cache_indices,",
+          "            query_start_loc=query_start_loc,",
+          "            query_start_loc_i64=self.forward_metadata.query_start_loc_i64,"
+        ]
+      },
+      {
+        "start": 1252,
+        "method": "forward_extend",
+        "lines": [
+          "        )"
+        ]
+      }
+    ],
+    "KDAKernelDispatcher": [
+      {
+        "start": 101,
+        "method": "",
+        "lines": [
+          "class KDAKernelDispatcher:"
+        ]
+      },
+      {
+        "start": 303,
+        "method": "packed_decode",
+        "lines": [
+          "        if not self.supports_packed_decode:",
+          "            return None",
+          "        return self.decode_kernel.packed_decode(",
+          "            mixed_qkv,",
+          "            a,",
+          "            b,",
+          "            A_log=A_log,",
+          "            dt_bias=dt_bias,",
+          "            scale=scale,",
+          "            ssm_states=ssm_states,",
+          "            cache_indices=cache_indices,",
+          "            num_v_heads=num_v_heads,",
+          "            head_v_dim=head_v_dim,",
+          "            **kwargs,",
+          "        )"
+        ]
+      },
+      {
+        "start": 407,
+        "method": "effective_extend_kernel",
+        "lines": [
+          "    def effective_extend_kernel(",
+          "        self, lower_bound: Optional[float], num_tokens: int, num_seqs: int = 1",
+          "    ):",
+          "        \"\"\"The packed FlashInfer prefill kernel requires more than one token per",
+          "        sequence. A batch where every sequence extends exactly one token (e.g.",
+          "        retracted requests re-entering with a fully cached prefix) would fall to",
+          "        FlashInfer's grouped recurrent kernel, which only accepts a bf16 state",
+          "        pool; the KDA pool is fp32, so route those batches to Triton.\"\"\"",
+          "        kernel = self.extend_kernel",
+          "        if self.prefill_backend.is_flashinfer() and num_tokens <= max(num_seqs, 1):",
+          "            return self.triton_kernel",
+          "        if lower_bound is not None and not getattr(kernel, \"supports_safe_gate\", True):",
+          "            kernel = self.triton_kernel",
+          "        return kernel"
+        ]
+      }
+    ],
+    "TritonKDAKernel": [
+      {
+        "start": 27,
+        "method": "",
+        "lines": [
+          "class TritonKDAKernel(LinearAttnKernelBase):"
+        ]
+      },
+      {
+        "start": 114,
+        "method": "packed_decode",
+        "lines": [
+          "        fused_recurrent_kda_packed_decode(",
+          "            mixed_qkv=mixed_qkv,",
+          "            a=a,",
+          "            b=b,",
+          "            A_log=A_log.reshape(-1),",
+          "            dt_bias=dt_bias.reshape(-1),",
+          "            scale=scale,",
+          "            initial_state=ssm_states,",
+          "            out=out,",
+          "            ssm_state_indices=cache_indices,",
+          "            use_qk_l2norm_in_kernel=True,",
+          "            lower_bound=lower_bound,",
+          "        )"
+        ]
+      },
+      {
+        "start": 263,
+        "method": "extend",
+        "lines": [
+          "        return chunk_kda(",
+          "            q=q,",
+          "            k=k,",
+          "            v=v,",
+          "            g=g,",
+          "            beta=beta,",
+          "            initial_state=ssm_states,",
+          "            initial_state_indices=cache_indices,",
+          "            use_qk_l2norm_in_kernel=True,",
+          "            cu_seqlens=query_start_loc,",
+          "            A_log=A_log,",
+          "            dt_bias=dt_bias,",
+          "            lower_bound=lower_bound,",
+          "            beta_is_raw=beta_is_raw,",
+          "            output_intermediate_states=return_intermediate_states,",
+          "            track_state=kwargs.get(\"track_state\"),",
+          "            track_chunk_idx=kwargs.get(\"track_chunk_idx\"),",
+          "            chunk_indices=kwargs.get(\"chunk_indices\"),",
+          "            chunk_offsets=kwargs.get(\"chunk_offsets\"),",
+          "        )"
+        ]
+      }
+    ],
+    "Fp8Config": [
+      {
+        "start": 251,
+        "method": "",
+        "lines": [
+          "class Fp8Config(QuantizationConfig):"
+        ]
+      },
+      {
+        "start": 269,
+        "method": "__init__",
+        "lines": [
+          "        self.is_fp4_experts = is_fp4_experts"
+        ]
+      },
+      {
+        "start": 462,
+        "method": "get_quant_method",
+        "lines": [
+          "            if self.is_fp4_experts and get_moe_runner_backend().is_flashinfer_mxfp4():",
+          "                # SM100 uses TRT-LLM; SM90 uses W4A16 and SM120 uses MXFP8xMXFP4.",
+          "                if get_platform().is_sm90 or get_platform().is_sm120:",
+          "                    from sglang.srt.layers.quantization.mxfp4_flashinfer_cutlass_moe import (",
+          "                        Mxfp4FlashinferCutlassMoEMethod,",
+          "                    )",
+          "",
+          "                    return Mxfp4FlashinferCutlassMoEMethod(fp8_method, prefix=prefix)"
+        ]
+      }
+    ],
+    "Fp8MoEMethod": [
+      {
+        "start": 1632,
+        "method": "",
+        "lines": [
+          "class Fp8MoEMethod(FusedMoEMethodBase):"
+        ]
+      },
+      {
+        "start": 1742,
+        "method": "create_fp8_moe_weight_",
+        "lines": [
+          "    def create_fp8_moe_weight_(",
+          "        layer: Module,",
+          "        num_experts: int,",
+          "        hidden_size: int,",
+          "        intermediate_size_per_partition: int,",
+          "        block_quant: bool,",
+          "        quant_config,",
+          "        use_mxfp8: bool,",
+          "        is_checkpoint_fp8_serialized: bool,",
+          "        is_fp4_expert: bool,",
+          "        params_dtype: torch.dtype,",
+          "        with_bias: bool = False,",
+          "        fp4_scale_dtype: Optional[torch.dtype] = None,",
+          "        weight_block_size: Optional[List[int]] = None,",
+          "        w2_weight_block_size: Optional[List[int]] = None,",
+          "        allow_fp8_blockwise_tail: bool = False,",
+          "        **extra_weight_attrs,",
+          "    ):"
+        ]
+      },
+      {
+        "start": 1899,
+        "method": "create_fp8_moe_weight_",
+        "lines": [
+          "        # WEIGHT_SCALES",
+          "        if is_fp4_expert:",
+          "            fp4_block_k = 32",
+          "            if fp4_scale_dtype is None:",
+          "                fp4_scale_dtype = (",
+          "                    torch.float8_e8m0fnu if _use_aiter or is_xpu() else torch.float32",
+          "                )",
+          "            w13_weight_scale = torch.nn.Parameter(",
+          "                torch.ones(",
+          "                    num_experts,",
+          "                    w13_num_shards * intermediate_size_per_partition,",
+          "                    hidden_size // fp4_block_k,",
+          "                    dtype=fp4_scale_dtype,",
+          "                ),",
+          "                requires_grad=False,",
+          "            )"
+        ]
+      }
+    ],
+    "Mxfp4FlashinferCutlassMoEMethod": [
+      {
+        "start": 33,
+        "method": "",
+        "lines": [
+          "class Mxfp4FlashinferCutlassMoEMethod:"
+        ]
+      },
+      {
+        "start": 53,
+        "method": "load_up_proj_weight_first",
+        "lines": [
+          "    @property",
+          "    def load_up_proj_weight_first(self) -> bool:",
+          "        \"\"\"Load W13 directly as ``[up; gate]`` for FlashInfer CUTLASS.\"\"\"",
+          "        return True"
+        ]
+      },
+      {
+        "start": 67,
+        "method": "create_weights",
+        "lines": [
+          "        # Both CUTLASS paths require dimensions aligned to 128.",
+          "        if hidden_size % 128 != 0 or intermediate_size_per_partition % 128 != 0:",
+          "            raise ValueError(",
+          "                \"Mxfp4FlashinferCutlassMoEMethod requires hidden_size and \"",
+          "                \"intermediate_size_per_partition to be multiples of 128 \"",
+          "                f\"(got hidden={hidden_size}, \"",
+          "                f\"intermediate={intermediate_size_per_partition}).\"",
+          "            )",
+          "        # Keep checkpoint scales in native E8M0 instead of staging them as FP32.",
+          "        self._fp8.create_weights(",
+          "            layer,",
+          "            num_experts,",
+          "            hidden_size,",
+          "            intermediate_size_per_partition,",
+          "            params_dtype,",
+          "            fp4_scale_dtype=torch.float8_e8m0fnu,",
+          "            **extra_weight_attrs,",
+          "        )"
+        ]
+      }
+    ],
+    "reasoning_parser.Ling3Detector": [
+      {
+        "start": 1133,
+        "method": "",
+        "lines": [
+          "class Ling3Detector(Glm45Detector):"
+        ]
+      },
+      {
+        "start": 1165,
+        "method": "detect_and_parse",
+        "lines": [
+          "    def detect_and_parse(self, text: str) -> StreamingParseResult:",
+          "        ret = super().detect_and_parse(text)",
+          "        if (",
+          "            self._force_nonempty_content",
+          "            and ret.reasoning_text",
+          "            and not ret.normal_text",
+          "            and self.tool_start_token not in text",
+          "        ):",
+          "            ret.normal_text, ret.reasoning_text = ret.reasoning_text, ret.normal_text",
+          "        return ret"
+        ]
+      }
+    ],
+    "ling3_detector.Ling3Detector": [
+      {
+        "start": 6,
+        "method": "",
+        "lines": [
+          "class Ling3Detector(Glm4MoeDetector):"
+        ]
+      },
+      {
+        "start": 17,
+        "method": "",
+        "lines": [
+          "    _STREAMING_PARTIAL_PATTERN = re.compile(",
+          "        r\"\\A(?:(?!<tool_call>).)*<tool_call>\\s*(.*?)\"",
+          "        r\"(?:(?:\\\\n|\\n)\\s*|(?=<arg_key>)|(?=</tool_call>))\"",
+          "        r\"(.*?)(</tool_call>|$)\",",
+          "        re.DOTALL,",
+          "    )"
+        ]
+      },
+      {
+        "start": 24,
+        "method": "__init__",
+        "lines": [
+          "    def __init__(self):",
+          "        super().__init__()",
+          "        self.func_detail_regex = re.compile(",
+          "            r\"\\A<tool_call>\\s*(.*?)(?:(?:\\\\n|\\n)\\s*|(?=<arg_key>)|(?=</tool_call>))\"",
+          "            r\"(<arg_key>.*?)?</tool_call>\",",
+          "            re.DOTALL,",
+          "        )"
+        ]
+      }
+    ],
+    "BailingMoeForCausalLMNextN": [
+      {
+        "start": 195,
+        "method": "",
+        "lines": [
+          "class BailingMoeForCausalLMNextN(nn.Module):"
+        ]
+      },
+      {
+        "start": 250,
+        "method": "__init__",
+        "lines": [
+          "        if is_bailing_moe_v3:",
+          "            self.base_load_weights_func = BailingMoeV3ForCausalLM.load_weights",
+          "            self.post_load_weights_func = BailingMoeV3ForCausalLM.post_load_weights",
+          "        elif config.model_type == \"bailing_hybrid\":",
+          "            self.base_load_weights_func = BailingMoeV2_5ForCausalLM.load_weights",
+          "            self.post_load_weights_func = BailingMoeV2_5ForCausalLM.post_load_weights"
+        ]
+      },
+      {
+        "start": 292,
+        "method": "load_weights",
+        "lines": [
+          "    def load_weights(self, weights: Iterable[Tuple[str, torch.Tensor]]):",
+          "        self.base_load_weights_func(self, weights, is_nextn=True)"
+        ]
+      }
+    ],
+    "Engine": [
+      {
+        "start": 259,
+        "method": "",
+        "lines": [
+          "class Engine(EngineScoreMixin, EngineBase):"
+        ]
+      },
+      {
+        "start": 1008,
+        "method": "_launch_scheduler_processes",
+        "lines": [
+          "        def wait_for_ready():",
+          "            infos = _wait_for_scheduler_ready(scheduler_pipe_readers, scheduler_procs)"
+        ]
+      },
+      {
+        "start": 1271,
+        "method": "_launch_subprocesses",
+        "lines": [
+          "        scheduler_init_result, scheduler_procs = cls._launch_scheduler_processes(",
+          "            server_args, port_args, run_scheduler_process_func, **launch_kwargs",
+          "        )"
+        ]
+      },
+      {
+        "start": 1387,
+        "method": "_launch_subprocesses",
+        "lines": [
+          "        startup_complete = False",
+          "        try:",
+          "            # Wait for the model to finish loading",
+          "            scheduler_init_result.wait_for_ready()"
+        ]
+      }
+    ],
+    "Scheduler": [
+      {
+        "start": 518,
+        "method": "",
+        "lines": [
+          "class Scheduler(",
+          "    SchedulerDisaggregationDecodeMixin,",
+          "    SchedulerDisaggregationPrefillMixin,",
+          "    SchedulerPPMixin,",
+          "    SchedulerDllmMixin,",
+          "    SchedulerMlxOverlapMixin,",
+          "):"
+        ]
+      },
+      {
+        "start": 1235,
+        "method": "init_model_worker",
+        "lines": [
+          "    def init_model_worker(self):",
+          "        # Load model weights.",
+          "        self.init_tp_model_worker()",
+          "        if get_model().is_startup_weight_load_overlap:",
+          "            self.tp_worker.start_startup_weight_load()",
+          "        self.maybe_init_draft_worker()",
+          "",
+          "        # Prepare KV cache pools for all workers",
+          "        tic = time.perf_counter()",
+          "        self.init_memory_pools()"
+        ]
+      },
+      {
+        "start": 1252,
+        "method": "init_model_worker",
+        "lines": [
+          "        self.init_all_attention_backends()",
+          "        self.init_all_cuda_graphs()"
+        ]
+      },
+      {
+        "start": 2175,
+        "method": "get_init_info",
+        "lines": [
+          "    def get_init_info(self) -> Dict[str, Any]:",
+          "        \"\"\"Return scheduler initialization info for handshake.",
+          "",
+          "        This method provides the initialization info needed by the tokenizer manager",
+          "        and other components to verify the scheduler is ready.",
+          "        \"\"\"",
+          "        result_dict = {",
+          "            \"status\": \"ready\",",
+          "            \"max_total_num_tokens\": self.max_total_num_tokens,",
+          "            \"max_req_len\": self.max_req_len,",
+          "            \"max_req_input_len\": self.max_req_input_len,",
+          "            \"startup_time\": self.startup_time,",
+          "        }"
+        ]
+      }
+    ],
+    "TokenizerManager": [
+      {
+        "start": 649,
+        "method": "",
+        "lines": [
+          "class TokenizerManager(TokenizerControlMixin, TokenizerManagerScoreMixin):"
+        ]
+      },
+      {
+        "start": 933,
+        "method": "is_healthy",
+        "lines": [
+          "    def is_healthy(self) -> bool:",
+          "        \"\"\"Return whether startup completed and the server is neither unhealthy nor shutting down.\"\"\"",
+          "        return not self.gracefully_exit and self.server_status == ServerStatus.Up"
+        ]
+      },
+      {
+        "start": 937,
+        "method": "is_ready",
+        "lines": [
+          "    def is_ready(self) -> bool:",
+          "        \"\"\"Return whether this server should receive new requests.\"\"\"",
+          "        return not self.is_pause and self.is_healthy()"
+        ]
+      }
+    ]
+  }
+}

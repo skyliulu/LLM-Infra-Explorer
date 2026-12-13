@@ -1,0 +1,1619 @@
+{
+  "rev": "49c9d75462ff8b7192c20f117bbd861d4dffd3ad",
+  "version": "5.19.0",
+  "entries": {
+    "cli": {
+      "file": "python/pyproject.toml",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/pyproject.toml",
+      "segments": [
+        {
+          "start": 233,
+          "lines": [
+            "sglang = \"sglang.cli.main:main\""
+          ]
+        }
+      ]
+    },
+    "main": {
+      "file": "python/sglang/cli/main.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/cli/main.py",
+      "segments": [
+        {
+          "start": 45,
+          "lines": [
+            "    args, extra_argv = parser.parse_known_args()",
+            "",
+            "    if args.subcommand == \"serve\":",
+            "        from sglang.cli.serve import serve",
+            "",
+            "        serve(args, extra_argv)"
+          ]
+        }
+      ]
+    },
+    "serve": {
+      "file": "python/sglang/cli/serve.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/cli/serve.py",
+      "segments": [
+        {
+          "start": 255,
+          "lines": [
+            "        registered.backend.run(request)"
+          ]
+        },
+        {
+          "start": 103,
+          "lines": [
+            "def _run_llm(request: ServeRequest) -> None:"
+          ]
+        },
+        {
+          "start": 108,
+          "lines": [
+            "    from sglang.launch_server import run_server",
+            "    from sglang.srt.server_args import prepare_server_args",
+            "",
+            "    server_args = prepare_server_args(list(request.argv))",
+            "    run_server(server_args)"
+          ]
+        }
+      ]
+    },
+    "args": {
+      "file": "python/sglang/srt/server_args.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/server_args.py",
+      "segments": [
+        {
+          "start": 788,
+          "lines": [
+            "    raw_args = parser.parse_args(argv)"
+          ]
+        },
+        {
+          "start": 802,
+          "lines": [
+            "    server_args = ServerArgs.from_cli_args(raw_args)"
+          ]
+        }
+      ]
+    },
+    "start": {
+      "file": "python/sglang/launch_server.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/launch_server.py",
+      "segments": [
+        {
+          "start": 17,
+          "lines": [
+            "def run_server(server_args):",
+            "    \"\"\"Start the server server_args selects: encoder (HTTP or gRPC), Ray, or HTTP.\"\"\"",
+            "    # `prepare_server_args` returns raw input. Resolve it before any server",
+            "    # starts, so that its checks, among them that `--grpc-mode` requires",
+            "    # `--encoder-only`, run first.",
+            "    server_args.resolve_once()",
+            "    cfg = resolving_view(server_args)"
+          ]
+        }
+      ]
+    },
+    "resolve": {
+      "file": "python/sglang/srt/server_args.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/server_args.py",
+      "segments": [
+        {
+          "start": 281,
+          "lines": [
+            "        from sglang.srt.arg_groups.pipeline import run_resolution_pipeline"
+          ]
+        },
+        {
+          "start": 299,
+          "lines": [
+            "            run_resolution_pipeline(self)"
+          ]
+        }
+      ]
+    },
+    "define": {
+      "file": "python/sglang/srt/configs/bailing_hybrid.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/bailing_hybrid.py",
+      "segments": [
+        {
+          "start": 45,
+          "lines": [
+            "class BailingHybridConfig(PretrainedConfig):",
+            "    model_type = \"bailing_hybrid\""
+          ]
+        }
+      ]
+    },
+    "export": {
+      "file": "python/sglang/srt/configs/all_configs.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/all_configs.py",
+      "segments": [
+        {
+          "start": 2,
+          "lines": [
+            "from sglang.srt.configs.bailing_hybrid import BailingHybridConfig, BailingMoeV3VLConfig"
+          ]
+        }
+      ]
+    },
+    "register": {
+      "file": "python/sglang/srt/hf_transformers/common.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/hf_transformers/common.py",
+      "segments": [
+        {
+          "start": 128,
+          "lines": [
+            "_CONFIG_REGISTRY: Dict[str, Type[PretrainedConfig]] = {",
+            "    cls.model_type: cls",
+            "    for cls in [",
+            "        AfmoeConfig,",
+            "        BailingHybridConfig,"
+          ]
+        },
+        {
+          "start": 304,
+          "lines": [
+            "for name, cls in _CONFIG_REGISTRY.items():",
+            "    try:",
+            "        AutoConfig.register(name, cls)"
+          ]
+        }
+      ]
+    },
+    "extra": {
+      "file": "models/auto/configuration_auto.py",
+      "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/models/auto/configuration_auto.py",
+      "segments": [
+        {
+          "start": 135,
+          "lines": [
+            "    def register(self, key: str, value: type[PreTrainedConfig], exist_ok=False) -> None:",
+            "        \"\"\"",
+            "        Register a new configuration in this mapping.",
+            "        \"\"\"",
+            "        if key in self._mapping and not exist_ok:",
+            "            raise ValueError(f\"'{key}' is already used by a Transformers config, pick another name.\")",
+            "        self._extra_content[key] = value"
+          ]
+        },
+        {
+          "start": 462,
+          "lines": [
+            "        CONFIG_MAPPING.register(model_type, config, exist_ok=exist_ok)"
+          ]
+        }
+      ]
+    },
+    "hook": {
+      "file": "python/sglang/srt/arg_groups/pipeline.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/arg_groups/pipeline.py",
+      "segments": [
+        {
+          "start": 166,
+          "lines": [
+            "    from sglang.srt.arg_groups.muse_spark_hook import apply_muse_spark_env_defaults",
+            "",
+            "    apply_muse_spark_env_defaults(server_args)"
+          ]
+        }
+      ]
+    },
+    "probe": {
+      "file": "python/sglang/srt/arg_groups/muse_spark_hook.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/arg_groups/muse_spark_hook.py",
+      "segments": [
+        {
+          "start": 49,
+          "lines": [
+            "    hf_config = get_config(",
+            "        cfg.model_path,",
+            "        trust_remote_code=cfg.trust_remote_code,",
+            "        revision=cfg.revision,",
+            "        model_config_parser=cfg.model_config_parser,",
+            "        **config_kwargs,",
+            "    )",
+            "    arch = _muse_spark_arch_of(hf_config)",
+            "    if arch is None:",
+            "        return"
+          ]
+        }
+      ]
+    },
+    "parser": {
+      "file": "python/sglang/srt/hf_transformers/config.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/hf_transformers/config.py",
+      "segments": [
+        {
+          "start": 406,
+          "lines": [
+            "    if model_config_parser == \"auto\":",
+            "        # `model` is post-rewrite (gguf parent / runai uri / remote pull).",
+            "        model_config_parser = \"mistral\" if is_mistral_model(model) else \"hf\"",
+            "",
+            "    parser = get_model_config_parser(model_config_parser)",
+            "    try:",
+            "        config = parser.parse(",
+            "            model, trust_remote_code=trust_remote_code, revision=revision, **kwargs",
+            "        )"
+          ]
+        },
+        {
+          "start": 238,
+          "lines": [
+            "        config_dict, unused_kwargs = PretrainedConfig.get_config_dict(",
+            "            model, revision=revision, **kwargs",
+            "        )"
+          ]
+        },
+        {
+          "start": 248,
+          "lines": [
+            "        if config is None:",
+            "            config = _try_load_raw_mamba_config(model, revision, **kwargs)",
+            "        if config is None:",
+            "            config = AutoConfig.from_pretrained(",
+            "                model,",
+            "                trust_remote_code=trust_remote_code,",
+            "                revision=revision,",
+            "                **kwargs,",
+            "            )"
+          ]
+        },
+        {
+          "start": 200,
+          "lines": [
+            "    config_dict, _ = PretrainedConfig.get_config_dict(",
+            "        model, revision=revision, **kwargs",
+            "    )",
+            "    # Raw state-spaces Mamba: has d_model + ssm_cfg, and no model_type/arch.",
+            "    if config_dict.get(\"model_type\") or config_dict.get(\"architectures\"):",
+            "        return None"
+          ]
+        }
+      ]
+    },
+    "read": {
+      "file": "configuration_utils.py",
+      "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/configuration_utils.py",
+      "segments": [
+        {
+          "start": 840,
+          "lines": [
+            "            configuration_file = kwargs.pop(\"_configuration_file\", CONFIG_NAME) if gguf_file is None else gguf_file",
+            "",
+            "            try:",
+            "                # Load from local folder or from cache or download from model Hub and cache",
+            "                resolved_config_file = cached_file(",
+            "                    pretrained_model_name_or_path,",
+            "                    configuration_file,"
+          ]
+        },
+        {
+          "start": 884,
+          "lines": [
+            "                config_dict = cls._dict_from_json_file(resolved_config_file)"
+          ]
+        },
+        {
+          "start": 987,
+          "lines": [
+            "    @classmethod",
+            "    def _dict_from_json_file(cls, json_file: str | os.PathLike):",
+            "        with open(json_file, encoding=\"utf-8\") as reader:",
+            "            text = reader.read()",
+            "        config_dict = json.loads(text)",
+            "",
+            "        return cls._decode_special_floats(config_dict)"
+          ]
+        }
+      ]
+    },
+    "auto": {
+      "file": "models/auto/configuration_auto.py",
+      "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/models/auto/configuration_auto.py",
+      "segments": [
+        {
+          "start": 397,
+          "lines": [
+            "        config_dict, unused_kwargs = PreTrainedConfig.get_config_dict(pretrained_model_name_or_path, **kwargs)",
+            "        has_remote_code = \"auto_map\" in config_dict and \"AutoConfig\" in config_dict[\"auto_map\"]",
+            "        has_local_code = \"model_type\" in config_dict and config_dict[\"model_type\"] in CONFIG_MAPPING",
+            "        explicit_local_code = has_local_code and not CONFIG_MAPPING[config_dict[\"model_type\"]].__module__.startswith(",
+            "            \"transformers.\"",
+            "        )",
+            "        if has_remote_code:",
+            "            class_ref = config_dict[\"auto_map\"][\"AutoConfig\"]",
+            "            if \"--\" in class_ref:"
+          ]
+        },
+        {
+          "start": 409,
+          "lines": [
+            "            trust_remote_code = resolve_trust_remote_code(",
+            "                trust_remote_code, pretrained_model_name_or_path, has_local_code, has_remote_code, upstream_repo",
+            "            )",
+            "",
+            "        if has_remote_code and trust_remote_code and not explicit_local_code:"
+          ]
+        },
+        {
+          "start": 419,
+          "lines": [
+            "        elif \"model_type\" in config_dict:"
+          ]
+        },
+        {
+          "start": 428,
+          "lines": [
+            "                config_class = CONFIG_MAPPING[config_dict[\"model_type\"]]"
+          ]
+        },
+        {
+          "start": 440,
+          "lines": [
+            "            return config_class.from_dict(config_dict, **unused_kwargs)"
+          ]
+        }
+      ]
+    },
+    "trust": {
+      "file": "dynamic_module_utils.py",
+      "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/dynamic_module_utils.py",
+      "segments": [
+        {
+          "start": 787,
+          "lines": [
+            "    if has_remote_code and not has_local_code and not trust_remote_code:",
+            "        raise ValueError(",
+            "            f\"{error_message} You can inspect the repository content at https://hf.co/{model_name}.\\n\"",
+            "            f\"Please pass the argument `trust_remote_code=True` to allow custom code to be run.\"",
+            "        )"
+          ]
+        }
+      ]
+    },
+    "make": {
+      "file": "configuration_utils.py",
+      "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/configuration_utils.py",
+      "segments": [
+        {
+          "start": 946,
+          "lines": [
+            "        config = cls(**config_dict)"
+          ]
+        },
+        {
+          "start": 963,
+          "lines": [
+            "        logger.info(f\"Model config {config}\")",
+            "        if return_unused_kwargs:",
+            "            return config, kwargs",
+            "        else:",
+            "            return config"
+          ]
+        }
+      ]
+    },
+    "init": {
+      "file": "python/sglang/srt/configs/bailing_hybrid.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/bailing_hybrid.py",
+      "segments": [
+        {
+          "start": 49,
+          "lines": [
+            "    def __init__(",
+            "        self,",
+            "        vocab_size=157184,",
+            "        hidden_size=2048,",
+            "        intermediate_size=5120,",
+            "        num_hidden_layers=20,",
+            "        num_attention_heads=16,"
+          ]
+        },
+        {
+          "start": 106,
+          "lines": [
+            "        self.num_hidden_layers = num_hidden_layers"
+          ]
+        },
+        {
+          "start": 141,
+          "lines": [
+            "        self.layer_group_size = layer_group_size"
+          ]
+        },
+        {
+          "start": 150,
+          "lines": [
+            "        self.qk_head_dim = qk_nope_head_dim + qk_rope_head_dim",
+            "        self.rope_interleave = rope_interleave",
+            "        self.short_conv_kernel_size = short_conv_kernel_size",
+            "        # KDA is what distinguishes Ling-V3 from the V2.5 / lightning",
+            "        # checkpoints; only the former carries a short conv.",
+            "        self.use_kda = short_conv_kernel_size is not None",
+            "        self.no_kda_lora = no_kda_lora",
+            "        self.kda_safe_gate = kda_safe_gate",
+            "        self.kda_lower_bound = kda_lower_bound if kda_safe_gate else None"
+          ]
+        }
+      ]
+    },
+    "reload": {
+      "file": "python/sglang/srt/hf_transformers/config.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/hf_transformers/config.py",
+      "segments": [
+        {
+          "start": 314,
+          "lines": [
+            "        elif config.model_type in _CONFIG_REGISTRY:",
+            "            model_type = config.model_type"
+          ]
+        },
+        {
+          "start": 325,
+          "lines": [
+            "            if not isinstance(config, (Mamba2Config, MambaConfig, FalconMambaConfig)):",
+            "                config = _CONFIG_REGISTRY[model_type].from_pretrained(",
+            "                    model, revision=revision",
+            "                )"
+          ]
+        },
+        {
+          "start": 368,
+          "lines": [
+            "@lru_cache_frozenset(maxsize=32)",
+            "def get_config(",
+            "    model: str,",
+            "    trust_remote_code: bool,",
+            "    revision: Optional[str] = None,",
+            "    model_override_args: Optional[dict] = None,",
+            "    model_config_parser: str = \"auto\",",
+            "    **kwargs,"
+          ]
+        }
+      ]
+    },
+    "defaults": {
+      "file": "configuration_utils.py",
+      "url": "https://github.com/huggingface/transformers/blob/v5.19.0/src/transformers/configuration_utils.py",
+      "segments": [
+        {
+          "start": 1045,
+          "lines": [
+            "    def __repr__(self):",
+            "        return f\"{self.__class__.__name__} {self.to_json_string()}\""
+          ]
+        },
+        {
+          "start": 1180,
+          "lines": [
+            "        if use_diff is True:",
+            "            config_dict = self.to_diff_dict()"
+          ]
+        },
+        {
+          "start": 1067,
+          "lines": [
+            "        # get class specific config dict",
+            "        class_config_dict = self.__class__().to_dict() if not self.has_no_defaults_at_init else {}"
+          ]
+        }
+      ]
+    },
+    "copy": {
+      "file": "python/sglang/srt/configs/model_config.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/model_config.py",
+      "segments": [
+        {
+          "start": 753,
+          "lines": [
+            "        # get_config() is cached. ModelConfig mutates hf_config for draft-model",
+            "        # remapping and architecture-specific normalization, so each instance",
+            "        # must own an isolated copy.",
+            "        self.hf_config = copy.deepcopy(",
+            "            get_config(",
+            "                self.model_path,",
+            "                trust_remote_code=trust_remote_code,",
+            "                revision=revision,",
+            "                model_override_args=self.model_override_args,",
+            "                model_config_parser=model_config_parser,",
+            "                **kwargs,",
+            "            )",
+            "        )"
+          ]
+        }
+      ]
+    },
+    "types": {
+      "file": "python/sglang/srt/configs/bailing_hybrid.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/bailing_hybrid.py",
+      "segments": [
+        {
+          "start": 168,
+          "lines": [
+            "    @property",
+            "    def layers_block_type(self):",
+            "        if self.for_nextn_model:",
+            "            return [HybridLayerType.full_attention.value]",
+            "",
+            "        layer_type_list = []",
+            "",
+            "        if isinstance(self.layer_group_size, int):",
+            "            for l in range(self.num_hidden_layers):",
+            "                if (l + 1) % self.layer_group_size == 0:",
+            "                    layer_type_list.append(HybridLayerType.full_attention.value)",
+            "                else:",
+            "                    layer_type_list.append(HybridLayerType.linear_attention.value)"
+          ]
+        },
+        {
+          "start": 194,
+          "lines": [
+            "    @property",
+            "    def linear_layer_ids(self):",
+            "        return [",
+            "            i",
+            "            for i, type_value in enumerate(self.layers_block_type)",
+            "            if type_value == HybridLayerType.linear_attention.value",
+            "        ]",
+            "",
+            "    @property",
+            "    def full_attention_layer_ids(self):",
+            "        return [",
+            "            i",
+            "            for i, type_value in enumerate(self.layers_block_type)",
+            "            if type_value == HybridLayerType.full_attention.value",
+            "        ]"
+          ]
+        }
+      ]
+    },
+    "layers": {
+      "file": "python/sglang/srt/models/bailing_moe_v3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 1199,
+          "lines": [
+            "        self.layer_group_size = getattr(config, \"layer_group_size\", 1)",
+            "        self.decoder_attention_types = [",
+            "            0 if is_linear_layer(i, self.layer_group_size) else 1",
+            "            for i in range(self.num_layers)",
+            "        ]"
+          ]
+        },
+        {
+          "start": 1230,
+          "lines": [
+            "        def layer_fn(idx, prefix):",
+            "            layer_idx = idx",
+            "            layer_config = copy.deepcopy(config)",
+            "            layer_config.attention_type = self.decoder_attention_types[layer_idx]"
+          ]
+        },
+        {
+          "start": 235,
+          "lines": [
+            "def is_linear_layer(layer_idx, layer_group_size):",
+            "    if layer_idx is None:",
+            "        return False",
+            "    if isinstance(layer_group_size, list):",
+            "        return layer_group_size[layer_idx] == 1",
+            "    if layer_group_size > 0:",
+            "        return (layer_idx + 1) % layer_group_size != 0"
+          ]
+        },
+        {
+          "start": 1012,
+          "lines": [
+            "        self.use_mla = getattr(config, \"full_attention_type\", \"mla\") == \"mla\"",
+            "        self.attention_type = config.attention_type",
+            "        self.config = config",
+            "",
+            "        if config.attention_type == 0:  # Linear layer",
+            "            self.attention = BailingKDA("
+          ]
+        },
+        {
+          "start": 1025,
+          "lines": [
+            "        elif config.attention_type == 1:  # softmax layer",
+            "            if self.use_mla:",
+            "                self.attention = DsV3MLA("
+          ]
+        }
+      ]
+    },
+    "pool": {
+      "file": "python/sglang/srt/mem_cache/memory_pool.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/mem_cache/memory_pool.py",
+      "segments": [
+        {
+          "start": 1697,
+          "lines": [
+            "        self.mamba_map = {layer_id: i for i, layer_id in enumerate(mamba_layer_ids)}"
+          ]
+        },
+        {
+          "start": 4586,
+          "lines": [
+            "        self.full_attention_layer_id_mapping = {",
+            "            id: i for i, id in enumerate(full_attention_layer_ids)",
+            "        }"
+          ]
+        }
+      ]
+    },
+    "route": {
+      "file": "python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+      "segments": [
+        {
+          "start": 176,
+          "lines": [
+            "    def state_layer(self, layer_id: int) -> KVLayer:",
+            "        \"\"\"The layer's recurrent-state route, once a layer-wise host load-back",
+            "        has brought the layer in.\"\"\"",
+            "        return self.token_to_kv_pool.layer_router.read(layer_id, STATE_PART)",
+            "",
+            "    def state_layer_cache(self, layer_id: int):",
+            "        \"\"\"The layer's recurrent state, as the state pool slices it.\"\"\"",
+            "        state = self.state_layer(layer_id)",
+            "        return state.view.mamba2_layer_cache(state.view_layer_id)"
+          ]
+        },
+        {
+          "start": 1574,
+          "lines": [
+            "        return layer_id in self.full_attn_layers"
+          ]
+        }
+      ]
+    },
+    "http": {
+      "file": "python/sglang/launch_server.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/launch_server.py",
+      "segments": [
+        {
+          "start": 48,
+          "lines": [
+            "    else:",
+            "        # Default mode: HTTP mode.",
+            "        from sglang.srt.entrypoints.http_server import launch_server",
+            "",
+            "        launch_server(server_args)"
+          ]
+        }
+      ]
+    },
+    "reserve": {
+      "file": "python/sglang/srt/entrypoints/http_server.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/http_server.py",
+      "segments": [
+        {
+          "start": 3336,
+          "lines": [
+            "    reserved_socket = _reserve_http_socket(server_args)",
+            "    try:",
+            "        # Launch subprocesses",
+            "        (",
+            "            tokenizer_manager,",
+            "            template_manager,",
+            "            port_args,",
+            "            scheduler_init_result,",
+            "            subprocess_watchdog,",
+            "            _weight_cache_daemon_procs,",
+            "        ) = Engine._launch_subprocesses(",
+            "            server_args=server_args,",
+            "            init_tokenizer_manager_func=init_tokenizer_manager_func,",
+            "            run_scheduler_process_func=run_scheduler_process_func,"
+          ]
+        }
+      ]
+    },
+    "spawn": {
+      "file": "python/sglang/srt/entrypoints/engine.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/engine.py",
+      "segments": [
+        {
+          "start": 1271,
+          "lines": [
+            "        scheduler_init_result, scheduler_procs = cls._launch_scheduler_processes(",
+            "            server_args, port_args, run_scheduler_process_func, **launch_kwargs",
+            "        )"
+          ]
+        },
+        {
+          "start": 1379,
+          "lines": [
+            "            tokenizer_manager, template_manager = init_tokenizer_manager_func(",
+            "                server_args, port_args",
+            "            )",
+            "        else:"
+          ]
+        },
+        {
+          "start": 1388,
+          "lines": [
+            "        try:",
+            "            # Wait for the model to finish loading",
+            "            scheduler_init_result.wait_for_ready()"
+          ]
+        }
+      ]
+    },
+    "worker": {
+      "file": "python/sglang/srt/managers/tp_worker.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/managers/tp_worker.py",
+      "segments": [
+        {
+          "start": 486,
+          "lines": [
+            "    def _init_model_config(self):",
+            "        from sglang.srt.configs.model_config import ModelConfig",
+            "",
+            "        self.model_config = ModelConfig.from_server_args(",
+            "            self.server_args,",
+            "            model_path=(",
+            "                get_model().model_path",
+            "                if not self.is_draft_worker"
+          ]
+        }
+      ]
+    },
+    "entry": {
+      "file": "python/sglang/srt/models/bailing_moe_v3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 2029,
+          "lines": [
+            "EntryClass = [",
+            "    BailingMoeV3ForCausalLM,",
+            "]"
+          ]
+        }
+      ]
+    },
+    "registry": {
+      "file": "python/sglang/srt/models/registry.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/registry.py",
+      "segments": [
+        {
+          "start": 134,
+          "lines": [
+            "            if hasattr(module, \"EntryClass\"):",
+            "                entry = module.EntryClass",
+            "                if isinstance(",
+            "                    entry, list",
+            "                ):  # To support multiple model classes in one module",
+            "                    for tmp in entry:",
+            "                        assert tmp.__name__ not in model_arch_name_to_cls, (",
+            "                            f\"Duplicated model implementation for {tmp.__name__}\"",
+            "                        )",
+            "                        model_arch_name_to_cls[tmp.__name__] = tmp"
+          ]
+        }
+      ]
+    },
+    "runner": {
+      "file": "python/sglang/srt/model_executor/model_runner.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/model_executor/model_runner.py",
+      "segments": [
+        {
+          "start": 829,
+          "lines": [
+            "        self.load_model()"
+          ]
+        },
+        {
+          "start": 1452,
+          "lines": [
+            "    def load_model(self):"
+          ]
+        },
+        {
+          "start": 1496,
+          "lines": [
+            "        try:",
+            "            with self._load_format_scope(draft_load_format):",
+            "                loaded = load_model_with_memory_saver(",
+            "                    model_config=self.model_config,",
+            "                    load_config=self.load_config,",
+            "                    device=self.device,",
+            "                    gpu_id=self.gpu_id,"
+          ]
+        },
+        {
+          "start": 1511,
+          "lines": [
+            "        self.loader = loaded.loader",
+            "        self.model = loaded.model"
+          ]
+        }
+      ]
+    },
+    "arch": {
+      "file": "python/sglang/srt/model_loader/utils.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/model_loader/utils.py",
+      "segments": [
+        {
+          "start": 201,
+          "lines": [
+            "    architectures = getattr(model_config.hf_config, \"architectures\", [])"
+          ]
+        },
+        {
+          "start": 224,
+          "lines": [
+            "    is_native_supported = any(",
+            "        ModelRegistry.is_arch_supported(arch) for arch in architectures",
+            "    )",
+            "",
+            "    if model_config.model_impl == ModelImpl.MINDSPORE:",
+            "        architectures = [\"MindSporeForCausalLM\"]",
+            "    elif not is_native_supported or model_config.model_impl == ModelImpl.TRANSFORMERS:",
+            "        architectures = resolve_transformers_arch(model_config, architectures)",
+            "    model_cls, resolved_arch = ModelRegistry.resolve_model_cls(architectures)"
+          ]
+        }
+      ]
+    },
+    "build": {
+      "file": "python/sglang/srt/model_loader/loader.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/model_loader/loader.py",
+      "segments": [
+        {
+          "start": 317,
+          "lines": [
+            "    model_class, _ = get_model_architecture(model_config)",
+            "    shared_experts = resolve_shared_experts_config(",
+            "        model_class, model_config.hf_config, quant_config",
+            "    )",
+            "    kwargs = {",
+            "        \"config\": model_config.hf_config,",
+            "        \"quant_config\": quant_config,",
+            "    }"
+          ]
+        },
+        {
+          "start": 334,
+          "lines": [
+            "    with get_model().override(shared_experts=shared_experts):",
+            "        model = model_class(**kwargs)",
+            "        check_stage_producers(model)"
+          ]
+        }
+      ]
+    },
+    "weights": {
+      "file": "python/sglang/srt/model_loader/loader.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/model_loader/loader.py",
+      "segments": [
+        {
+          "start": 1071,
+          "lines": [
+            "                model = _initialize_model(",
+            "                    model_config,",
+            "                    self.load_config,",
+            "                    quant_config,",
+            "                )",
+            "",
+            "            self.load_weights_and_postprocess(",
+            "                model, self._get_all_weights(model_config, model), target_device",
+            "            )",
+            "",
+            "        return model.eval()"
+          ]
+        },
+        {
+          "start": 1119,
+          "lines": [
+            "        model.load_weights(weights)"
+          ]
+        }
+      ]
+    },
+    "allocate": {
+      "file": "python/sglang/srt/managers/scheduler.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/managers/scheduler.py",
+      "segments": [
+        {
+          "start": 1237,
+          "lines": [
+            "        self.init_tp_model_worker()",
+            "        if get_model().is_startup_weight_load_overlap:",
+            "            self.tp_worker.start_startup_weight_load()",
+            "        self.maybe_init_draft_worker()",
+            "",
+            "        # Prepare KV cache pools for all workers",
+            "        tic = time.perf_counter()",
+            "        self.init_memory_pools()"
+          ]
+        },
+        {
+          "start": 1252,
+          "lines": [
+            "        self.init_all_attention_backends()",
+            "        self.init_all_cuda_graphs()"
+          ]
+        }
+      ]
+    },
+    "size": {
+      "file": "python/sglang/srt/mem_cache/kv_cache_configurator.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/mem_cache/kv_cache_configurator.py",
+      "segments": [
+        {
+          "start": 620,
+          "lines": [
+            "            config = self._resolve_memory_pool_config(pre_model_load_memory)",
+            "",
+            "        sizes = self._derive_pool_sizes(config=config)",
+            "",
+            "        pools = self._init_pools(",
+            "            sizes=sizes,",
+            "            req_to_token_pool=self.req_to_token_pool,",
+            "            token_to_kv_pool_allocator=self.token_to_kv_pool_allocator,",
+            "        )"
+          ]
+        },
+        {
+          "start": 1675,
+          "lines": [
+            "    def _get_mamba_layer_ids_for_req_pool(self) -> list:",
+            "        # Target layers on this rank only; a draft holding linear state gets its own",
+            "        # pool via clone_with_new_mamba.",
+            "        return [",
+            "            i",
+            "            for i in self.mambaish_config.mamba2_cache_params.layers",
+            "            if self.layer_info.start_layer <= i < self.layer_info.end_layer",
+            "        ]"
+          ]
+        },
+        {
+          "start": 2894,
+          "lines": [
+            "        full_attention_layer_ids = (",
+            "            [0]",
+            "            if self.is_draft_worker",
+            "            else [",
+            "                i",
+            "                for i in self.mambaish_config.full_attention_layer_ids",
+            "                if self.layer_info.start_layer <= i < self.layer_info.end_layer",
+            "            ]",
+            "        )"
+          ]
+        }
+      ]
+    },
+    "send": {
+      "file": "python/sglang/srt/managers/scheduler.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/managers/scheduler.py",
+      "segments": [
+        {
+          "start": 2182,
+          "lines": [
+            "            \"status\": \"ready\","
+          ]
+        },
+        {
+          "start": 7641,
+          "lines": [
+            "        pipe_writer.send(scheduler.get_init_info())"
+          ]
+        }
+      ]
+    },
+    "wait": {
+      "file": "python/sglang/srt/entrypoints/engine.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/engine.py",
+      "segments": [
+        {
+          "start": 1008,
+          "lines": [
+            "        def wait_for_ready():",
+            "            infos = _wait_for_scheduler_ready(scheduler_pipe_readers, scheduler_procs)"
+          ]
+        },
+        {
+          "start": 2041,
+          "lines": [
+            "    scheduler_infos = []",
+            "    for i in range(len(scheduler_pipe_readers)):",
+            "        while True:",
+            "            if scheduler_pipe_readers[i].poll(timeout=5.0):",
+            "                try:",
+            "                    data = scheduler_pipe_readers[i].recv()",
+            "                except EOFError:",
+            "                    raise _scheduler_died_error(i, scheduler_procs[i])",
+            "                if data[\"status\"] != \"ready\":",
+            "                    raise RuntimeError(",
+            "                        \"Initialization failed. Please see the error messages above.\"",
+            "                    )",
+            "                scheduler_infos.append(data)",
+            "                break",
+            "",
+            "            # Poll timed out — check all processes for early death",
+            "            for j in range(len(scheduler_procs)):",
+            "                if not scheduler_procs[j].is_alive():"
+          ]
+        }
+      ]
+    },
+    "listen": {
+      "file": "python/sglang/srt/entrypoints/http_server.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/http_server.py",
+      "segments": [
+        {
+          "start": 3388,
+          "lines": [
+            "            _setup_and_run_http_server(",
+            "                server_args,",
+            "                tokenizer_manager,",
+            "                template_manager,",
+            "                port_args,",
+            "                scheduler_init_result.scheduler_infos,",
+            "                subprocess_watchdog,",
+            "                execute_warmup_func=execute_warmup_func,",
+            "                launch_callback=launch_callback,",
+            "                reserved_socket=reserved_socket,"
+          ]
+        },
+        {
+          "start": 3208,
+          "lines": [
+            "                server = uvicorn.Server(",
+            "                    uvicorn.Config(",
+            "                        app,",
+            "                        host=get_serving().host,",
+            "                        port=get_serving().port,"
+          ]
+        },
+        {
+          "start": 3227,
+          "lines": [
+            "                server.run(sockets=_reserved_sockets(server.config, reserved_socket))"
+          ]
+        }
+      ]
+    },
+    "warm": {
+      "file": "python/sglang/srt/entrypoints/http_server.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/http_server.py",
+      "segments": [
+        {
+          "start": 2700,
+          "lines": [
+            "    if not get_serving().skip_server_warmup and not skip_elastic_joiner_warmup:",
+            "        if not execute_warmup_func(server_args):",
+            "            return",
+            "    else:",
+            "        _global_state.tokenizer_manager.server_status = ServerStatus.Up"
+          ]
+        },
+        {
+          "start": 2611,
+          "lines": [
+            "            assert res.status_code == 200, f\"{res.text}\"",
+            "            _global_state.tokenizer_manager.server_status = ServerStatus.Up"
+          ]
+        }
+      ]
+    },
+    "up": {
+      "file": "python/sglang/srt/managers/tokenizer_manager.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/managers/tokenizer_manager.py",
+      "segments": [
+        {
+          "start": 933,
+          "lines": [
+            "    def is_healthy(self) -> bool:",
+            "        \"\"\"Return whether startup completed and the server is neither unhealthy nor shutting down.\"\"\"",
+            "        return not self.gracefully_exit and self.server_status == ServerStatus.Up",
+            "",
+            "    def is_ready(self) -> bool:",
+            "        \"\"\"Return whether this server should receive new requests.\"\"\"",
+            "        return not self.is_pause and self.is_healthy()"
+          ]
+        }
+      ]
+    },
+    "ready": {
+      "file": "python/sglang/srt/entrypoints/http_server.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/entrypoints/http_server.py",
+      "segments": [
+        {
+          "start": 755,
+          "lines": [
+            "@app.get(\"/ready\")",
+            "async def ready() -> Response:",
+            "    \"\"\"Report whether the server is ready to receive new requests.\"\"\"",
+            "    status_code = 200 if _global_state.tokenizer_manager.is_ready() else 503",
+            "    return Response(status_code=status_code)"
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "file": "python/sglang/srt/configs/hybrid_arch.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/hybrid_arch.py",
+      "segments": [
+        {
+          "start": 96,
+          "lines": [
+            "def kimi_linear_config(model_config: ModelConfig):",
+            "    config = model_config.hf_config",
+            "    if isinstance(config, KimiLinearConfig):",
+            "        return config",
+            "    if isinstance(config, BailingHybridConfig) and config.use_kda:",
+            "        return config"
+          ]
+        },
+        {
+          "start": 121,
+          "lines": [
+            "def hybrid_kda_config(model_config: ModelConfig):",
+            "    return kimi_linear_config(model_config) or glm5_next_config(model_config)"
+          ]
+        }
+      ]
+    },
+    "mlaShape": {
+      "file": "python/sglang/srt/configs/model_config.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/model_config.py",
+      "segments": [
+        {
+          "start": 1752,
+          "lines": [
+            "        elif (",
+            "            \"BailingMoeV3ForCausalLM\" in self.hf_config.architectures",
+            "            or \"BailingMoeV3VLForConditionalGeneration\" in self.hf_config.architectures",
+            "        ):",
+            "            self.head_dim = 128",
+            "            self.attention_arch = AttentionArch.MLA",
+            "            self.kv_lora_rank = self.hf_text_config.kv_lora_rank",
+            "            self.qk_rope_head_dim = (",
+            "                0",
+            "                if getattr(self.hf_text_config, \"use_mla_nope\", False)",
+            "                else self.hf_text_config.qk_rope_head_dim",
+            "            )",
+            "            self.v_head_dim = self.hf_text_config.v_head_dim"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "file": "python/sglang/srt/configs/bailing_hybrid.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/configs/bailing_hybrid.py",
+      "segments": [
+        {
+          "start": 210,
+          "lines": [
+            "    @property",
+            "    def mamba2_cache_params(self) -> Union[KimiLinearCacheParams, Mamba2CacheParams]:",
+            "",
+            "        if self.use_kda:",
+            "            shape = KimiLinearStateShape.create(",
+            "                tp_world_size=get_parallel().attn_tp_size,",
+            "                num_heads=self.num_attention_heads,",
+            "                head_dim=self.head_dim,",
+            "                conv_kernel_size=self.short_conv_kernel_size,",
+            "            )",
+            "",
+            "            return KimiLinearCacheParams(shape=shape, layers=self.linear_layer_ids)"
+          ]
+        }
+      ]
+    },
+    "kda": {
+      "file": "python/sglang/srt/models/bailing_moe_v3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 853,
+          "lines": [
+            "class BailingKDA(KimiDeltaAttention):"
+          ]
+        },
+        {
+          "start": 874,
+          "lines": [
+            "        super().__init__(",
+            "            layer_id,",
+            "            hidden_size,",
+            "            kimi_linear_config,",
+            "            quant_config,",
+            "            prefix=prefix,",
+            "            rms_norm_eps=1e-6,",
+            "            no_kda_lora=config.no_kda_lora,",
+            "            safe_gate=config.kda_safe_gate,",
+            "            lower_bound=config.kda_lower_bound,",
+            "            reduce_results=reduce_results,",
+            "            # Ling-V3 shards KDA on the attention-TP group (DP attention) and",
+            "            # carries its own value head dim; upstream Kimi-Linear does neither,",
+            "            # so both are opt-in on KimiDeltaAttention.",
+            "            shard_on_attn_tp=True,",
+            "            v_head_dim=config.v_head_dim,",
+            "        )"
+          ]
+        }
+      ]
+    },
+    "fg": {
+      "file": "python/sglang/srt/models/kimi_linear.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/kimi_linear.py",
+      "segments": [
+        {
+          "start": 278,
+          "lines": [
+            "        self.no_kda_lora = no_kda_lora",
+            "",
+            "        # TODO: support fusion with quant",
+            "        self.do_fuse_qkvbfg = self.no_kda_lora or quant_config is None",
+            "        # Beta joins the fused GEMM only when nothing is quantized.",
+            "        self.fuse_no_lora_beta = self.no_kda_lora and quant_config is None",
+            "",
+            "        if self.do_fuse_qkvbfg and self.no_kda_lora:",
+            "            # No LoRA: f/g are full-rank, so q, k, v, (beta,) f, g all fuse into",
+            "            # one column-parallel GEMM and the f_a/g_a/f_b/g_b pairs disappear.",
+            "            self.qkvbfg_sizes = [",
+            "                projection_size,",
+            "                projection_size,",
+            "                projection_size,",
+            "                *([self.num_heads] if self.fuse_no_lora_beta else []),",
+            "                projection_size,",
+            "                projection_size,",
+            "            ]",
+            "            self.fused_qkvbfg_proj = MergedColumnParallelLinear("
+          ]
+        }
+      ]
+    },
+    "mla": {
+      "file": "python/sglang/srt/models/bailing_moe_v3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 118,
+          "lines": [
+            "class DsV3MLA(DeepseekV2AttentionMLA):"
+          ]
+        },
+        {
+          "start": 158,
+          "lines": [
+            "        self.gated_attention_proj_granularity_type = getattr(",
+            "            config, \"gated_attention_proj_granularity_type\", None",
+            "        )",
+            "        # gated_attn now not support NPU",
+            "        if self.gated_attention_proj_granularity_type == \"head_wise\":",
+            "            self.g_proj = ColumnParallelLinear(",
+            "                self.hidden_size,",
+            "                self.num_heads,",
+            "                bias=False,",
+            "                prefix=f\"{prefix}.output_gate\",",
+            "                quant_config=None,",
+            "                parallel_group=\"attn_tp\",",
+            "            )"
+          ]
+        }
+      ]
+    },
+    "ffn": {
+      "file": "python/sglang/srt/models/bailing_moe_v3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 1079,
+          "lines": [
+            "            if is_nextn or self.layer_id >= config.first_k_dense_replace:",
+            "                self.mlp = BailingMoE(",
+            "                    config,",
+            "                    quant_config=quant_config,",
+            "                    layer_id=self.layer_id,",
+            "                    prefix=prefix,",
+            "                    alt_stream=alt_stream,",
+            "                )",
+            "            else:",
+            "                self.mlp = BailingMLP("
+          ]
+        }
+      ]
+    },
+    "forward": {
+      "file": "python/sglang/srt/models/bailing_moe_v3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 1358,
+          "lines": [
+            "class BailingMoeV3ForCausalLM(nn.Module):"
+          ]
+        },
+        {
+          "start": 1731,
+          "lines": [
+            "    def forward(",
+            "        self,",
+            "        input_ids: torch.Tensor,",
+            "        positions: torch.Tensor,",
+            "        forward_batch: ForwardBatch,",
+            "        input_embeds: Optional[torch.Tensor] = None,",
+            "        pp_proxy_tensors: Optional[PPProxyTensors] = None,",
+            "    ) -> Union[torch.Tensor, PPProxyTensors]:",
+            "        hidden_states = self.model(",
+            "            input_ids=input_ids,",
+            "            positions=positions,",
+            "            input_embeds=input_embeds,",
+            "            forward_batch=forward_batch,",
+            "            pp_proxy_tensors=pp_proxy_tensors,",
+            "        )",
+            "        if self.pp_group.is_last_rank:"
+          ]
+        },
+        {
+          "start": 1750,
+          "lines": [
+            "            return self.logits_processor(",
+            "                input_ids,",
+            "                # keep hidden_states in bf16 so the lm_head matmul runs in bf16",
+            "                # (logits are cast to fp32 inside the logits processor)",
+            "                hidden_states,",
+            "                self.lm_head,",
+            "                forward_batch,",
+            "                aux_hidden_states=aux_hidden_states,",
+            "            )"
+          ]
+        }
+      ]
+    },
+    "shards": {
+      "file": "python/sglang/srt/models/bailing_moe_v3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 1778,
+          "lines": [
+            "    def load_weights(",
+            "        self, weights: Iterable[Tuple[str, torch.Tensor]], is_nextn=False",
+            "    ) -> Set[str]:",
+            "        def load_linear_attn_weight("
+          ]
+        },
+        {
+          "start": 1797,
+          "lines": [
+            "            (\".fused_qkvbfg_proj\", \".q_proj\", 0),",
+            "            (\".fused_qkvbfg_proj\", \".k_proj\", 1),",
+            "            (\".fused_qkvbfg_proj\", \".v_proj\", 2),",
+            "            (\".fused_qkvbfg_proj\", \".b_proj\", 3),",
+            "            (\".fused_qkvbfg_proj\", \".f_proj\", 3),",
+            "            (\".fused_qkvbfg_proj\", \".g_proj\", 4),"
+          ]
+        },
+        {
+          "start": 1894,
+          "lines": [
+            "                    if param_name == \".fused_qkvbfg_proj\":",
+            "                        if not getattr(layer_attn, \"no_kda_lora\", False):",
+            "                            continue",
+            "                        if weight_name == \".b_proj\" and not getattr(",
+            "                            layer_attn, \"fuse_no_lora_beta\", False",
+            "                        ):",
+            "                            continue",
+            "                        if weight_name in {\".f_proj\", \".g_proj\"} and getattr(",
+            "                            layer_attn, \"fuse_no_lora_beta\", False",
+            "                        ):",
+            "                            shard_id += 1",
+            "                    elif getattr(layer_attn, \"no_kda_lora\", False):",
+            "                        continue",
+            "",
+            "                new_name = name.replace(weight_name, param_name)",
+            "                if new_name not in params_dict:",
+            "                    continue",
+            "",
+            "                param = params_dict[new_name]",
+            "                weight_loader = param.weight_loader",
+            "                weight_loader(param, loaded_weight, shard_id)"
+          ]
+        }
+      ]
+    },
+    "kernel": {
+      "file": "python/sglang/srt/layers/attention/linear/kda_backend.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/layers/attention/linear/kda_backend.py",
+      "segments": [
+        {
+          "start": 76,
+          "lines": [
+            "def flashinfer_kda_prefill_default(model_runner: ModelRunner) -> Optional[str]:",
+            "    \"\"\"Default safe-gate KDA prefill to FlashInfer on SM100/SM103/SM107.\"\"\"",
+            "    from sglang.srt.configs.bailing_hybrid import BailingHybridConfig",
+            "    from sglang.srt.configs.hybrid_arch import hybrid_kda_config",
+            "",
+            "    config = hybrid_kda_config(model_runner.model_config)",
+            "    lower_bound = (",
+            "        config.kda_lower_bound",
+            "        if isinstance(config, BailingHybridConfig)",
+            "        else config.linear_attn_config.get(\"gate_lower_bound\")",
+            "    )",
+            "    execution = get_exec()",
+            "    if (",
+            "        lower_bound is not None",
+            "        and execution.mamba.linear_attn_backend == \"triton\"",
+            "        and not execution.deterministic.enable_deterministic_inference",
+            "        and not execution.overlap.enable_two_batch_overlap",
+            "        and execution.graph.cuda_graph_config.prefill.backend != CudaGraphBackend.FULL",
+            "        and is_cuda()",
+            "        and torch.cuda.get_device_capability() in ((10, 0), (10, 3), (10, 7))",
+            "    ):",
+            "        return \"flashinfer\"",
+            "    return None"
+          ]
+        }
+      ]
+    },
+    "quant": {
+      "file": "python/sglang/srt/arg_groups/model_overrides/bailing_moe_v3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/arg_groups/model_overrides/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 16,
+          "lines": [
+            "@_register_for(",
+            "    \"BailingMoeV3ForCausalLM\",",
+            "    \"BailingMoeV3VLForConditionalGeneration\",",
+            ")",
+            "def _bailing_moe_v3_overrides(server_args: Any, hf_config: Any) -> dict:",
+            "    cfg = resolving_view(server_args)",
+            "    if (",
+            "        cfg.moe_runner_backend != \"auto\"",
+            "        or cfg.device != \"cuda\"",
+            "        or cfg.moe_a2a_backend != \"none\"",
+            "        or get_platform().is_hip",
+            "    ):",
+            "        return {}",
+            "    if not (",
+            "        get_platform().is_sm90 or get_platform().is_sm100 or get_platform().is_sm120",
+            "    ):",
+            "        return {}",
+            "",
+            "    model_config = model_config_of(server_args)",
+            "    if model_config.quantization != \"fp8\" or not model_config.is_fp4_experts:",
+            "        return {}"
+          ]
+        },
+        {
+          "start": 44,
+          "lines": [
+            "    return {\"moe_runner_backend\": \"flashinfer_mxfp4\"}"
+          ]
+        }
+      ]
+    },
+    "parserChoice": {
+      "file": "python/sglang/srt/parser/template_detection.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/parser/template_detection.py",
+      "segments": [
+        {
+          "start": 879,
+          "lines": [
+            "    elif arch in (",
+            "        \"BailingMoeV3ForCausalLM\",",
+            "        \"BailingMoeV3VLForConditionalGeneration\",",
+            "    ) or model_type in (\"bailing_hybrid\", \"bailing_moe_v3_vl\"):",
+            "        reasoning_parser, tool_call_parser = \"ling3\", \"ling3\""
+          ]
+        }
+      ]
+    },
+    "history": {
+      "file": "python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/layers/attention/hybrid_linear_attn_backend.py",
+      "segments": [
+        {
+          "start": 255,
+          "lines": [
+            "        mamba_cache_indices = self.req_to_token_pool.get_mamba_indices(",
+            "            forward_batch.req_pool_indices",
+            "        )",
+            "        mamba_cache_indices = self._translate_mamba_indices(mamba_cache_indices)"
+          ]
+        },
+        {
+          "start": 1509,
+          "lines": [
+            "        self.full_attn_layers = full_attn_layers"
+          ]
+        },
+        {
+          "start": 1572,
+          "lines": [
+            "            layer_id = layer.layer_id",
+            "        assert layer_id is not None, \"either layer or layer_id must be provided\"",
+            "        return layer_id in self.full_attn_layers"
+          ]
+        }
+      ]
+    },
+    "mapping": {
+      "file": "python/sglang/srt/mem_cache/memory_pool.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/mem_cache/memory_pool.py",
+      "segments": [
+        {
+          "start": 506,
+          "lines": [
+            "            self.req_to_token = torch.zeros(",
+            "                (self._alloc_size, row_width), dtype=torch.int32, device=device",
+            "            )",
+            "        self.free_slots = list(range(1, self._alloc_size))"
+          ]
+        },
+        {
+          "start": 1754,
+          "lines": [
+            "        self.req_index_to_mamba_index_mapping: torch.Tensor = torch.zeros(",
+            "            req_pool_size, dtype=torch.int32, device=self.device",
+            "        )"
+          ]
+        },
+        {
+          "start": 1851,
+          "lines": [
+            "    def get_mamba_indices(self, req_indices: torch.Tensor) -> torch.Tensor:",
+            "        return self.req_index_to_mamba_index_mapping[req_indices]"
+          ]
+        }
+      ]
+    },
+    "experts": {
+      "file": "python/sglang/srt/models/bailing_moe_v3.py",
+      "url": "https://github.com/sgl-project/sglang/blob/49c9d75462ff8b7192c20f117bbd861d4dffd3ad/python/sglang/srt/models/bailing_moe_v3.py",
+      "segments": [
+        {
+          "start": 703,
+          "lines": [
+            "        if self._enable_a2a_moe:",
+            "            return self.forward_deepep(hidden_states, forward_batch)",
+            "        return self.forward_normal(hidden_states, forward_batch)"
+          ]
+        },
+        {
+          "start": 729,
+          "lines": [
+            "            shared_output = self._forward_shared_experts(hidden_states)",
+            "            final_hidden_states = self._forward_router_experts(",
+            "                hidden_states, forward_batch",
+            "            )",
+            "",
+            "        if shared_output is not None:",
+            "            final_hidden_states = final_hidden_states + shared_output",
+            "        return final_hidden_states"
+          ]
+        },
+        {
+          "start": 823,
+          "lines": [
+            "            shared_output = self._forward_shared_experts(hidden_states)",
+            "            router_logits, dynamic_expert_bias = self._forward_gate(",
+            "                hidden_states, forward_batch",
+            "            )",
+            "            topk_output = self.topk(",
+            "                hidden_states,",
+            "                router_logits,",
+            "                dynamic_expert_bias=dynamic_expert_bias,",
+            "            )",
+            "        final_hidden_states = self.experts(hidden_states, topk_output)",
+            "",
+            "        # In DeepEP mode, MoE output is already complete after EP combine.",
+            "        # Apply routed_scaling_factor here since the runner does not apply it",
+            "        # for DeepEP paths (post_permute_deep_gemm_to_deepep_normal/ll)."
+          ]
+        }
+      ]
+    }
+  }
+}

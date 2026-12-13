@@ -23,7 +23,7 @@ React · Vite · Interactive matrices · Step-by-step execution · AGPL-3.0
 | Foundations | [**GPU & CUDA ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#gpucudagraph) | 整卡与 SM 整体架构蓝图、动态 Warp 调度与占用率、访存合并与 Tensor Core 分块数据流、CUDA Graph / Piecewise Graph 切分、算子融合、A100–B200 Dense Roofline 模型，以及 Volta–Rubin 代际演进。 |
 | Foundations | [**LLM Inference ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#llm) | Prefill/Decode、Roofline 算术强度、逐层 KV、Dense/MoE 与温度/Top-K/Top-P 采样。 |
 | Algorithm Basics | [**Model Architecture ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#modelarch) | DeepSeek-V3 整体结构、Block 输出到下一层输入的连接、Attention / FFN 分工，以及 Dense 与 MoE 的 token 路由差异。 |
-| Algorithm Basics | [**Attention ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#attention) | 从 Q/K/V 投影到缩放、掩码、softmax、V 汇总和多头合并；RoPE 的详细推导在下一章独立展开。 |
+| Algorithm Basics | [**Attention ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#attention) | 从 Q/K/V 投影到缩放、掩码、softmax、V 汇总和多头合并；再验证 MLA latent 重排与 KDA 递推；RoPE 的详细推导在下一章展开。 |
 | Algorithm Basics | [**RoPE ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#rope) | Q/K 旋转、相对位置、多频率与六类缩放方案；区分计算缓存和模型训练，并配固定版本 SGLang 代码。 |
 | Algorithm Basics | [**FFN ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#ffn) | 沿 SwiGLU 公式计算 RMSNorm、两路投影、SiLU、逐元素门控、输出投影、专家汇总与残差；可点击矩阵单元展开乘加，并对照 SGLang 源码。 |
 | Algorithm Basics | [**Transformer Lab ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#transformerlab) | 通过八节 Python 模块练习，对照注释、参考实现和测试，组装完整 Decoder 语言模型。 |
@@ -38,6 +38,8 @@ React · Vite · Interactive matrices · Step-by-step execution · AGPL-3.0
 | Parallelism | [**Parallel Strategy ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#parallel) | DP/TP/PP/CP/EP/ETP、张量切片、GPU Rank、SP/Ulysses/ZigZag-Ring 与非对称 P/D 重排。 |
 | Parallelism | [**DP Attention ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#dpattention) | KV 所有权、MoE 桥接、负载倾斜与空卡 Dummy、P/D 屏障碰撞及 TBO 双微批交叠。 |
 | Parallelism | [**Collective Comm ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#commcollective) | Ring/Tree/NVLS SHARP 拓扑、MoE All-to-All 倾斜、NVLink/IB 断层、GPUDirect RDMA 与 RoCEv2 PFC、IBGDA 交叠及拓扑放置排障。 |
+| Serving Systems | [**Model Loading ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#modelloading) | 以 Ling3 Flash 串联发布文件、原生类、Safetensors、四卡权重、服务启动与请求状态池。 |
+| Ling3 Adaptation | [**Ling3 Adaptation ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#ling3adaptation) | 独立适配专题：八类工作的左侧目录及逐项阅读，覆盖模型、权重、状态、并行、kernel、量化、服务与验证。 |
 | Serving Systems | [**Serving Scheduler ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#scheduler) | 迭代级 Continuous Batching、Chunked Prefill Token 预算、FCFS/SJF/LPM 队列调度、KV 水位抢占主循环与生产参数调优。 |
 | Serving Systems | [**PD Disaggregation ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#pdrouter) | 端到端 PD 架构与状态机、Chunked Prefill 预算、逐层 KV 流水与非对称重排、缓存感知路由、动态 P:D Goodput 与生产可观测性。 |
 | Serving Systems | [**Structured Output ↗**](https://skyliulu.github.io/LLM-Infra-Explorer/#structuredoutput) | JSON Schema / CFG 语法编译、XGrammar 掩码拆分、FSM 逐词掩码、Jump-Forward 跳步、CPU/GPU 异步交叠与 BPE 排障。 |

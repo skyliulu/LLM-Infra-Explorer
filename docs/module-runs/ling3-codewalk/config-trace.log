@@ -1,0 +1,38 @@
+<sglang>/python/sglang/srt/layers/quantization/awq/awq.py:55: UserWarning: Only CUDA, HIP and XPU support AWQ currently.
+  warnings.warn(f"Only CUDA, HIP and XPU support AWQ currently.")
+[2026-12-13 19:24:56] kill_process_tree called: parent_pid=20611, include_parent=False, pid=20611
+serve [('main.py', 50), ('serve.py', 197)]
+_run_llm [('main.py', 50), ('serve.py', 255), ('serve.py', 103)]
+run_server [('main.py', 50), ('serve.py', 255), ('serve.py', 112), ('launch_server.py', 17)]
+register [('main.py', 50), ('serve.py', 255), ('serve.py', 112), ('launch_server.py', 22), ('server_args.py', 281), ('pipeline.py', 9), ('kv_shard_hook.py', 17), ('model_config.py', 46), ('__init__.py', 31), ('common.py', 306), ('configuration_auto.py', 447)]
+read <model-dir>/config.json
+read <model-dir>/config.json
+read <model-dir>/config.json
+new config 42 6 946
+new config 20 1 1068
+read <model-dir>/config.json
+new config 42 6 946
+new config 20 1 1068
+<class 'sglang.srt.configs.bailing_hybrid.BailingHybridConfig'> bailing_hybrid 42
+[('<stdin>', 16, '<module>'), ('main.py', 50, 'main'), ('serve.py', 255, 'serve'), ('serve.py', 112, '_run_llm'), ('launch_server.py', 22, 'run_server'), ('server_args.py', 299, 'resolve_once'), ('pipeline.py', 168, 'run_resolution_pipeline'), ('muse_spark_hook.py', 49, 'apply_muse_spark_env_defaults'), ('common.py', 629, 'wrapper'), ('config.py', 468, 'get_config')]
+
+
+--- Separate interpreter: remove only the Transformers registration ---
+
+  File "<sglang>/python/sglang/srt/hf_transformers/config.py", line 412, in get_config
+    config = parser.parse(
+             ^^^^^^^^^^^^^
+  File "<sglang>/python/sglang/srt/hf_transformers/config.py", line 251, in parse
+    config = AutoConfig.from_pretrained(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<sglang>/.venv/lib/python3.12/site-packages/transformers/models/auto/configuration_auto.py", line 409, in from_pretrained
+    trust_remote_code = resolve_trust_remote_code(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<sglang>/.venv/lib/python3.12/site-packages/transformers/dynamic_module_utils.py", line 788, in resolve_trust_remote_code
+    raise ValueError(
+before False
+after <class 'sglang.srt.configs.bailing_hybrid.BailingHybridConfig'> <class 'sglang.srt.configs.bailing_hybrid.BailingHybridConfig'>
+registered in SGLang but missing from Transformers True False
+<class 'ValueError'> The repository <model-dir> contains custom code which must be executed to correctly load the model. You can inspect the repository content at <model-dir> .
+ You can inspect the repository content at https://hf.co/<model-dir>.
+Please pass the argument `trust_remote_code=True` to allow custom code to be run.

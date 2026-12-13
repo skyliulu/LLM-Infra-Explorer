@@ -25,7 +25,8 @@ export const LEARNING_PATHS = {
   parallel:{before:[inference],next:'dpattention'},
   dpattention:{before:[topic('parallel','parallelstrategies-1','多卡并行与 GPU 映射','Parallelism and GPU mapping')],next:'commcollective'},
   commcollective:{before:[topic('parallel','parallelstrategies-1','多卡并行与 GPU 映射','Parallelism and GPU mapping')],next:'modelloading'},
-  modelloading:{before:[topic('modelarch','modelarch-overview','模型结构与参数','Model structure and parameters'),topic('quantization','quant-numeric','权重格式与精度','Weight formats and precision'),topic('parallel','parallelstrategies-1','参数并行布局','Parallel parameter layouts')],next:'scheduler'},
+  modelloading:{before:[topic('modelarch','modelarch-overview','模型结构与参数','Model structure and parameters'),topic('quantization','quant-numeric','权重格式与精度','Weight formats and precision'),topic('parallel','parallelstrategies-1','参数并行布局','Parallel parameter layouts')],next:'ling3adaptation'},
+  ling3adaptation:{before:[topic('modelloading','modelloading-pools','模型加载与混合状态池','Model loading and hybrid pools'),topic('attention','attention-kda','KDA 与 MLA 原理','KDA and MLA principles'),topic('parallel','parallelstrategies-1','并行布局','Parallel layouts')],next:null},
   scheduler:{before:[inference,kv,topic('modelloading','modelloading-ready','从模型加载到服务就绪','From model loading to service readiness')],next:'pdrouter'},
   pdrouter:{before:[
     topic('scheduler','sched-chunk','连续批处理与 Chunked Prefill 预算','Continuous batching and chunked prefill'),

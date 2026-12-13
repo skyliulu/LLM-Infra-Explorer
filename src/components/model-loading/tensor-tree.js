@@ -4,7 +4,7 @@ export const OFFICIAL_CATALOG=catalog;
 function branch(path,name){return {path,name,kind:'branch',children:new Map(),count:0};}
 function insert(root,path,record){let cursor=root,prefix='';for(const part of path.split('.')){prefix=prefix?`${prefix}.${part}`:part;if(!cursor.children.has(part))cursor.children.set(part,branch(prefix,part));cursor=cursor.children.get(part);cursor.count++;}Object.assign(cursor,{kind:'tensor',record});}
 export function buildTensorTree(){
- const root=branch('','Kimi-K3');
+ const root=branch('','Ling-3.0-flash');
  for(const row of catalog.tensors)insert(root,row.name,row);
  for(const group of catalog.experts){
   let cursor=root,prefix='';
@@ -24,4 +24,4 @@ export function tensorChildren(node){
  return node.children?[...node.children.values()].sort((a,b)=>order.compare(a.name,b.name)):[];
 }
 export function visibleTensorRows(root,open){const rows=[];const walk=(node,depth)=>{rows.push({...node,depth});if(open.has(node.path))for(const child of tensorChildren(node))walk(child,depth+1);};for(const node of tensorChildren(root))walk(node,0);return rows;}
-export function tensorCategory(node){const p=node.path;if(p.startsWith('mm_projector'))return 'projectorPurpose';if(p.startsWith('vision_tower'))return 'visionPurpose';if(/\.experts\./.test(p)||p.endsWith('.experts'))return 'expertPurpose';if(/shared_experts/.test(p))return 'sharedPurpose';if(/self_attn/.test(p))return 'attentionPurpose';if(/embed_tokens/.test(p))return 'embeddingPurpose';if(/lm_head/.test(p))return 'lmHeadPurpose';if(/\.mlp\./.test(p))return 'densePurpose';return 'languagePurpose';}
+export function tensorCategory(node){const p=node.path;if(p.startsWith('mm_projector'))return 'projectorPurpose';if(p.startsWith('vision_tower'))return 'visionPurpose';if(/\.experts\./.test(p)||p.endsWith('.experts'))return 'expertPurpose';if(/shared_experts/.test(p))return 'sharedPurpose';if(/attention/.test(p))return 'attentionPurpose';if(/word_embeddings/.test(p))return 'embeddingPurpose';if(/lm_head/.test(p))return 'lmHeadPurpose';if(/\.mlp\./.test(p))return 'densePurpose';return 'languagePurpose';}

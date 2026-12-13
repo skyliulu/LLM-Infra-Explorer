@@ -1,0 +1,29 @@
+
+> ai-infra-viz@0.1.0 check:ling3adaptation
+> node scripts/check-ling3-adaptation.mjs && node scripts/check-ling3-kv-journey.mjs
+
+PASS Ling3 overview: 9 lessons and 33 class definitions verified against 49c9d75462ff8b7192c20f117bbd861d4dffd3ad
+PASS Ling3 map, config trace, two fault stops, four ranks, readiness and source cards
+PASS Ling3 adaptation: 2520 layer/mode/TP snapshots; native clamp map, Q/fused rows, history write order, EP ownership and independent sum oracle, backend eligibility/tiles, official quantization metadata and bilingual keys.
+PASS Ling3 outline: nine work pages, bilingual contracts, all legacy anchors plus precision, adaptation map fallback and share restoration.
+PASS Ling3 KV: 828 snapshots, independent page arithmetic, component-valid prefix, COW ownership, per-layer validity, ordered writes, decode tail reuse, bilingual keys, share validation and 31 pinned excerpts.
+PASS parallel flow / modal content: input IDs versus activations, ordered layer carrier, F feedback versus logits, every card and operation resolves explanatory topics, real shapes/axes and an existing pinned source.
+PASS TP4: identical query rows at all 42 layers in both forwards, disjoint heads, local KDA state, replicated MLA records, causal visibility, reduction before advancement and independent projection sum.
+
+> ai-infra-viz@0.1.0 check:workbench
+> node scripts/check-workbench-sharing.mjs && node scripts/check-learning-paths.mjs
+
+Sharing schemas round-trip, including legacy RMSNorm/residual configurations; malformed, oversized, unknown and out-of-range settings rejected.
+PASS learning order: 30 unique chapters, forward-only prerequisites/continuations, bilingual section links and CED / Mooncake / DeepInfer / Tier-1 / Tier-2 & Multimodal dependencies
+PASS  translation route
+PASS  derived model
+PASS  section-anchor placement
+PASS  no nested main landmark
+PASS  hardcoded JSX prose
+WARN  unicode math lookalikes: Review Unicode math-like characters and render formulas as LaTeX.
+
+Capabilities: dense-layout
+4/4 required checks passed; 1 warning(s); 0 failure(s).
+Manual rendered QA required for: dense-layout.
+✓ built in 4.17s
+Offline content 5b829674fcbb7d205b66: 182 files, 12.9 MiB, SHA256 f48f50aaf38336b2b54a6ce44bf12ac781e1d41031d4ef425a3b9b78521dffd1

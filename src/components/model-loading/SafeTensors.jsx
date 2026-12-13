@@ -1,8 +1,13 @@
 import React,{useState} from 'react';
 import {ExternalLink} from 'lucide-react';
 import {MathFormula} from '../linear-attention/MathFormula';
-const header=`"language_model.model.layers.0.self_attn.q_proj.weight": {\n  "dtype": "BF16",\n  "shape": [12288, 7168],\n  "data_offsets": [1988891648, 2165052416]\n}`;
+import {RELEASE,TENSORS,filename} from './model';
 export default function SafeTensors({t}){
- const[part,setPart]=useState('header');
- return <div className="ml-format"><code>model-00001-of-000096.safetensors · 2,341,216,112 bytes</code><div className="ml-safe-structure">{['length','header','data'].map((id,i)=><button key={id} onClick={()=>setPart(id)} aria-pressed={part===id}><small>{t('byteRanges')[i]}</small><strong>{t('safeParts')[i]}</strong><span>{['8 bytes','2,920 bytes','2,341,213,184 bytes'][i]}</span></button>)}</div><div className="ml-safe-inspector">{part==='header'?<pre>{header}</pre>:part==='length'?<div><code>N = 2920 · uint64 · little-endian</code><p>{t('safeLength')}</p></div>:<div><div className="ml-tensor-bytes">{Array.from({length:24},(_,i)=><i key={i} className={i>8&&i<17?'q-bytes':''}/>)}</div><p>{t('safeData')}</p></div>}<div><strong>{t('safeInterpretation')}</strong><p>{t('safeOffset')}</p><MathFormula className="ml-math-scroll">{String.raw`\mathrm{file\_offset}=8+2920+1988891648=1988894576`}</MathFormula><p>{t('safeNotCode')}</p><a className="ml-source" href="https://github.com/safetensors/safetensors#format" target="_blank" rel="noreferrer">{t('formatSpec')}<ExternalLink size={12}/></a></div></div></div>;
+ const[part,setPart]=useState('header'),q=TENSORS.q,h=RELEASE.firstShard;
+ const header='"'+q.name+'": {\n  "dtype": "BF16",\n  "shape": [4096, 2560],\n  "data_offsets": [889559680, 910531200]\n}';
+ return <div className="lg-safe"><code>{filename(1)} · {h.fileBytes.toLocaleString('en-US')} bytes</code>
+ <div className="lg-safe-parts">{['length','header','data'].map((id,i)=><button key={id} onClick={()=>setPart(id)} aria-pressed={part===id}><small>{t('safeParts')[i]}</small><strong>{[8,h.headerLength,h.fileBytes-h.headerLength-8][i].toLocaleString('en-US')} bytes</strong></button>)}</div>
+ <div className="lg-safe-detail">{part==='header'?<pre>{header}</pre>:part==='length'?<><code>uint64 · little-endian · {h.headerLength}</code><p>{t('safeLength')}</p></>:<><code>Q · [889559680, 910531200) · 20 MiB · BF16</code><p>{t('safeData')}</p></>}</div>
+ <p>{t('safeOffset')}</p><MathFormula className="ml-math-scroll">{'\\mathrm{Q\\ file\\ start}=8+'+h.headerLength+'+'+q.data_offsets[0]+'='+(8+h.headerLength+q.data_offsets[0])}</MathFormula>
+ <p className="ml-note">{t('safeNotCode')}</p><a className="ml-source" href="https://github.com/huggingface/safetensors#format" target="_blank" rel="noreferrer">{t('formatSpec')}<ExternalLink size={12}/></a></div>;
 }

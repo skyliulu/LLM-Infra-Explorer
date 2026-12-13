@@ -12,8 +12,8 @@ export function Matrix({ name, values, onColumnSelect, selectedColumn = -1, sele
     return <Cell key={`${i}-${j}`} type={onColumnSelect ? 'button' : undefined} aria-label={onColumnSelect ? `${name}[${i},${j}]` : undefined} aria-pressed={onColumnSelect ? selectedColumn === j : undefined} onClick={onColumnSelect ? () => onColumnSelect(j) : undefined} data-head={columnGroups?.[j]} data-head-selected={columnGroups ? columnGroups[j] === selectedGroup : undefined} data-highlight={selectedRow === i || selectedColumn === j} data-selected={selectedRow === i && selectedColumn === j} data-masked={!Number.isFinite(value)}><MathFormula>{Number.isFinite(value) ? format(value, precision) : String.raw`-\infty`}</MathFormula></Cell>;
   }))}</div></div>;
 }
-export function VectorCells({ name, values, column = false, selectedIndex = -1, onSelect, precision = 2 }) {
-  return <div className={`attn-vector ${column ? 'attn-vector-column' : ''}`} data-vector={name}><MathFormula>{String.raw`${name}: ${column ? values.length : 1}\times${column ? 1 : values.length}`}</MathFormula><div className="attn-vector-cells">{values.map((value, i) => {
+export function VectorCells({ name, values, column = false, selectedIndex = -1, onSelect, precision = 2, dimensionOnly = false }) {
+  return <div className={`attn-vector ${column ? 'attn-vector-column' : ''}`} data-vector={name}><MathFormula>{dimensionOnly ? String.raw`${name}\in\mathbb R^{${values.length}}` : String.raw`${name}: ${column ? values.length : 1}\times${column ? 1 : values.length}`}</MathFormula><div className="attn-vector-cells">{values.map((value, i) => {
     const Cell = onSelect ? 'button' : 'span';
     return <Cell key={i} type={onSelect ? 'button' : undefined} aria-label={onSelect ? `${name}[${i}]` : undefined} aria-pressed={onSelect ? selectedIndex === i : undefined} onClick={onSelect ? () => onSelect(i) : undefined} data-highlight={selectedIndex === i}><small>{i}</small><MathFormula>{format(value, precision)}</MathFormula></Cell>;
   })}</div></div>;
