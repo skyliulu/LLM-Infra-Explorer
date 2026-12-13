@@ -7,8 +7,7 @@ import { MathFormula } from '../linear-attention/MathFormula';
 import { ProjectionComparison, CodeText } from './SourceLesson';
 import { i18n as copy } from './startup-content';
 import { i18n as traceCopy } from './config-trace-content';
-import { i18n as baseCopy } from './content';
-import { i18n as sourceCopy } from './source-content';
+import { i18n as baseCopy, sourceCopy } from './content';
 import {
   stageWork,
   guideSource,

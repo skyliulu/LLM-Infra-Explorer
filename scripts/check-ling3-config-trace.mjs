@@ -6,7 +6,6 @@ import {
   breakpointFor,
 } from '../src/components/ling3-adaptation/startup-guide.js';
 import { i18n as guideText } from '../src/components/ling3-adaptation/startup-content.js';
-import oldSource from '../src/components/ling3-adaptation/source-excerpts.json' with { type: 'json' };
 import { calls, notes, pairSource } from '../src/components/ling3-adaptation/source-notes.js';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -22,8 +21,9 @@ import { LING_ADAPTATION_WORK } from '../src/lib/chapter-outlines.js';
 import { milestones, deriveTrace, faults } from '../src/components/ling3-adaptation/config-trace-model.js';
 import { i18n } from '../src/components/ling3-adaptation/config-trace-content.js';
 import { LAYERS, SGL_REV, CONFIG } from '../src/components/ling3-adaptation/model.js';
-import classBook from '../src/components/ling3-adaptation/class-excerpts.json' with { type: 'json' };
-import book from '../src/components/ling3-adaptation/config-trace-source.json' with { type: 'json' };
+import offlineSource from '../src/components/ling3-adaptation/offline-source.json' with { type: 'json' };
+
+const { lessons: oldSource, classes: classBook, trace: book } = offlineSource;
 
 const ids = LING_ADAPTATION_WORK.map((w) => w.id);
 assert.deepEqual(

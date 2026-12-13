@@ -22,11 +22,13 @@ import { CodeText } from './SourceLesson';
 import { CONFIG, hf } from './model';
 import { milestones, deriveTrace, faults } from './config-trace-model';
 import { i18n } from './config-trace-content';
-import book from './config-trace-source.json';
 import './config-trace.css';
 import { ViewChooser, Implementation, DebugLab, IntoModel, ModelConstruction } from './StartupLesson';
 import { guideSource } from './startup-guide';
 import { i18n as guideCopy } from './startup-content';
+import offlineSource from './offline-source.json';
+
+const book = offlineSource.trace;
 
 const number = (i) => String(i + 1).padStart(2, '0');
 const type = CONFIG.model_type,

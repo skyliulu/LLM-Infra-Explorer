@@ -1,7 +1,6 @@
 import './check-ling3-config-trace.mjs';
 import './check-ling3-walkthrough.mjs';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import {ADAPT_DEFAULTS,DISPATCH_DEFAULTS,MOE_DEFAULTS,LAYERS,LAST,deriveAdaptState,deriveMoe,deriveDispatch,derivePrecision,validAdapt,validMoe,validDispatch,QUANT_REVISIONS} from '../src/components/ling3-adaptation/model.js';
 import {i18n} from '../src/components/ling3-adaptation/content.js';
 import {RELEASE} from '../src/components/model-loading/model.js';
@@ -61,13 +60,30 @@ for(const gpu of ['h20','b200'])for(const prefill of ['auto','triton','flashinfe
  assert.equal(m.tile.tileBytes,16*1024);
 }
 assert.equal(RELEASE.config.quantization_config,undefined);
-const audit=JSON.parse(fs.readFileSync(new URL('../docs/module-runs/ling3adaptation/quant-release-audit.json',import.meta.url)));
-for(const id of ['bf16','fp8','int4','mxfp4']){
- const p=derivePrecision(id);assert.equal(p.fusedRows,p.fusedBeta?5128:5120);
- if(id!=='bf16'){const a=audit['Ling-3.0-flash'+p.suffix];assert.equal(a.revision,QUANT_REVISIONS[id]);assert.equal(a.quantization_config.quant_method,id==='int4'?'compressed-tensors':'fp8');}
+// Independent expectations from inclusionAI/Ling-3.0-flash{suffix}/config.json.
+// Keep only the release fields exercised here, so checks run without QA archives.
+const variants = [
+ ['bf16', '', null, null],
+ ['fp8', '-fp8', 'fp8', '88d48c5a46e1b2f609144e83d95b8ac47528b12e'],
+ ['int4', '-int4', 'compressed-tensors', '7a27e9eb8179b2c2eb71eb214f0dab14ec6a63f2'],
+ ['mxfp4', '-fp4', 'fp8 + routed_experts_quant_method=mxfp4', '3bae1cf4011b48475b2cc038fff283af49053ebc'],
+];
+for (const [id, suffix, method, revision] of variants) {
+ const p = derivePrecision(id);
+ assert.equal(p.fusedRows, id === 'bf16' ? 5128 : 5120);
+ assert.equal(p.fusedBeta, id === 'bf16');
+ assert.equal(p.method, method);
+ assert.equal(p.suffix, suffix);
+ if (revision) {
+  assert.equal(QUANT_REVISIONS[id], revision);
+  assert.equal(p.source, 'https://huggingface.co/inclusionAI/Ling-3.0-flash' + suffix + '/blob/' + revision + '/config.json');
+ }
 }
-assert.equal(audit['Ling-3.0-flash-fp4'].quantization_config.routed_experts_quant_method,'mxfp4');
-assert.equal(audit['Ling-3.0-flash-int4'].quantization_config.config_groups.group_0.weights.group_size,32);
+for (const lang of ['zh','en']) {
+ const formats = Object.fromEntries(i18n[lang].formatRows.map(([id,,text])=>[id,text]));
+ assert.match(formats.int4, /group_size=32/);
+ assert.match(formats.mxfp4, /routed_experts_quant_method=mxfp4/);
+}
 assert.deepEqual(derivePrecision('mxfp4').expertOrder,['up','gate']);
 assert(validAdapt(ADAPT_DEFAULTS)&&validMoe(MOE_DEFAULTS)&&validDispatch(DISPATCH_DEFAULTS));
 assert(!validAdapt({...ADAPT_DEFAULTS,layer:42}));assert(!validDispatch({...DISPATCH_DEFAULTS,batch:2}));assert(!validMoe({...MOE_DEFAULTS,backend:'deepep',duplicateShared:true}));

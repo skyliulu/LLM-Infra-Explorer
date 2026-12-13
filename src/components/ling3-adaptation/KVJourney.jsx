@@ -16,11 +16,9 @@ import {
   vector,
   stateLabel,
 } from './kv-journey-model';
-import { i18n } from './kv-journey-content';
+import { i18n, flowI18n, inspectorI18n } from './kv-journey-content';
 import KVInspector from './KVInspector';
 import KVRuntimeFlow from './KVRuntimeFlow';
-import { flowI18n } from './kv-flow-content';
-import { inspectorI18n } from './kv-inspector-content';
 import './kv-journey.css';
 
 function KVNode({ id, title, children, className = '', m, native, inspect, t }) {

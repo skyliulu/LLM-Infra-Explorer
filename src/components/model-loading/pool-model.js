@@ -105,3 +105,15 @@ export function derivePoolState(rawStep=0,rawConfig=POOL_DEFAULTS){
   source:poolSource(event,currentLayer),
  };
 }
+
+// Independent addressing example, not another allocation in the main no-prefix scenario.
+export const ADDRESS_LAST=3;
+export const ADDRESS_PAGES=Object.freeze([3,1]);
+export const ADDRESS_LOCS=Object.freeze([12,13,14,15,4,5]);
+export function deriveAddressState(rawStep=0,rawPosition=4){
+ const step=Math.max(0,Math.min(3,Math.trunc(Number(rawStep)||0))),position=Math.max(0,Math.min(5,Math.trunc(Number(rawPosition)||0)));
+ const pageIndex=Math.floor(position/4),offset=position%4,page=ADDRESS_PAGES[pageIndex],loc=page*4+offset;
+ return {step,position,pageIndex,offset,page,loc,requestRow:4,pageSize:4,done:step===3,addressKnown:position<4||step>=1,
+  mapping:step>=2?[...ADDRESS_LOCS]:Array(6).fill(null),prefix:step>=0?[12,13,14,15]:[],suffix:step>=1?[4,5]:[],
+  slots:Array.from({length:16},(_,id)=>({id,kind:id<4?'padding':id<8?(step>=1?'suffix':'free'):id<12?'other':'prefix',active:step===3&&id===loc,hasKV:id>=12,allocated:id>=12||(step>=1&&id>=4&&id<8)}))};
+}

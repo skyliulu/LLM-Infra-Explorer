@@ -1,11 +1,11 @@
-import trace from './config-trace-source.json' with { type: 'json' };
-import lessons from './source-excerpts.json' with { type: 'json' };
-import classBook from './class-excerpts.json' with { type: 'json' };
 import { classSites, mapCopy } from './adaptation-map.js';
 import { calls, notes, pairSource } from './source-notes.js';
-import { i18n as lessonCopy } from './source-content.js';
+import { sourceCopy as lessonCopy } from './content.js';
 import { i18n as traceCopy } from './config-trace-content.js';
 import { source } from './model.js';
+import offlineSource from './offline-source.json' with { type: 'json' };
+
+const { trace, lessons, classes: classBook } = offlineSource;
 
 // A file can appear at several stages. Each stop describes the work at this
 // point, not every function in that file. Runtime calls retain their own order.

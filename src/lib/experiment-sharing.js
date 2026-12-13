@@ -1,8 +1,6 @@
-import {validReviewConfig} from '../components/attention/review-model.js';
-import {validMemoryConfig} from '../components/attention/memory-model.js';
+import { validReviewConfig, validMemoryConfig, validMlaConfig,validKdaConfig } from '../components/attention/history-model.js';
 import {validKVScenario} from '../components/ling3-adaptation/kv-journey-model.js';
 import {validAdapt,validMoe,validDispatch} from '../components/ling3-adaptation/model.js';
-import {validMlaConfig,validKdaConfig} from '../components/attention/history-model.js';
 import {validPoolConfig} from '../components/model-loading/pool-model.js';
 import {validLesson} from '../components/transformer-lab/course-model.js';
 import {validFFNConfig} from '../components/ffn/model.js';

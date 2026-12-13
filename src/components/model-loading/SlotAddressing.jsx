@@ -2,7 +2,8 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {Play,Pause,SkipForward,RotateCcw,ExternalLink} from 'lucide-react';
 import DiagramArrow,{DiagramConnector} from '../diagram/DiagramArrow';
 import {MathFormula} from '../linear-attention/MathFormula';
-import {deriveAddressState,ADDRESS_LAST,ADDRESS_PAGES,slotCopy} from './slot-address';
+import {deriveAddressState,ADDRESS_LAST,ADDRESS_PAGES} from './pool-model';
+import {slotCopy} from './pool-content';
 import {source} from './model';
 export function SlotGlossary({lang}){
  const c=slotCopy[lang];

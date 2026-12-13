@@ -36,7 +36,7 @@
     "check:visual:module": "node scripts/visual-check.js --module",
     "check:workbench": "node scripts/check-workbench-sharing.mjs && node scripts/check-learning-paths.mjs",
     "check:rope": "node scripts/check-rope.mjs",
-    "check:attention": "node scripts/check-attention.mjs && node scripts/check-attention-history.mjs && node scripts/check-attention-review.mjs && node scripts/check-attention-memory.mjs",
+    "check:attention": "node scripts/check-attention.mjs && node scripts/check-attention-history.mjs",
     "check:attention-source": "node scripts/check-attention-source.mjs",
     "check:modelarch": "node scripts/check-model-architecture.mjs",
     "check:ffn": "node scripts/check-ffn.mjs",

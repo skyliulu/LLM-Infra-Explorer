@@ -6,9 +6,8 @@ import DiagramArrow from '../diagram/DiagramArrow';
 import {MathFormula} from '../linear-attention/MathFormula';
 import {Formula,Matrix,VectorCells} from './AttentionPrimitives';
 import {OriginalCode} from './HistoryReading';
-import {MEMORY_DEFAULTS,MEMORY_LAST,MEMORY_FORMULAS as F,deriveMemoryProbe} from './memory-model';
-import {i18n} from './memory-content';
-import './memory.css';
+import {MEMORY_DEFAULTS,MEMORY_LAST,MEMORY_FORMULAS as F,deriveMemoryProbe} from './history-model';
+import {memoryCopy as i18n} from './history-content';
 const Vector=props=><VectorCells {...props} dimensionOnly/>;
 const num=x=>Math.abs(x)<.0001?'0':x.toFixed(4);
 function Window({values,t}){return <div className="am-window">{values.map((entry,i)=><div key={i} data-probe={entry.position===0}><MathFormula>{entry.position<0?'0':String.raw`u_{${entry.position+1}}`}</MathFormula><b>{entry.value}</b>{entry.position<0&&<small>{t('padding')}</small>}</div>)}</div>;}

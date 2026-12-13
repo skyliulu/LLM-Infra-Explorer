@@ -6,9 +6,11 @@ import { Sources } from './ConfigTrace';
 import { i18n } from './config-trace-content';
 import { source as sourceUrl } from './model';
 import { classGroups, classSites, mapCopy, groups, tasks, readingKey } from './adaptation-map';
-import { excerpts } from './class-excerpts.json';
 import { notes, calls, pairSource } from './source-notes';
 import './adaptation-map.css';
+import offlineSource from './offline-source.json';
+
+const { excerpts } = offlineSource.classes;
 
 const icons = { entry: Boxes, request: MessagesSquare, compute: Cpu, ship: Network };
 const byId = Object.fromEntries(LING_ADAPTATION_WORK.map((w) => [w.id, w]));

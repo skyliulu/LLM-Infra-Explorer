@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import {
   KV_EVENTS,
   KV_SCENARIOS,
@@ -12,7 +11,7 @@ import {
   validKVScenario,
   deriveKVJourney,
 } from '../src/components/ling3-adaptation/kv-journey-model.js';
-import { i18n } from '../src/components/ling3-adaptation/kv-journey-content.js';
+import { i18n, inspectorI18n, flowI18n } from '../src/components/ling3-adaptation/kv-journey-content.js';
 import { SHARE_SCHEMA } from '../src/lib/experiment-sharing.js';
 import {
   KV_TOPICS,
@@ -21,11 +20,9 @@ import {
   deriveKVFlow,
   poolAddress,
 } from '../src/components/ling3-adaptation/kv-inspector-model.js';
-import { inspectorI18n } from '../src/components/ling3-adaptation/kv-inspector-content.js';
-import { flowI18n } from '../src/components/ling3-adaptation/kv-flow-content.js';
-const source = JSON.parse(
-  fs.readFileSync(new URL('../src/components/ling3-adaptation/kv-journey-source.json', import.meta.url)),
-);
+import offlineSource from '../src/components/ling3-adaptation/offline-source.json' with { type: 'json' };
+
+const source = offlineSource.kv;
 const keys = (o) =>
   Object.entries(o)
     .flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v).map((x) => k + '.' + x) : [k]))

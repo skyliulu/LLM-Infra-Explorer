@@ -5,10 +5,10 @@ import {useExperimentState} from '../../lib/ExperimentContext';
 import DiagramArrow from '../diagram/DiagramArrow';
 import {MathFormula} from '../linear-attention/MathFormula';
 import {Formula,Matrix,VectorCells} from './AttentionPrimitives';
-import {REVIEW_DEFAULTS,REVIEW_FORMULAS as F,deriveGateProbe} from './review-model';
-import {i18n} from './review-content';
+import {REVIEW_DEFAULTS,REVIEW_FORMULAS as F,deriveGateProbe} from './history-model';
+import {reviewCopy as i18n} from './history-content';
 import source from './review-source.json';
-import './review.css';
+import './history.css';
 
 const useCopy=()=>{const[lang]=useLanguage();return key=>i18n[lang][key];};
 const Vector=props=><VectorCells {...props} dimensionOnly/>;

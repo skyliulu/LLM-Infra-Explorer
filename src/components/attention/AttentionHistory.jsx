@@ -5,13 +5,11 @@ import {useExperimentState} from '../../lib/ExperimentContext';
 import DiagramArrow,{DiagramConnector} from '../diagram/DiagramArrow';
 import {MathFormula} from '../linear-attention/MathFormula';
 import {Heading,Formula,Matrix,VectorCells as BaseVectorCells} from './AttentionPrimitives';
-import {MLA_DEFAULTS,KDA_DEFAULTS,KDA_LAST,KDA_STAGES,deriveMlaModel,deriveKdaModel,HISTORY_FORMULAS as F} from './history-model';
+import { MLA_DEFAULTS,KDA_DEFAULTS,KDA_LAST,KDA_STAGES,deriveMlaModel,deriveKdaModel,HISTORY_FORMULAS as F, REVIEW_DEFAULTS } from './history-model';
 import {historyCopy} from './history-content';
-import {REVIEW_DEFAULTS} from './review-model';
 import {MlaProjectionReview,MlaKeyReadout,KdaGateReview,HybridReview} from './HistoryReading';
 import MemoryReading from './MemoryReading';
 import {source} from '../model-loading/model';
-import './history.css';
 const VectorCells=props=><BaseVectorCells {...props} dimensionOnly/>;
 const fixed=x=>Math.abs(x)<.05?'0':x.toFixed(1).replace('0.','.');
 function Sources({t,kind}){return <div className="ah-links"><a href={kind==='mla'?'https://arxiv.org/html/2405.04434v5#S2.SS1':'https://arxiv.org/html/2510.26692v1#S3'} target="_blank" rel="noreferrer">{t(kind==='mla'?'sourceMla':'sourceKda')}<ExternalLink size={12}/></a><a href={source('models/bailing_moe_v3.py',kind==='mla'?121:853)} target="_blank" rel="noreferrer">{t('sourceNative')}<ExternalLink size={12}/></a></div>;}

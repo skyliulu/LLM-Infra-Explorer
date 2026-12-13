@@ -1,9 +1,10 @@
 import { guideSource } from './startup-guide.js';
 import { source } from './model.js';
-import kv from './kv-journey-source.json' with { type: 'json' };
-import extra from './walkthrough-source.json' with { type: 'json' };
 import release from '../model-loading/ling-release.json' with { type: 'json' };
 import { i18n } from './walkthrough-content.js';
+import offlineSource from './offline-source.json' with { type: 'json' };
+
+const { kv, walkthrough: extra } = offlineSource;
 
 export const qRecord = release.records.find((r) => r.name === 'model.layers.0.attention.q_proj.weight');
 export const loadPath = [

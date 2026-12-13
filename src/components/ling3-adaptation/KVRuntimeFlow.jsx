@@ -4,7 +4,7 @@ import { useLanguage } from '../../lib/LanguageContext';
 import { MathFormula } from '../linear-attention/MathFormula';
 import { DiagramConnector, DiagramArrowMarker } from '../diagram/DiagramArrow';
 import { deriveKVFlow, deriveLayerFlow, poolAddress } from './kv-inspector-model';
-import { flowI18n } from './kv-flow-content';
+import { flowI18n } from './kv-journey-content';
 import { vector, stateLabel, deriveKVJourney, kvStep } from './kv-journey-model';
 import './kv-flow.css';
 

@@ -4,7 +4,7 @@ import { useLanguage } from '../../lib/LanguageContext';
 import { Sources } from './ConfigTrace';
 import { i18n as trace } from './config-trace-content';
 import { i18n } from './walkthrough-content';
-import { i18n as lesson } from './source-content';
+import { sourceCopy as lesson } from './content';
 import { loadPath, reading, weightView } from './walkthrough';
 import { filename } from '../model-loading/model';
 import DiagramArrow from '../diagram/DiagramArrow';

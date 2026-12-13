@@ -4,9 +4,11 @@ import { MathFormula } from '../linear-attention/MathFormula';
 import { DiagramConnector } from '../diagram/DiagramArrow';
 import { useLanguage } from '../../lib/LanguageContext';
 import { deriveKVInspection } from './kv-inspector-model';
-import { inspectorI18n } from './kv-inspector-content';
-import sourceBook from './kv-journey-source.json';
+import { inspectorI18n } from './kv-journey-content';
 import './kv-inspector.css';
+import offlineSource from './offline-source.json';
+
+const sourceBook = offlineSource.kv;
 
 export default function KVInspector({ model, selection, rank, opener, onClose }) {
   const [lang] = useLanguage(),

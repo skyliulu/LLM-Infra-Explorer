@@ -44,8 +44,8 @@ assert.equal(anatomyState(first,'request').example,'req_to_token[4, :] = [4, 5, 
 assert.equal(anatomyState(first,'temporal').field,'mamba_cache.temporal');
 assert.deepEqual(anatomyState(first,'temporal').axes.map(a=>a.key),['kdaLayers','stateSlots','localHeads','valueDim','keyDim']);
 console.log('PASS native pool anatomy: actual fields, axis order, all-pool bilingual purpose/content/writer/failure explanations, live allocator lists.');
-const {deriveAddressState,ADDRESS_LOCS}=await import('../src/components/model-loading/slot-address.js');
-const {reasoningCopy,reasoningMetrics}=await import('../src/components/model-loading/pool-reasoning.js');
+const {deriveAddressState,ADDRESS_LOCS}=await import('../src/components/model-loading/pool-model.js');
+const {reasoningCopy,reasoningMetrics}=await import('../src/components/model-loading/pool-anatomy.js');
 for(let step=0;step<4;step++)for(let p=0;p<6;p++){
  const a=deriveAddressState(step,p);assert.equal(a.loc,ADDRESS_LOCS[p]);assert.equal(a.loc,a.page*4+a.offset);
  if(step<2)assert(a.mapping.every(x=>x===null));else assert.equal(a.mapping[p],a.loc);
